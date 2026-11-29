@@ -2659,4 +2659,5 @@ html.onk-focus-tel div.relative.z-10.flex:has(> .library-scroll){padding:0!impor
 @media not all and (display-mode:standalone){
 html div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{top:-7px!important;height:12px!important;min-height:12px!important;width:100%!important;z-index:60!important}
 html.onk-focus-tel div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"],html.onk-focus div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:var(--onk-top-bg,var(--paper,#f4f6f7))!important}
+html:not(#a):not(#b).onk-focus-tel div.relative.z-10.flex:has(> .library-scroll){height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important}
 }
