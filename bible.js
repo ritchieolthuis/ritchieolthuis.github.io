@@ -4457,3 +4457,13 @@ setInterval(ensure,400);ensure();
 /*ONK-ZOEKEN-OVERLAY-END*/
 ;
 
+
+/*ONK-SAFARI-TOPKLEUR-START*/
+;(function(){
+  if(window.__onkTopKleur)return;window.__onkTopKleur=1;
+  if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)return;
+  /* Safari-tabblad: de bovenstrook in focus krijgt precies de kleur van de leespagina (ook bij een eigen leesthema). */
+  function sync(){var b=document.querySelector('.fixed.inset-0'),c=b?getComputedStyle(b).backgroundColor:'';if(!c||c==='rgba(0, 0, 0, 0)'||c==='transparent')c=getComputedStyle(document.body).backgroundColor;if(c&&c!==document.documentElement.style.getPropertyValue('--onk-top-bg'))document.documentElement.style.setProperty('--onk-top-bg',c)}
+  setInterval(sync,500);sync();
+}());
+/*ONK-SAFARI-TOPKLEUR-END*/
