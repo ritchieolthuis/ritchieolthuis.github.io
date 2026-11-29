@@ -10,7 +10,14 @@ try{if(/[?&]norond=1/.test(location.search))sessionStorage.setItem('onk-norond',
 function en(){try{if(window.__onkLocale)return window.__onkLocale==='en'}catch(e){}var p=location.pathname,q=location.search;if(/3dbible|[?&](lang|locale)=en/.test(p+q))return true;if(/3dbijbel|[?&](lang|locale)=nl/.test(p+q))return false;try{return localStorage.getItem('bible-locale')==='en'}catch(e){return false}}
 function L(a){return en()?a[1]:a[0]}
 function get(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||{}}catch(e){return {}}}
-function put(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function put(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}try{remotePut(o)}catch(e){}}
+/* Klaar of later wordt ook in het account bewaard (bible_settings 'onk-tour-klaar'), zodat de rondleiding op geen enkel apparaat of in geen enkele browser opnieuw verschijnt. */
+var RKEY='onk-tour-klaar';
+function remoteGet(cb){var tries=0;(function ask(){var ss=session(),u=ss&&ss.user,sb=window.__onkSb;if(!u){cb(null);return}
+  if(!sb||!sb.from){if(tries++<20)setTimeout(ask,500);else cb(null);return}
+  try{sb.from('bible_settings').select('value').eq('user_id',u.id).eq('key',RKEY).maybeSingle().then(function(r){var v=r&&r.data&&r.data.value;try{if(typeof v==='string')v=JSON.parse(v)}catch(e){v=null}cb(v&&(v.d===1||v.d===2)?v:null)},function(){cb(null)})}catch(e){cb(null)}})()}
+function remotePut(o){if(!o||!(o.d===1||o.d===2))return;var ss=session(),u=ss&&ss.user,sb=window.__onkSb;if(!u||!sb||!sb.from)return;
+  try{sb.from('bible_settings').upsert({user_id:u.id,key:RKEY,value:JSON.stringify({d:o.d,t:o.t||Date.now()}),updated_at:new Date().toISOString()},{onConflict:'user_id,key'}).then(function(){},function(){})}catch(e){}}
 
 /* ---------- zoekhulpen (ook in open shadow DOM van de gemeenschap) ---------- */
 function roots(){var r=[document];document.querySelectorAll('*').forEach(function(e){if(e.shadowRoot)r.push(e.shadowRoot)});return r}
@@ -414,7 +421,7 @@ function boot(){
       /* eerste keer: alleen voor NIEUWE leden (account net gemaakt) en voor de beheerder om te testen; op de startpagina;
          nooit als de rondleiding al gedaan of uitgesteld is. Bestaande leden zien hem alleen via ?rondleiding=1 of Profiel. */
       if(!('d' in o)&&!('s' in o)&&onPage('home')&&!/[?&]norond/.test(location.search)){
-        eligible(function(ok){if(ok&&!('d' in get())&&!('s' in get())&&onPage('home')){put({s:0,d:0,t:Date.now()});show(0)}});
+        eligible(function(ok){if(!ok)return;remoteGet(function(rv){if(rv){put({s:-1,d:rv.d,t:rv.t||Date.now()});return}if(!('d' in get())&&!('s' in get())&&onPage('home')){put({s:0,d:0,t:Date.now()});show(0)}})});
       }
     },900);
   })();
