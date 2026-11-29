@@ -4456,3 +4456,12 @@ setInterval(ensure,400);ensure();
 }())
 /*ONK-ZOEKEN-OVERLAY-END*/
 ;
+
+/*ONK-SAFARI-RAND-START*/
+;(function(){
+  if(window.__onkRandOnder)return;window.__onkRandOnder=1;
+  function add(){if(document.getElementById('onk-rand-onder')||!document.body)return;var d=document.createElement('div');d.id='onk-rand-onder';d.setAttribute('aria-hidden','true');document.body.appendChild(d)}
+  if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
+  setInterval(add,2000);
+}());
+/*ONK-SAFARI-RAND-END*/

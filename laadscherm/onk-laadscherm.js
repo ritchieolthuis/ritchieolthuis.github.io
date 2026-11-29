@@ -72,12 +72,15 @@
   }
   function setFrame(key){
     if(!o||frame) return; if(!F[key]) key="wit";
-    o.style.background=(key==="wit")?"#1d2b33":"#f4f6f7"; frame=document.createElement("iframe"); frame.src=dir+F[key]+"-animatie.html?v=20261124n"; frame.title=key; frame.setAttribute("aria-hidden","true");
-    frame.style.cssText="position:absolute;top:0;left:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s ease";
+    o.style.background=(key==="wit")?"#3c5e70":"#f4f6f7"; frame=document.createElement("iframe"); frame.src=dir+F[key]+"-animatie.html?v=20261128c"; frame.title=key; frame.setAttribute("aria-hidden","true");
+    frame.style.cssText="position:absolute;top:0;left:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s ease";
     /* Het scherm staat eerst effen wit (zelfde kleur als het nieuwe scherm) en komt zacht in beeld zodra het klaar is: geen icoon-tussenstap, geen flits. */
     frame.onload=function(){frame.__ok=1;
       var d=frame.contentDocument&&frame.contentDocument.fonts?frame.contentDocument.fonts.ready:Promise.resolve();
-      d.then(function(){requestAnimationFrame(function(){frame.style.opacity=1})});
+      d.then(function(){requestAnimationFrame(function(){
+        /* De intro (blauw, dan het studio-licht, dan wit) begint pas nu het scherm zichtbaar wordt: opnieuw starten, anders is hij al voorbij terwijl de pagina nog laadt. */
+        try{var bd=frame.contentDocument.body;bd.classList.remove("play");void bd.offsetWidth;bd.classList.add("play")}catch(e){}
+        t0=Date.now(); frame.style.opacity=1})});
     };
     o.appendChild(frame);
     /* Komt het seizoensbestand niet binnen (slechte of wegvallende verbinding), dan na 4 s het witte scherm. */
