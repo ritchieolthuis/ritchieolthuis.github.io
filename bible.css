@@ -2684,3 +2684,83 @@ html body{padding-left:0!important;padding-right:0!important}
 
 /*onk-lp-act-foto-breed*/
 @media(min-width:900px){.onk-lp-actlist .onk-lp-act{flex-direction:column;align-items:stretch;gap:14px}.onk-lp-actlist .onk-lp-act .onk-plan-photo{width:100%!important;height:auto!important;max-height:300px!important;aspect-ratio:16/9;flex:none;display:block;border-radius:16px!important;overflow:hidden}.onk-lp-actlist .onk-plan-photo img{width:100%;height:100%;object-fit:cover;display:block}}
+
+
+/*onk-zoekbalk-breed*/
+/* Zoekbalk in de leeskop is op elke breedte vanaf 768 px even breed (geen 720 px-limiet, geen auto-marge), ook zonder muis (pointer:fine). */
+@media (min-width:768px){
+  div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-label="Zoek in de Bijbel"],div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-label="Search the Bible"]{max-width:none!important;flex:1 1 0!important;width:auto!important;min-width:54px!important}
+  div.relative.z-10.flex:has(> .library-scroll) .library-scroll>div:first-child,div.relative.z-10.flex:has(> .library-scroll) .library-scroll>div:nth-child(2){margin-left:0!important}
+}
+
+/*onk-kop-geen-sprong*/
+/* Bij het openen sprong de kop: (1) de lezer schoof 0,2 s van links naar de zijbalk (transition op left), (2) het Meer-knopje kwam pas later en perste de zoekbalk smaller. Nu: geen schuifbeweging en kop pas zichtbaar als de zijbalk klaar is, en een lege plek voor Meer tot de knop er is. */
+html.onk-setwait .fixed.inset-0{transition:none!important}
+html.onk-setwait div.relative.z-10.flex:has(> .library-scroll){visibility:hidden}
+div.relative.z-10.flex:has(> .library-scroll):not(:has(> button.onk-meer))::after{content:"";order:2;margin-left:auto;flex:0 0 var(--kh,42px);width:var(--kh,42px);height:1px}
+
+/*onk-kopzoek-typen*/
+/* Zoekbalk in de leeskop: klik = je typt er direct in (blauwe balk, witte letters), met hetzelfde suggestiepaneel als op de startpagina. Enter of "Bekijk alle resultaten" opent de zoekpagina. */
+/* Icoontjes in het paneel waren wit op wit (de kopregel kleurt alle svg's wit): in het paneel weer de eigen kleuren. */
+html:not(#a):not(#b) .onk-search-inline-bar .onk-sugg svg{color:inherit!important;stroke:currentColor!important;opacity:1!important}
+html:not(#a):not(#b) .onk-search-inline-bar .onk-sugg .onk-s svg,html:not(#a):not(#b) .onk-search-inline-bar .onk-sugg .onk-all svg{color:#1d2b33!important}
+/* De Genesis-balk blijft staan als de zoekbalk open is; alleen op telefoon neemt het zoekveld zijn plek in. */
+@media (min-width:768px){
+  html.onk-search-open div.relative.z-10.flex:has(> .library-scroll) .library-scroll>div:first-child{opacity:1!important;pointer-events:auto!important;visibility:visible!important}
+}
+/* De open zoekbalk heeft precies de vorm van de balk waar je op klikte (14 px hoeken), niet een ronde pil. */
+html:not(#a):not(#b) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-search-inline-bar>div input{border-radius:14px!important}
+/* Geen schaduw of rand-extra onder de open zoekbalk: hij ziet er precies uit als de balk zelf. */
+html:not(#a):not(#b) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-search-inline-bar,html:not(#a):not(#b) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-search-inline-bar>div,html:not(#a):not(#b) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-search-inline-bar>div input{box-shadow:none!important;filter:none!important}
+/* De balk zelf blijft staan (zelfde vorm, kleur, rand); het typveld ligt er doorzichtig precies bovenop. Alleen de tekst en het icoon komen van het typveld. */
+@media (min-width:768px){
+html:not(#a):not(#b) div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-pressed="true"][aria-label="Zoek in de Bijbel"],html:not(#a):not(#b) div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-pressed="true"][aria-label="Search the Bible"]{opacity:1!important;pointer-events:none!important}
+html:not(#a):not(#b) .library-scroll>button[aria-pressed="true"][aria-label="Zoek in de Bijbel"]>*,html:not(#a):not(#b) .library-scroll>button[aria-pressed="true"][aria-label="Search the Bible"]>*{opacity:0!important}
+html:not(#a):not(#b) .library-scroll>button[aria-pressed="true"][aria-label="Zoek in de Bijbel"]::after,html:not(#a):not(#b) .library-scroll>button[aria-pressed="true"][aria-label="Search the Bible"]::after{opacity:0!important}
+html:not(#a):not(#b) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-search-inline-bar>div input{background:transparent!important;border-color:transparent!important}
+}
+
+/*onk-kopzoek-veld*/
+/* Vanaf 480 px is de zoekbalk in de leeskop zelf een typveld (geen tweede balk na de klik). De oude knop blijft in de pagina maar is verborgen; het veld heeft dezelfde vorm, kleur en plaats. */
+.onk-hs{display:none}
+@media (min-width:480px){
+html:not(#a):not(#b) div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-label="Zoek in de Bijbel"],html:not(#a):not(#b) div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-label="Search the Bible"]{display:none!important}
+html:not(#a):not(#b) div.relative.z-10.flex:has(> .library-scroll) .library-scroll>div.onk-hs{display:flex!important;order:-2!important;flex:1 1 0!important;min-width:54px!important;max-width:none!important;width:auto!important;height:var(--kh,42px)!important;min-height:var(--kh,42px)!important;box-sizing:border-box;position:relative;align-items:center;gap:10px!important;padding:0 18px!important;margin:0!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:14px!important;background:rgba(255,255,255,.15)!important;color:#fff;cursor:text;overflow:visible}
+.onk-hs>svg{width:18px;height:18px;flex:none;opacity:.88;color:#fff}
+.onk-hs>input{flex:1 1 0;min-width:0;width:100%;height:100%;padding:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;caret-color:#fff;font:500 15px/1 Inter,system-ui,sans-serif;letter-spacing:0}
+.onk-hs>input::placeholder{color:rgba(255,255,255,.88);opacity:.88}
+.onk-hs .onk-sugg{position:absolute!important;top:calc(100% + 8px)!important;left:0!important;right:auto!important;margin-top:0;width:max(100%,340px);max-width:calc(100vw - 24px);z-index:60;text-align:left;cursor:default;background:#fff;color:#1d2b33;border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.16);padding:10px}
+.onk-hs .onk-sugg svg{color:inherit;stroke:currentColor}
+}
+/* De oude regel voor de losse zoekbalk gaf het veld een lichtgrijze vulling en 44 px hoogte; in de kop blijft het veld doorzichtig. */
+html:not(#a):not(#b):not(#c) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-hs>input{background:transparent!important;border:0!important;height:100%!important;box-shadow:none!important;color:#fff!important}
+html:not(#a):not(#b):not(#c) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-hs{border:1px solid rgba(255,255,255,.28)!important;padding:0 18px!important}
+/* Paneel onder het veld: eigen donkere tekst (de kop kleurt anders alles wit). */
+html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-s,html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-s span:not(.ic),html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-all,html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-all span,html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-vr,html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-sg-kop,html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-pop-kop,html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-pop-leeg,html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab.on span:last-child{color:#1d2b33!important}
+html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab span:last-child{color:#6b7a83!important}
+html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab.on span:last-child{color:#1d2b33!important}
+html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-on,html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-on span{color:#29546C!important}
+/* Geen blauwe focusrand om het typveld in de kop: de balk zelf is het veld. */
+html:not(#a):not(#b):not(#c):not(#d) .onk-hs>input,html:not(#a):not(#b):not(#c):not(#d) .onk-hs>input:focus,html:not(#a):not(#b):not(#c):not(#d) .onk-hs>input:focus-visible,html:not(#a):not(#b):not(#c):not(#d) .onk-hs>input:active{outline:none!important;outline-offset:0!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;-webkit-appearance:none;appearance:none}
+
+/* Het paneel onder het kopveld is alleen zichtbaar zolang het veld de focus heeft en er iets in staat: geen leeg wit vlak zonder klik, en een klik ernaast sluit het weer. */
+@media (min-width:480px){
+html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg{display:none!important}
+html:not(#a):not(#b):not(#c) .onk-hs:focus-within .onk-sugg:not([hidden]):not(:empty){display:flex!important}
+}
+
+/*onk-kopzoek-telefoon*/
+/* Telefoon (onder 480 px): het vergrootglas blijft staan; tik erop en de Genesis-balk wordt het typveld. Het paneel valt altijd binnen het scherm (8 px marge links en rechts). */
+@media (max-width:479px){
+html:not(#a):not(#b):not(#c) div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-pressed="true"][aria-label="Zoek in de Bijbel"],html:not(#a):not(#b):not(#c) div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-pressed="true"][aria-label="Search the Bible"]{opacity:1!important;pointer-events:auto!important}
+html:not(#a):not(#b):not(#c) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-search-inline-bar .onk-sugg{position:fixed!important;left:8px!important;right:8px!important;top:calc(env(safe-area-inset-top,0px) + 62px)!important;width:auto!important;min-width:0!important;max-width:none!important;max-height:calc(100dvh - 160px)!important;box-sizing:border-box}
+}
+/* Telefoon: zodra het vergrootglas aan staat is de Genesis-balk meteen weg (geen tekst die door het zoekveld heen loopt), zonder te wachten op script. */
+@media (max-width:479px){
+html:not(#a):not(#b):not(#c) div.relative.z-10.flex:has(> .library-scroll):has(.library-scroll>button[aria-pressed="true"]) .library-scroll>div:first-child{opacity:0!important;visibility:hidden!important;transition:none!important}
+}
+/* Telefoon: het vergrootglas staat al in de kop, dus geen tweede vergrootglas in het typveld; meer ruimte voor de tekst. */
+@media (max-width:479px){
+html:not(#a):not(#b):not(#c) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-search-inline-bar>div>svg{display:none!important}
+html:not(#a):not(#b):not(#c) .relative.z-\[15\].flex.flex-none.items-center.gap-2.border-b.onk-search-inline-bar>div input{padding-left:16px!important;padding-right:16px!important}
+}
