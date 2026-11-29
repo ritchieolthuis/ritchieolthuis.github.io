@@ -2653,3 +2653,10 @@ html.onk-focus-tel div.relative.z-10.flex:has(> .library-scroll){padding:0!impor
 /*onk-pijlen-onder-uitklappers*/
 /* Regel (user, 2026-11-28): alles wat in de kop openklapt (kiezer, menu, instellingen, tijdlijn, zoeken) valt OVER alles heen, ook over de hoofdstukpijlen en de onderbalk. De pijlen liggen daarom op de laagste vaste laag (z 5), onder elke uitklapper (z 10 en hoger). Zie Website-rules.md, sectie Layers. */
 .onk-pijl,button.fixed[aria-label*="hoofdstuk"],button.fixed[aria-label*="chapter"]{z-index:5!important}
+
+/*onk-safari-randen*/
+/* Alleen Safari-tabblad, nooit de app (standalone). Safari 26 kleurt de statusbalk naar een vaste, niet-doorzichtige balk aan de bovenrand die minstens 90% breed en hoger dan 10 px is en het punt 4 px onder de rand dekt (bron: andesco/safari-color-tinting). Dit is de bestaande bovenstrook (kleur van de kop, door React gezet), 12 px hoog en 7 px boven het scherm geschoven: 5 px zichtbaar. Geen backdrop-filter. In focus blijft hij kop-blauw zoals in de app. */
+@media not all and (display-mode:standalone){
+html div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{top:-7px!important;height:12px!important;min-height:12px!important;width:100%!important;z-index:60!important}
+html.onk-focus-tel div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"],html.onk-focus div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:#3C5E70!important}
+}
