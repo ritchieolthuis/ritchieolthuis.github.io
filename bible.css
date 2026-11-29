@@ -2653,15 +2653,3 @@ html.onk-focus-tel div.relative.z-10.flex:has(> .library-scroll){padding:0!impor
 /*onk-pijlen-onder-uitklappers*/
 /* Regel (user, 2026-11-28): alles wat in de kop openklapt (kiezer, menu, instellingen, tijdlijn, zoeken) valt OVER alles heen, ook over de hoofdstukpijlen en de onderbalk. De pijlen liggen daarom op de laagste vaste laag (z 5), onder elke uitklapper (z 10 en hoger). Zie Website-rules.md, sectie Layers. */
 .onk-pijl,button.fixed[aria-label*="hoofdstuk"],button.fixed[aria-label*="chapter"]{z-index:5!important}
-
-/*onk-safari-randen*/
-/* Safari-tabblad (niet de geïnstalleerde app): daar is safe-area-inset-top 0. De vaste bovenstrook is dan minstens 4 px, in kopkleur (ook in focus, zoals de app, waar de statusbalk blauw blijft), en ligt bovenop zodat Safari de kopkleur boven pakt. Onderaan een vaste strook in de paginakleur. Standalone (de app) blijft volledig ongewijzigd. */
-@media not all and (display-mode:standalone){
-html div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{min-height:4px!important;z-index:60!important}
-html.onk-focus-tel div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"],html.onk-focus div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{height:0!important;min-height:0!important}
-html:not(#a):not(#b){background-color:#3C5E70!important}
-html:not(#a):not(#b) body{background-color:var(--paper,#f4f6f7)!important}
-#onk-rand-onder{display:block}
-html.onk-focus-tel .onk-read-top h1{padding-right:50px!important}
-}
-#onk-rand-onder{display:none;position:fixed;left:0;right:0;bottom:0;height:4px;z-index:1;pointer-events:none;background:var(--paper,#f4f6f7)}

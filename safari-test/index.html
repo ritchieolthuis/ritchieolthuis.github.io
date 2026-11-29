@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f7">
+<meta name="robots" content="noindex">
+<title>Safari-test</title>
+<style>
+html{background:#f4f6f7}body{margin:0;background:#f4f6f7;color:#1d2b33;font:16px/1.4 -apple-system,system-ui,sans-serif;padding:16px 16px 140px}
+h1{font-size:20px;margin:8px 0}button{display:block;width:100%;margin:8px 0;padding:14px;border:1px solid #d2d9dd;border-radius:12px;background:#fff;font:600 15px system-ui;text-align:left}
+button.on{background:#3C5E70;color:#fff}
+#r{white-space:pre;font:12px/1.5 ui-monospace,monospace;background:#fff;border-radius:12px;padding:12px;margin:12px 0}
+.s{position:fixed;left:0;right:0;pointer-events:none}
+#probe{position:fixed;left:0;top:0;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+</style></head><body>
+<h1>Safari-test (alleen meten, niets in de site)</h1>
+<p>Open deze pagina in Safari (niet de app). Tik één knop tegelijk, scroll daarna een klein stukje omhoog en omlaag en kijk naar de <b>kleur van de balk boven</b> en <b>onder</b>. Zeg welke knop(pen) de bovenkant blauw maakt, en wat er onder gebeurt. Tik "Alles uit" tussendoor.</p>
+<button data-v="a">A. Pagina-achtergrond (html) blauw</button>
+<button data-v="b">B. theme-color meta blauw</button>
+<button data-v="c">C. Vaste strook boven, 4 px blauw</button>
+<button data-v="d">D. Vaste balk boven, 56 px blauw</button>
+<button data-v="e">E. Vaste strook onder, 4 px rood</button>
+<button data-v="f">F. Vaste balk onder, 56 px rood</button>
+<button data-v="g">G. Body-achtergrond blauw</button>
+<button data-v="x">Alles uit</button>
+<div id="r"></div>
+<p>Vul de pagina zodat je kunt scrollen.</p>
+<p style="height:900px">&nbsp;</p><p>Einde.</p>
+<div id="probe"></div>
+<script>
+var meta=document.querySelector('meta[name=theme-color]'),els={};
+function strip(id,pos,h,col){var d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.className='s';document.body.appendChild(d)}d.style.cssText=pos+':0;height:'+h+'px;background:'+col+';z-index:99';return d}
+function off(){document.documentElement.style.background='';document.body.style.background='';meta.content='#f4f6f7';['sc','sd','se','sf'].forEach(function(i){var d=document.getElementById(i);if(d)d.remove()});document.querySelectorAll('button').forEach(function(b){b.classList.remove('on')})}
+document.querySelectorAll('button').forEach(function(b){b.onclick=function(){var v=b.dataset.v;if(v==='x'){off();return}
+b.classList.add('on');
+if(v==='a')document.documentElement.style.background='#3C5E70';
+if(v==='b')meta.content='#3C5E70';
+if(v==='c')strip('sc','top',4,'#3C5E70');
+if(v==='d')strip('sd','top',56,'#3C5E70');
+if(v==='e')strip('se','bottom',4,'#c00');
+if(v==='f')strip('sf','bottom',56,'#c00');
+if(v==='g')document.body.style.background='#3C5E70';
+rep()}});
+function rep(){var p=document.getElementById('probe'),cs=getComputedStyle(p),vv=window.visualViewport||{};
+document.getElementById('r').textContent='innerHeight: '+innerHeight+'\nvisualViewport.height: '+Math.round(vv.height||0)+'\nvisualViewport.offsetTop: '+Math.round(vv.offsetTop||0)+'\nscreen.height: '+screen.height+'\nsafe-area top: '+cs.paddingTop+'\nsafe-area bottom: '+cs.paddingBottom+'\napp-modus (standalone): '+(matchMedia('(display-mode: standalone)').matches||navigator.standalone?'ja':'nee')+'\nscrollY: '+Math.round(scrollY)}
+addEventListener('scroll',rep);addEventListener('resize',rep);rep();
+</script></body></html>
