@@ -11,16 +11,16 @@
 @media (pointer:coarse),(pointer:fine) and (max-width:479px){
   .onk-tabbar{position:fixed;left:0;right:0;bottom:0;z-index:38;display:flex;background:#fff;border-top:1px solid rgba(29,43,51,.1);padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 18px rgba(0,0,0,.06)}
   .onk-tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 0 2px;font:500 11px/1.2 Inter,system-ui,sans-serif;color:#9aa7af;cursor:pointer;white-space:nowrap}
-  .onk-tab.is-on{color:#3C5E70;font-weight:600}
+  .onk-tab.is-on{color:#29546C;font-weight:600}
   .onk-tab-ic{position:relative;display:block}
-  .onk-tab-badge{position:absolute;right:-8px;top:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;background:#3C5E70;color:#fff;font:700 9px/14px Inter,sans-serif;text-align:center}
+  .onk-tab-badge{position:absolute;right:-8px;top:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;background:#29546C;color:#fff;font:700 9px/14px Inter,sans-serif;text-align:center}
   .onk-more-bg{display:block;position:fixed;inset:0;z-index:36;background:rgba(0,0,0,.28)}
   .onk-more{display:block;position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:37;background:#f4f6f7;border-radius:16px 16px 0 0;border:1px solid rgba(29,43,51,.1);box-shadow:0 8px 30px rgba(0,0,0,.16);max-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px);overflow-y:auto}
   .onk-more-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font:600 14px Inter,sans-serif;color:#1d2b33}
-  .onk-more-x{width:32px;height:32px;border-radius:50%;border:0;background:#eaeef0;color:#3C5E70;display:grid;place-items:center}
+  .onk-more-x{width:32px;height:32px;border-radius:50%;border:0;background:#eaeef0;color:#29546C;display:grid;place-items:center}
   .onk-more-row{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid rgba(29,43,51,.1);background:none;padding:14px 16px;text-align:left;font:500 14.5px Inter,sans-serif;color:#1d2b33;cursor:pointer}
   .onk-more-row:active{background:#eaeef0}
-  .onk-more-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eaeef0;color:#3C5E70;flex:none}
+  .onk-more-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eaeef0;color:#29546C;flex:none}
   .onk-more-t{flex:1;min-width:0}
   .onk-more-row>svg:last-child{color:#9aa7af}
 }
@@ -50,10 +50,10 @@
   .onk-more-bg{display:block;position:fixed;inset:0;z-index:36;background:rgba(0,0,0,.28)}
   .onk-more{display:block;position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:37;background:#f4f6f7;border-radius:16px 16px 0 0;border:1px solid rgba(29,43,51,.1);box-shadow:0 8px 30px rgba(0,0,0,.16);max-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px);overflow-y:auto}
   .onk-more-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font:600 14px Inter,sans-serif;color:#1d2b33}
-  .onk-more-x{width:32px;height:32px;border-radius:50%;border:0;background:#eaeef0;color:#3C5E70;display:grid;place-items:center}
+  .onk-more-x{width:32px;height:32px;border-radius:50%;border:0;background:#eaeef0;color:#29546C;display:grid;place-items:center}
   .onk-more-row{display:flex;align-items:center;gap:12px;width:100%;border:0;border-top:1px solid rgba(29,43,51,.1);background:none;padding:14px 16px;text-align:left;font:500 14.5px Inter,sans-serif;color:#1d2b33;cursor:pointer}
   .onk-more-row:active{background:#eaeef0}
-  .onk-more-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eaeef0;color:#3C5E70;flex:none}
+  .onk-more-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#eaeef0;color:#29546C;flex:none}
   .onk-more-t{flex:1;min-width:0}
   .onk-more-row>svg:last-child{color:#9aa7af}
   .onk-more{display:block!important;position:fixed;left:104px;bottom:16px;width:300px;max-height:70vh;z-index:37;background:#f4f6f7;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.2);overflow-y:auto;right:auto}
@@ -142,7 +142,7 @@ html.onk-anim .onk-more-row:nth-child(10){animation-delay:.48s}
 .onk-sugg .onk-tab .onk-sg-ic, .onk-home-panel .onk-tab .onk-sg-ic{width:34px;height:34px;border-radius:11px}
 .onk-sugg .onk-tab:hover, .onk-home-panel .onk-tab:hover{background:#f4f2f3}
 .onk-sugg .onk-tab.on, .onk-home-panel .onk-tab.on{background:#f4f2f3;border-color:rgba(29,43,51,.14);color:#1d2b33}
-.onk-sugg .onk-tab:focus-visible, .onk-home-panel .onk-tab:focus-visible{outline:2px solid #3c5e70;outline-offset:-2px}
+.onk-sugg .onk-tab:focus-visible, .onk-home-panel .onk-tab:focus-visible{outline:2px solid #29546C;outline-offset:-2px}
 @media (max-width:560px){
   .onk-sugg .onk-tab, .onk-home-panel .onk-tab{flex-direction:column;justify-content:flex-start;gap:6px;padding:8px 2px 6px;min-width:0;border-radius:14px;font-size:12.5px;line-height:1.2;text-align:center;overflow:hidden}
   .onk-sugg .onk-tab>span:last-child, .onk-home-panel .onk-tab>span:last-child{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -155,7 +155,7 @@ html.onk-anim .onk-more-row:nth-child(10){animation-delay:.48s}
 .onk-tab.on .onk-sg-geel{background:#f5b800;color:#fff}
 .onk-tab.on .onk-sg-cyaan{background:#2aa7e0;color:#fff}
 .onk-tab.on .onk-sg-groen{background:#7db928;color:#fff}
-.onk-tab.on .onk-sg-donker{background:#3c5e70;color:#fff}
+.onk-tab.on .onk-sg-donker{background:#29546C;color:#fff}
 .onk-tab .onk-sg-ic{transition:background .15s ease,color .15s ease}
 nav.onk-tabbar .onk-ind{position:absolute;top:-1px;left:0;height:2px;pointer-events:none}
 html:not(.onk-anim) nav.onk-tabbar .onk-ind{display:none!important}
@@ -165,5 +165,5 @@ html:not(.onk-anim) nav.onk-tabbar .onk-ind{display:none!important}
 }
 @media (pointer:coarse),(pointer:fine) and (max-width:479px){
   nav.onk-tabbar .onk-tab{color:var(--ink-muted,#9aa7af)!important;font-weight:500!important}
-  nav.onk-tabbar .onk-tab.is-on, nav.onk-tabbar .onk-tab[aria-current="page"]{color:var(--terracotta,#3C5E70)!important;font-weight:600!important}
+  nav.onk-tabbar .onk-tab.is-on, nav.onk-tabbar .onk-tab[aria-current="page"]{color:var(--terracotta,#29546C)!important;font-weight:600!important}
 }

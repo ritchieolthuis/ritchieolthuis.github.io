@@ -67,7 +67,7 @@
     nav.appendChild(tab(J('Home', 'Home'), ['M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z'], go('/')));
     nav.appendChild(tab(J('Bijbel', 'Bible'), ['M3.5 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8.5-.5v13c-2.5-1-5.5-1-8.5.5-3-1.5-6-1.5-8.5-.5z', 'M12 6v13.5'], function () { location.href = bibleUrl(); }));
     nav.appendChild(tab(J('Leesplannen', 'Plans'), ['M7.5 3.5h9A2.5 2.5 0 0 1 19 6v12a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18V6a2.5 2.5 0 0 1 2.5-2.5z', 'M9 9h6M9 13h6M9 17h3'], go('/leesplan/')));
-    nav.appendChild(tab(en() ? 'Community' : 'Gemeenschap', ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'], go(en() ? '/community/' : '/gemeenschap/')));
+    nav.appendChild(tab(en() ? 'Community' : 'Gemeenschap', ['M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2', 'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', 'M22 21v-2a4 4 0 0 0-3-3.87', 'M16 3.13a4 4 0 0 1 0 7.75'], go(en() ? '/community/#today' : '/gemeenschap/#vandaag')));
     nav.appendChild(tab(J('Meer', 'More'), ['M4 7h16', 'M4 12h16', 'M4 17h16'], function () { open = !open; view = 'main'; renderSheet(); markMore(); }));
     document.body.appendChild(nav);
     document.documentElement.classList.add('onk-has-tabbar');
