@@ -1,10 +1,10 @@
 /* Rondleiding voor nieuwe gebruikers (STAGING, nog niet live).
    Loopt over de echte pagina's van De Bijbel Online: Home, lezen, leesplannen, gemeenschap, profiel.
-   Stijl: site-tokens (Inter, DM Sans, #3C5E70) en de vier kleuren van het logo (geel, blauw, groen, donkerblauw).
+   Stijl: site-tokens (Inter, DM Sans, #29546C) en de vier kleuren van het logo (geel, blauw, groen, donkerblauw).
    Toestand: localStorage "onk-tour" = {s: stap of -1, d: 1 klaar / 2 later}. Terug naar begin: ?rondleiding=1 of window.OnkTour.start(). */
 (function(){
 if(window.__onkTour)return;window.__onkTour=1;
-var Y='#f5b800',B='#2aa7e0',G='#7db928',D='#3C5E70',COL=[Y,B,G,D],TINT=['#fff3cf','#dff1fb','#e9f5d6','#dfe8ed'],DEEP=['#a97800','#1d7fae','#5a8a14','#2c4757'];
+var Y='#f5b800',B='#2aa7e0',G='#7db928',D='#29546C',COL=[Y,B,G,D],TINT=['#fff3cf','#dff1fb','#e9f5d6','#dfe8ed'],DEEP=['#a97800','#1d7fae','#5a8a14','#2c4757'];
 var KEY='onk-tour';
 try{if(/[?&]norond=1/.test(location.search))sessionStorage.setItem('onk-norond','1')}catch(e){}
 function en(){try{if(window.__onkLocale)return window.__onkLocale==='en'}catch(e){}var p=location.pathname,q=location.search;if(/3dbible|[?&](lang|locale)=en/.test(p+q))return true;if(/3dbijbel|[?&](lang|locale)=nl/.test(p+q))return false;try{return localStorage.getItem('bible-locale')==='en'}catch(e){return false}}
@@ -173,20 +173,20 @@ var CSS='\
 #otr .tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--t);color:var(--dp)}\
 #otr .cnt{font:600 11.5px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7d8c95}\
 #otr h4{margin:0;font:700 19px/1.25 "DM Sans",Inter,system-ui,sans-serif;color:#1d2b33;text-wrap:balance}\
-#otr p{margin:6px 0 14px;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#3C5E70}\
+#otr p{margin:6px 0 14px;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#29546C}\
 #otr .row{display:flex;align-items:center;gap:8px}\
 #otr .hint{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:9px 12px;border-radius:12px;background:#e9f5d6;color:#3d6a0a;font:600 13.5px/1.3 Inter,system-ui,sans-serif}\
-#otr .x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:#eaeef0;color:#3C5E70;cursor:pointer;display:grid;place-items:center;z-index:2}\
+#otr .x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:#eaeef0;color:#29546C;cursor:pointer;display:grid;place-items:center;z-index:2}\
 #otr .x:hover{background:#dfe5e8}\
 #otr .skip{margin-right:auto;padding:10px 4px;color:#7d8c95;font:500 13.5px Inter,system-ui,sans-serif;background:none;border:0;cursor:pointer}\
 #otr .skip:hover{color:#1d2b33}\
-#otr .b{border:0;border-radius:12px;padding:10px 18px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:#3C5E70;color:#fff;transition:background .15s}\
+#otr .b{border:0;border-radius:12px;padding:10px 18px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;background:#29546C;color:#fff;transition:background .15s}\
 #otr .b:hover{background:#2c4757}\
 #otr .b.s{background:#fff;color:#1d2b33;box-shadow:inset 0 0 0 1px rgba(29,43,51,.15)}\
 #otr .b.s:hover{background:#eaeef0}\
 #otr .b:focus-visible,#otr .skip:focus-visible{outline:2px solid #2aa7e0;outline-offset:2px}\
 #otr .big{text-align:center;padding:10px 4px 2px}\
-#otr .lgband{background:#3C5E70;padding:24px 18px;display:flex;justify-content:center;align-items:center}\
+#otr .lgband{background:#29546C;padding:24px 18px;display:flex;justify-content:center;align-items:center}\
 #otr .lgband img{height:34px;width:auto;max-width:78%;display:block}\
 #otr .big h4{font-size:22px}\
 #otr .cta{display:flex;flex-direction:column;gap:8px;margin-top:4px}\
@@ -421,7 +421,7 @@ function boot(){
       /* eerste keer: alleen voor NIEUWE leden (account net gemaakt) en voor de beheerder om te testen; op de startpagina;
          nooit als de rondleiding al gedaan of uitgesteld is. Bestaande leden zien hem alleen via ?rondleiding=1 of Profiel. */
       if(!('d' in o)&&!('s' in o)&&onPage('home')&&!/[?&]norond/.test(location.search)){
-        eligible(function(ok){if(!ok)return;remoteGet(function(rv){if(rv){put({s:-1,d:rv.d,t:rv.t||Date.now()});return}if(!('d' in get())&&!('s' in get())&&onPage('home')){put({s:0,d:0,t:Date.now()});show(0)}})});
+        eligible(function(ok){if(!ok)return;remoteGet(function(rv){if(rv){put({s:-1,d:rv.d,t:rv.t||Date.now()});return}if(!('d' in get())&&!('s' in get())&&onPage('home')){put({s:0,d:0,t:Date.now()});show(0);put({s:-1,d:2,t:Date.now()})}})});
       }
     },900);
   })();
@@ -447,7 +447,7 @@ window.addEventListener('submit',function(e){if(inSearchStep()){e.preventDefault
 window.addEventListener('click',function(e){if(inSearchStep()&&e.target&&e.target.closest&&e.target.closest('.onk-sugg,.onk-home-panel')&&!(e.target.matches&&e.target.matches('input'))){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* Gaat de pagina weg door iets wat de gebruiker zelf aantikte (een tab, een link), dan gaat de rondleiding op de nieuwe pagina verder bij de volgende stap. */
 var navByTour=false;
-window.addEventListener('pagehide',function(){if(cur>=0&&!navByTour){put({s:Math.min(cur+1,N-1),d:0,t:Date.now()})}});
+window.addEventListener('pagehide',function(){if(cur>0&&!navByTour){put({s:Math.min(cur+1,N-1),d:0,t:Date.now()})}});
 window.addEventListener('resize',onResize);
 window.addEventListener('scroll',function(){if(cur>=0)draw()},true);
 window.OnkTour={start:start,stop:stop,state:get,view:function(i){show(i)},measure:function(){var c=el&&el.querySelector('.card'),g=el&&el.querySelector('[data-ring]');var a=c&&c.getBoundingClientRect(),b=g&&getComputedStyle(g).display!=='none'&&g.getBoundingClientRect();var inside=a&&a.left>=0&&a.top>=0&&a.right<=innerWidth&&a.bottom<=innerHeight;var ov=a&&b&&!(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom);return {step:cur,vp:[innerWidth,innerHeight],card:a&&[Math.round(a.left),Math.round(a.top),Math.round(a.width),Math.round(a.height)],ring:b&&[Math.round(b.left),Math.round(b.top),Math.round(b.width),Math.round(b.height)],cardInside:!!inside,overlap:!!ov}},probe:function(i){var t=targetOf(S[i]);if(t)scrollTo(t);t=targetOf(S[i]);var r=rectOf(t);var e=Array.isArray(t)?t[0]:t;return {id:S[i].id,found:!!t,el:e?e.tagName+'.'+String(e.className).slice(0,40):null,rect:r&&[Math.round(r.x),Math.round(r.y),Math.round(r.w),Math.round(r.h)],vp:[innerWidth,innerHeight]}}};

@@ -58,7 +58,7 @@
     d.innerHTML = '<div style="margin-bottom:10px"><b>Meldingen aanzetten?</b><br>Dan krijg je een melding als iemand je een bericht stuurt, je aanmoedigt, of als je Lezer van de maand bent.</div>' +
       '<div style="display:flex;gap:8px;justify-content:flex-end">' +
       '<button type="button" data-n style="padding:8px 14px;border-radius:10px;border:1px solid #c7d0d6;background:#fff;color:#1d2b33">Nee</button>' +
-      '<button type="button" data-j style="padding:8px 14px;border-radius:10px;border:0;background:#3c5e70;color:#fff">Ja</button></div>';
+      '<button type="button" data-j style="padding:8px 14px;border-radius:10px;border:0;background:#29546C;color:#fff">Ja</button></div>';
     document.body.appendChild(d);
     d.querySelector('[data-n]').onclick = function () { localStorage.setItem(SLEUTEL, 'nee'); d.remove(); };
     d.querySelector('[data-j]').onclick = function () {
@@ -147,13 +147,13 @@
         rij.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid rgba(29,43,51,.08)';
         var aan = kinds[soort.k] !== false;
         rij.innerHTML = '<div><div style="font-size:14px;font-weight:600">' + (en ? soort.en : soort.nl) + '</div><div style="font-size:12.5px;color:#7d8c95;margin-top:2px">' + (en ? soort.d2 : soort.d1) + '</div></div>' +
-          '<button type="button" role="switch" aria-checked="' + aan + '" style="flex:none;width:46px;height:26px;border-radius:999px;border:1px solid ' + (aan ? '#3C5E70' : 'rgba(29,43,51,.3)') + ';background:' + (aan ? '#3C5E70' : 'rgba(29,43,51,.15)') + ';position:relative;cursor:pointer;padding:0"><span style="position:absolute;top:3px;left:' + (aan ? '23px' : '3px') + ';width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s"></span></button>';
+          '<button type="button" role="switch" aria-checked="' + aan + '" style="flex:none;width:46px;height:26px;border-radius:999px;border:1px solid ' + (aan ? '#29546C' : 'rgba(29,43,51,.3)') + ';background:' + (aan ? '#29546C' : 'rgba(29,43,51,.15)') + ';position:relative;cursor:pointer;padding:0"><span style="position:absolute;top:3px;left:' + (aan ? '23px' : '3px') + ';width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s"></span></button>';
         var knop = rij.querySelector('button');
         knop.onclick = function () {
           var nieuw = knop.getAttribute('aria-checked') !== 'true';
           knop.setAttribute('aria-checked', String(nieuw));
-          knop.style.background = nieuw ? '#3C5E70' : 'rgba(29,43,51,.15)';
-          knop.style.borderColor = nieuw ? '#3C5E70' : 'rgba(29,43,51,.3)';
+          knop.style.background = nieuw ? '#29546C' : 'rgba(29,43,51,.15)';
+          knop.style.borderColor = nieuw ? '#29546C' : 'rgba(29,43,51,.3)';
           knop.firstChild.style.left = nieuw ? '23px' : '3px';
           kinds[soort.k] = nieuw;
           sb.from('bible_push_prefs').upsert({ user_id: user.id, kinds: kinds, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })

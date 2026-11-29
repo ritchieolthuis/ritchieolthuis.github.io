@@ -47,7 +47,7 @@
       }
       bootFallback=document.createElement("div");
       bootFallback.style.cssText="position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:420px;margin:auto;padding:22px 18px;border:1px solid #d2d9dd;border-radius:16px;background:#fff;box-shadow:0 8px 30px rgba(29,43,51,.12);color:#1d2b33;text-align:center;font:500 15px/1.45 Inter,system-ui,-apple-system,sans-serif";
-      bootFallback.innerHTML='<strong style="display:block;margin-bottom:8px;font-size:17px">De Bijbel kon niet laden</strong><span style="display:block;margin-bottom:16px;color:#3C5E70">De verbinding op deze telefoon liep vast. Probeer het nog een keer.</span><button type="button" style="height:42px;padding:0 20px;border:0;border-radius:999px;background:#3C5E70;color:#fff;font:600 14px Inter,system-ui,-apple-system,sans-serif">Opnieuw proberen</button>';
+      bootFallback.innerHTML='<strong style="display:block;margin-bottom:8px;font-size:17px">De Bijbel kon niet laden</strong><span style="display:block;margin-bottom:16px;color:#29546C">De verbinding op deze telefoon liep vast. Probeer het nog een keer.</span><button type="button" style="height:42px;padding:0 20px;border:0;border-radius:999px;background:#29546C;color:#fff;font:600 14px Inter,system-ui,-apple-system,sans-serif">Opnieuw proberen</button>';
       bootFallback.querySelector("button").onclick=function(){try{sessionStorage.removeItem("onk-boot-retried")}catch(e){}location.reload()};
       o.appendChild(bootFallback);
     },8000);
@@ -72,7 +72,7 @@
   }
   function setFrame(key){
     if(!o||frame) return; if(!F[key]) key="wit";
-    o.style.background=(key==="wit")?"#3c5e70":"#f4f6f7"; frame=document.createElement("iframe"); frame.src=dir+F[key]+"-animatie.html?v=20261128c"; frame.title=key; frame.setAttribute("aria-hidden","true");
+    o.style.background=(key==="wit")?"#29546C":"#f4f6f7"; frame=document.createElement("iframe"); frame.src=dir+F[key]+"-animatie.html?v=20261128c"; frame.title=key; frame.setAttribute("aria-hidden","true");
     frame.style.cssText="position:absolute;top:0;left:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s ease";
     /* Het scherm staat eerst effen wit (zelfde kleur als het nieuwe scherm) en komt zacht in beeld zodra het klaar is: geen icoon-tussenstap, geen flits. */
     frame.onload=function(){frame.__ok=1;

@@ -9,17 +9,17 @@
 <link rel="icon" type="image/png" href="../icon.png?v=bijbel6" />
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=bijbel6" />
 <link rel="manifest" href="../site.webmanifest" />
-<meta name="theme-color" content="#3C5E70" />
+<meta name="theme-color" content="#29546C" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <style>
-:root{--ink:#1d2b33;--muted:#6b7a83;--line:#e3e8eb;--paper:#f4f6f7;--accent:#3c5e70;--card:#fff;--bar:calc(92px + env(safe-area-inset-bottom,0px))}
+:root{--ink:#1d2b33;--muted:#6b7a83;--line:#e3e8eb;--paper:#f4f6f7;--accent:#29546C;--card:#fff;--bar:calc(92px + env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
 body.ed{background:#fff}
 html:has(body.ed){background:#fff}
 [hidden]{display:none!important}
-header{background:var(--accent);position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+header{background:radial-gradient(ellipse 60% 115% at 50% 140%,rgba(31,66,86,.92) 0%,rgba(31,66,86,.6) 38%,rgba(31,66,86,0) 100%),#29546c;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
 .top{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;min-height:64px}
 .top .mid{flex:1;min-width:0;text-align:center;color:#fff}
 .top .mid b{display:block;font-size:17px;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;word-break:break-word}
@@ -27,7 +27,7 @@ header{background:var(--accent);position:sticky;top:0;z-index:5;padding-top:env(
 .tb{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;padding:0}
 .tb svg{width:20px;height:20px}
 .tb.sp{visibility:hidden}
-.dl-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:80}.dl-sh{background:#fff;border-radius:18px 18px 0 0;width:min(520px,100%);padding:16px 18px 22px;box-shadow:0 8px 30px rgba(0,0,0,.16)}.dl-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.dl-x{width:32px;height:32px;border-radius:50%;border:0;background:#eaeef0;color:#3C5E70;font-size:18px;cursor:pointer}.dl-r{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-weight:600}.dl-t{font-size:13px;color:#6b7a83;margin:0 0 10px}.dl-l{width:100%;padding:10px;border:1px solid rgba(29,43,51,.15);border-radius:10px;font-size:13px;margin-bottom:10px}.dl-c{width:100%;padding:12px;border:0;border-radius:10px;background:#3C5E70;color:#fff;font-weight:600;cursor:pointer}
+.dl-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:80}.dl-sh{background:#fff;border-radius:18px 18px 0 0;width:min(520px,100%);padding:16px 18px 22px;box-shadow:0 8px 30px rgba(0,0,0,.16)}.dl-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.dl-x{width:32px;height:32px;border-radius:50%;border:0;background:#eaeef0;color:#29546C;font-size:18px;cursor:pointer}.dl-r{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-weight:600}.dl-t{font-size:13px;color:#6b7a83;margin:0 0 10px}.dl-l{width:100%;padding:10px;border:1px solid rgba(29,43,51,.15);border-radius:10px;font-size:13px;margin-bottom:10px}.dl-c{width:100%;padding:12px;border:0;border-radius:10px;background:#29546C;color:#fff;font-weight:600;cursor:pointer}
 .ed-only{display:none!important}
 body.ed .ed-only{display:inline-flex!important}
 .wrap{max-width:900px;margin:0 auto;padding:16px 16px calc(var(--bar) + 20px)}
@@ -323,7 +323,7 @@ body.ed .ed-only{display:inline-flex!important}
       if(fl)fl.innerHTML='';
       kop.textContent='Notities';sub.textContent='';
       bk.innerHTML=I.back;bk.setAttribute('href',topHref());bk.onclick=null;
-      app.innerHTML='<div class="pg" style="text-align:center;padding-top:60px"><p style="font-size:17px;font-weight:600;margin:0 0 8px">Meld u aan om notities te bekijken</p><p style="color:#6b7a83;font-size:14px;margin:0 0 22px">Notities zijn alleen zichtbaar voor leden die zijn aangemeld.</p><button id="gAan" type="button" style="background:#3C5E70;color:#fff;border:0;padding:12px 22px;border-radius:12px;font-weight:600;font-size:15px;cursor:pointer">Aanmelden</button></div>';
+      app.innerHTML='<div class="pg" style="text-align:center;padding-top:60px"><p style="font-size:17px;font-weight:600;margin:0 0 8px">Meld u aan om notities te bekijken</p><p style="color:#6b7a83;font-size:14px;margin:0 0 22px">Notities zijn alleen zichtbaar voor leden die zijn aangemeld.</p><button id="gAan" type="button" style="background:#29546C;color:#fff;border:0;padding:12px 22px;border-radius:12px;font-weight:600;font-size:15px;cursor:pointer">Aanmelden</button></div>';
       document.getElementById('gAan').onclick=function(){
         if(document.getElementById('acc-bg'))return;
         var G='<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 36 26.7 37 24 37c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
@@ -331,7 +331,7 @@ body.ed .ed-only{display:inline-flex!important}
         bg.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:90;padding:16px');
         bg.innerHTML='<div role="dialog" style="background:#fff;border-radius:18px;width:100%;max-width:420px;box-shadow:0 8px 30px rgba(0,0,0,.16);overflow:hidden">'+
           '<div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px"><span></span><b style="font-size:19px">Account</b><button id="acc-x" type="button" aria-label="Sluiten" style="width:32px;height:32px;border-radius:50%;border:0;background:#eaeef0;font-size:18px;cursor:pointer">×</button></div>'+
-          '<div style="border-top:1px solid #eef1f3;display:flex"><div style="flex:1;text-align:center;padding:14px 0;font-weight:600;color:#1d2b33;border-bottom:2px solid #3C5E70">Inloggen</div><div style="flex:1;text-align:center;padding:14px 0;font-weight:600;color:#9aa7af">Registreren</div></div>'+
+          '<div style="border-top:1px solid #eef1f3;display:flex"><div style="flex:1;text-align:center;padding:14px 0;font-weight:600;color:#1d2b33;border-bottom:2px solid #29546C">Inloggen</div><div style="flex:1;text-align:center;padding:14px 0;font-weight:600;color:#9aa7af">Registreren</div></div>'+
           '<div style="padding:18px 20px 22px">'+
           '<button id="acc-g" type="button" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border:1px solid rgba(29,43,51,.15);border-radius:12px;background:#fff;font-size:15px;font-weight:500;cursor:pointer">'+G+' Doorgaan met Google</button>'+
           '<div style="display:flex;align-items:center;gap:10px;color:#9aa7af;font-size:13px;margin:16px 0">'+'<span style="flex:1;height:1px;background:#e3e8eb"></span>of<span style="flex:1;height:1px;background:#e3e8eb"></span></div>'+
@@ -340,7 +340,7 @@ body.ed .ed-only{display:inline-flex!important}
           '<label style="display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6b7a83;margin-bottom:6px">Wachtwoord</label>'+
           '<input id="acc-ww" type="password" autocomplete="current-password" style="width:100%;padding:12px;border:1px solid rgba(29,43,51,.15);border-radius:12px;font-size:16px;margin-bottom:6px">'+
           '<p id="acc-msg" style="color:#b4412f;font-size:14px;min-height:20px;margin:8px 0 10px"></p>'+
-          '<button id="acc-in" type="button" style="width:100%;background:#3C5E70;color:#fff;border:0;padding:13px;border-radius:12px;font-weight:600;font-size:16px;cursor:pointer">Inloggen</button>'+
+          '<button id="acc-in" type="button" style="width:100%;background:#29546C;color:#fff;border:0;padding:13px;border-radius:12px;font-weight:600;font-size:16px;cursor:pointer">Inloggen</button>'+
           '</div></div>';
         document.body.appendChild(bg);
         function sluit(){bg.remove();}
