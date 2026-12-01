@@ -428,7 +428,10 @@ function boot(){
 }
 /* Rij "Rondleiding" in Profiel: een kopie van een bestaande rij (zelfde stijl), zodat je de rondleiding opnieuw kunt starten. */
 function injectRestart(){
-  if(!/^\/(profiel|profile)\//.test(location.pathname)||document.getElementById('otr-restart'))return;
+  if(!/^\/(profiel|profile)\//.test(location.pathname))return;
+  /* Rondleiding voltooid: de rij hoeft er niet meer te staan. */
+  if(get().d===1){var old=document.getElementById('otr-restart');if(old)old.remove();return}
+  if(document.getElementById('otr-restart'))return;
   var src=null;document.querySelectorAll('a,button,div').forEach(function(e){if(src)return;var t=(e.textContent||'').trim();if(/^(Vind je kerk|Find a church)$/i.test(t)&&e.getBoundingClientRect().height>30&&e.getBoundingClientRect().height<110)src=e});
   if(!src)return;
   var row=src.closest('a,button')||src,c=row.cloneNode(true);c.id='otr-restart';c.removeAttribute('href');c.removeAttribute('target');c.setAttribute('role','button');c.style.cursor='pointer';
