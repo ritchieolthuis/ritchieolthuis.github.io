@@ -24,7 +24,7 @@
   function shell(){
     if(o) return; t0=Date.now();
     o=document.createElement("div"); o.id="onk-lds";
-    o.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483600;background:#f4f6f7;opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)";
+    o.style.cssText="position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:2147483600;background:#f4f6f7;opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)";
     (document.body||document.documentElement).appendChild(o);
     /* Muziek: loop, 50%, geluid pas na klik/toets/aanraking (browserregel). Zelfde instellingen als de keuzepagina. */
     au=new Audio(dir+"inner-light.mp3"); var on=true,vol=50; au.loop=true;
@@ -83,6 +83,10 @@
         t0=Date.now(); frame.style.opacity=1})});
     };
     o.appendChild(frame);
+    /* iPhone: de hoogte van het scherm klopt de eerste seconden soms niet (onderkant wit of blauw). Hoogte en breedte van het scherm en de animatie daarom steeds opnieuw vastzetten. */
+    function fit(){try{if(!o||!frame)return;var r=o.getBoundingClientRect(),vv=window.visualViewport,h=Math.max(r.height,innerHeight,document.documentElement.clientHeight,vv?vv.height:0),w=Math.max(r.width,innerWidth,document.documentElement.clientWidth);o.style.height=h+"px";frame.style.height=h+"px";frame.style.width=w+"px"}catch(e){}}
+    fit();[60,250,700,1500,3000,6000].forEach(function(ms){setTimeout(fit,ms)});
+    addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,200)});addEventListener("pageshow",fit);if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
     /* Komt het seizoensbestand niet binnen (slechte of wegvallende verbinding), dan na 4 s het witte scherm. */
     var k=key,fr=frame; setTimeout(function(){if(!closed&&frame===fr&&k!=="wit"&&!fr.__ok){try{fr.remove()}catch(e){} frame=null; setFrame("wit")}},4000);
   }
