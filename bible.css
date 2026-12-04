@@ -2285,6 +2285,7 @@ input.w-12.text-center[inputmode="numeric"]{width:4.75rem!important;padding-left
 .onk-ask-b button{flex:1;height:46px;border-radius:12px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 .onk-ask-no{background:var(--surface,#fff);color:var(--ink,#1d2b33);border:1px solid rgba(29,43,51,.15)}
 .onk-ask-yes{background:#b4412f;color:#fff;border:0}
+.onk-ask-yes.onk-ask-go{background:var(--terracotta,#29546C)}
 
 /*onk-tabbalk-labels*/
 /* telefoon: tabs even breed (pictogrammen gelijk verdeeld); een tab wordt alleen breder als zijn label niet past (Leesplannen, Gemeenschap), zodat labels nooit in elkaar lopen. Op smalle schermen is het label 10px. */
@@ -2766,3 +2767,8 @@ html:not(#a):not(#b):not(#c) .relative.z-\[15\].flex.flex-none.items-center.gap-
 }
 
 /*onk-kiezer-testament-schakelaar*/.onk-pk-sw{display:none}@media (max-width:767px) and (pointer:coarse),(max-height:500px) and (pointer:coarse){.onk-pk-books>.onk-pk-sw{display:flex;gap:4px;position:sticky;top:-8px;z-index:3;order:-2;align-self:start;grid-column:1/-1;padding:8px 0;background:var(--surface,#fff)}.onk-pk-sw>button{flex:1;min-width:0;min-height:40px;border:0;border-radius:10px;background:var(--paper-deep,#eaeef0);color:var(--ink-soft,#29546C);font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;line-height:1.2;padding:4px 6px}.onk-pk-books[data-t="o"] .onk-pk-swb-o,.onk-pk-books[data-t="n"] .onk-pk-swb-n{background:var(--terracotta,#29546C)!important;color:#fff!important;-webkit-text-fill-color:#fff}.onk-pk-books[data-t="n"]>.onk-pk-nt{order:-1}}
+
+/*onk-seizoen-label*/
+.onk-season{display:inline-block;background:#c8577a;color:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;line-height:1.35;white-space:nowrap}
+.onk-season-s{display:none}
+@media (max-width:899px){.onk-season-l{display:none}.onk-season-s{display:inline}}
