@@ -19,6 +19,12 @@
     return telefoon && zelfstandig;
   }
 
+  var taalTimer = null;
+  function taal() {
+    var l = window.__onkLocale || localStorage.getItem('bible-locale');
+    return String(l || 'nl').indexOf('en') === 0 ? 'en' : 'nl';
+  }
+
   function kanPush() {
     return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   }
@@ -44,10 +50,14 @@
       });
     }).then(function (sub) {
       var j = sub.toJSON();
-      return sb.from('bible_push_subscriptions').upsert(
-        { endpoint: j.endpoint, user_id: user.id, sub: j },
+      // De taal die op de website gekozen is, bepaalt de taal van de melding (ook na wisselen).
+      var bewaar = function (l) { return sb.from('bible_push_subscriptions').upsert(
+        { endpoint: j.endpoint, user_id: user.id, sub: j, lang: l },
         { onConflict: 'endpoint' }
-      );
+      ); };
+      var laatst = taal();
+      if (!taalTimer) taalTimer = setInterval(function () { var l = taal(); if (l !== laatst) { laatst = l; bewaar(l).then(function () {}); } }, 3000);
+      return bewaar(laatst);
     });
   }
 
