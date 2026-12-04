@@ -47,7 +47,8 @@ function compute(rows){var days={};rows.forEach(function(r){var k=String(r.dag||
   var wk=0,m=new Date(mon);for(var j=0;j<260;j++){var has=false;for(var q=0;q<7;q++){var x=new Date(m);x.setDate(m.getDate()+q);if(days[key(x)]){has=true;break}}if(has)wk++;else if(j>0)break;m.setDate(m.getDate()-7)}
   return{cur:cur,wk:wk,week:week}}
 /* Berichten van De Samenkomst in een kanaal tonen de naam en het logo van dat kanaal (niet van De Samenkomst). */
-function chOf(x){return x.channel_id&&String(x.author||'').indexOf(ORG)===0?chById(x.channel_id):null}
+/* Forumbericht in een kanaal van De Samenkomst: niet het kanaal plaatst, De Samenkomst (de eigenaar) herplaatst. */
+function chOf(x){var c=x.channel_id&&String(x.author||'').indexOf(ORG)===0?chById(x.channel_id):null;if(c&&String(x.activity_ref||'').indexOf('forum:')===0&&String(c.owner_id||'').indexOf(ORG)===0)return null;return c}
 function chAv(x,sz){var ch=chOf(x);return ch?'<span class="avw">'+chLogo(ch,'av '+sz)+'</span>':avatar(x.author,sz)}
 function chWho(x){var ch=chOf(x);return ch?ch.name:who(x.author)}
 function who(u){if(!u)return 'Lid';if(String(u).indexOf(ORG)===0)return 'De Samenkomst';return (D&&D.nm[u])||'Lid'}
@@ -249,6 +250,10 @@ function okLink(root){okBuild();var ctx=null,w=document.createTreeWalker(root,4,
     segs.forEach(function(g){var a=document.createElement('a');a.className='fref';a.href=g.h;a.textContent=t.slice(g.s,g.e);frag.appendChild(document.createTextNode(t.slice(last,g.s)));frag.appendChild(a);last=g.e});
     frag.appendChild(document.createTextNode(t.slice(last)));tn.parentNode.replaceChild(frag,tn)})}
 /* Forum-berichten: de volledige HTML van het forum, veilig opgeschoond (alleen opmaak, links en plaatjes), plus foto en video. */
+/* Video van een forumbericht: YouTube en Vimeo ingebed, een los videobestand als speler. */
+function fvideo(n){var v=String(n.video||'');if(!/^https?:\/\//.test(v))return '';var m=/(?:youtube(?:-nocookie)?\.com\/(?:embed\/|shorts\/|live\/|watch\?v=)|youtu\.be\/)([\w-]{11})/.exec(v),vm=/vimeo\.com\/(?:video\/)?(\d+)/.exec(v);
+  if(m||vm)return '<iframe class="bvid" src="'+(m?'https://www.youtube.com/embed/'+m[1]:'https://player.vimeo.com/video/'+vm[1])+'" title="Video" loading="lazy" allow="fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe>';
+  return '<video class="bim" controls playsinline preload="metadata" src="'+esc(v)+'"></video>';}
 function OnkForumHtml(n){var box=document.createElement('div');box.innerHTML=String(n.html||'');
   var ok={P:1,BR:1,DIV:1,SPAN:1,B:1,STRONG:1,I:1,EM:1,U:1,H1:1,H2:1,H3:1,H4:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1,A:1,IMG:1};
   (function clean(el){[].slice.call(el.childNodes).forEach(function(c){
@@ -270,14 +275,15 @@ function OnkForumHtml(n){var box=document.createElement('div');box.innerHTML=Str
   [].slice.call(box.querySelectorAll('p')).forEach(function(e){var pv=e.previousElementSibling;if(pv&&pv.querySelector('.fref')&&/^["\u201C\u201E']/.test(e.textContent.trim()))e.className='fq'});
   var extra='';
   if(n.image&&/^https?:\/\//.test(n.image))extra+='<img class="bim" src="'+esc(n.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer">';
-  if(n.video&&/^https?:\/\//.test(n.video))extra+='<video class="bim" controls playsinline preload="none" src="'+esc(n.video)+'"></video>';
+  extra+=fvideo(n);
   return '<div class="fhtml">'+box.innerHTML+extra+'</div>';}
 /* Forum-bericht in de feed: korte intro (ontleed zonder dat plaatjes of scripts laden), eerste foto, en een video-aanduiding. Klikken opent het hele bericht. */
 function OnkForumIntro(n){var doc=new DOMParser().parseFromString('<body>'+String(n.html||'').replace(/<\/(p|div|h[1-6]|li|blockquote)\s*>|<br\s*\/?>/gi,' ')+'',"text/html");var t=String(doc.body.textContent||'').replace(/\s+/g,' ').trim();
   if(t.length>260)t=t.slice(0,260).replace(/\s+\S*$/,'')+'…';
   var out=t?'<p class="fintro">'+esc(t)+'</p>':'';
-  if(n.image&&/^https?:\/\//.test(n.image))out+='<img class="bim" src="'+esc(n.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer">';
-  if(n.video)out+='<span class="fvid">&#9654; Video</span>';
+  var vid=fvideo(n);
+  if(n.image&&/^https?:\/\//.test(n.image)&&!(vid&&/img\.youtube\.com|ytimg\.com/.test(n.image)))out+='<img class="bim" src="'+esc(n.image)+'" alt="" loading="lazy" referrerpolicy="no-referrer">';
+  out+=vid;
   return '<div class="fhtml">'+out+'</div>';}
 /* Forum-bericht: regel bovenaan de kaart zoals op het forum: 'Laatste reactie van …' met de datum. Andere berichten: wie heeft geplaatst. */
 function fwho(x){var b=x.body&&x.body.nodes&&x.body.nodes[0];if(String(x.activity_ref||'').indexOf('forum:')===0&&b&&b.by){var d=b.at?ago(b.at):'';return '<b>'+esc(chWho(x))+'</b> herplaatste dit van het <span class="fgl" role="link" tabindex="0" onclick="event.preventDefault();event.stopPropagation();window.open(\'https://desamenkomst.nl/forum/\',\'_blank\',\'noopener\')">desamenkomst.nl</span>'+(d?' · '+d:'')}return '<b>'+esc(chWho(x))+'</b> '+t('posted')}
