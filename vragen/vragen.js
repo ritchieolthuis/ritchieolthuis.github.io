@@ -285,7 +285,6 @@ var TERMEN=[
 ];
 /* Een Bijbelse term in een korte vraag ("wie is de gemeente", "wanneer is de opname") geeft de thema's van die term.
    Alleen als er daarnaast hooguit een inhoudswoord staat; een omschrijvende vraag blijft een vrije zoekvraag. */
-var RAND={zegt:1,bijbel:1,over:1,komt:1,gebeurt:1,betekent:1,term:1,alles:1,echt:1,eigenlijk:1,bedoelt:1,staat:1,vers:1,verzen:1,about:1,bible:1,say:1,says:1,does:1,mean:1};
 function vast(titel){return Q.filter(function(x){return x[0]===titel;})[0]||null;}
 function opTerm(q){
   var nq=norm(q);
@@ -1150,28 +1149,56 @@ function bijnaam(w,idx){
   });
   return best;
 }
+/* Elke term die in de Bijbeltekst staat: namen exact (ook met -s), gewone woorden ook in andere vormen. */
+var TITEL=/^(koning|koningin|profeet|apostel|discipel|stad|dorp|land|berg|rivier|king|queen|prophet|apostle|city|village|land of) (?=.)/;
+var RAND={des:1,der:1,den:1,ten:1,ter:1,zegt:1,bijbel:1,over:1,komt:1,gebeurt:1,betekent:1,term:1,alles:1,echt:1,eigenlijk:1,bedoelt:1,staat:1,vers:1,verzen:1,vertel:1,uitleg:1,about:1,bible:1,say:1,says:1,does:1,mean:1,means:1,tell:1,me:1,verses:1,verse:1};
+function groep(w,idx){
+  if(!eigennaam(w,idx))return vormenVan(w,idx);
+  var o=Object.create(null);spellingen(w).forEach(function(x){[x,x+'s'].forEach(function(y){if(idx.df[y])o[y]=1;});});return Object.keys(o);
+}
+/* alleen echte woordvormen (meervoud, verbuiging), zodat "stam" niet "stampte" meeneemt */
+var UITGANG=/^(|e|n|s|t|d|en|es|er|ed|te|de|ene|enen|ers|ten|den|eren|ion|ing|lijk|lijke|dag|dagen)$/;
+function vormenVan(w,idx){
+  var o=Object.create(null),basis=SYN[w]||[w];
+  basis.forEach(function(b){
+    if(idx.df[b])o[b]=1;
+    var kort=b.replace(/(en|e|s)$/,''),stam=kort.length>=3?kort:b;
+    idx.vocab.forEach(function(v){
+      if(v.indexOf(stam)!==0)return;
+      var r=v.slice(stam.length);
+      if(UITGANG.test(r)||(r.charAt(0)===stam.charAt(stam.length-1)&&UITGANG.test(r.slice(1))))o[v]=1;
+    });
+  });
+  return Object.keys(o);
+}
+function termWoorden(q,idx){
+  /* woorden die in meer dan 12% van de verzen staan zeggen niets (werkt in elke vertaling) */
+  return content(q).filter(function(w){return !RAND[w]&&!(idx.df[w]>idx.ver.length*0.12&&!/^(god|here|heere|lord)$/.test(w));});
+}
+function metAlle(groepen,idx){
+  return idx.ver.filter(function(v){var t=' '+v.k.join(' ')+' ';return groepen.every(function(g){return g.some(function(x){return t.indexOf(' '+x+' ')>=0;});});});
+}
 function onderwerp(q,topics,idx){
-  var naam=naamUit(q),los=!naam&&!VRAAGWOORD.test(norm(q));
-  if(los)naam=norm(q).replace(/^(de|het|een|the|a) /,'');
-  if(naam&&naam.split(' ').length<=6){
-    var woordenIn=naam.split(' ').filter(function(w){return !STOP[w];});
-    /* eerst de hele naam; anders de eigennaam erin ("de gemeente van laodicea" -> laodicea) */
-    var kandidaten=[naam].concat(woordenIn.length>1?woordenIn.filter(function(w){return eigennaam(w,idx);}).reverse():[]);
-    /* typfout van een letter in een naam ("mozus" -> mozes) */
-    if(kandidaten.length===1&&naam.length>=4&&naam.indexOf(' ')<0){var bij=bijnaam(naam,idx);if(bij)kandidaten.push(bij);}
-    for(var i=0;i<kandidaten.length;i++){
-      var d=dossier(kandidaten[i],topics,idx);
-      if(i&&kandidaten.length===2&&naam.indexOf(' ')<0&&d.noemt.length)d.verbeterd=[naam,kandidaten[i]];
-      if(los&&!d.subs.length&&!eigennaam(kandidaten[i],idx))continue;
-      if(d.noemt.length){d.zoek=spellingen(kandidaten[i]);d.naam=true;d.vraag=q;return d;}
+  var nq=norm(q),naam=naamUit(q),los=!naam&&!VRAAGWOORD.test(nq);
+  if(los)naam=nq.replace(/^(de|het|een|the|a) /,'');
+  var termvraag=!!naam&&naam.split(' ').length<=6;
+  if(termvraag)naam=naam.replace(/^(de|het|een|the|a) /,'').replace(TITEL,'');
+  if(termvraag&&naam.indexOf(' ')<0&&!STOP[naam]){
+    /* een woord: een naam met alle onderwerpen, ook bij een typfout van een letter */
+    var kand=[naam];if(naam.length>=4){var bij=bijnaam(naam,idx);if(bij)kand.push(bij);}
+    for(var i=0;i<kand.length;i++){
+      if(!eigennaam(kand[i],idx))continue;
+      var d=dossier(kand[i],topics,idx);
+      if(d.noemt.length){if(i)d.verbeterd=[naam,kand[i]];d.zoek=spellingen(kand[i]);d.naam=true;d.vraag=q;return d;}
     }
   }
-  var woorden=content(q);if(!woorden.length)return null;
-  var groepen=woorden.map(function(w){return Object.keys(forms(idx,w));});
-  function heeft(v,g){var t=' '+v.k.join(' ')+' ';return g.some(function(x){return t.indexOf(' '+x+' ')>=0;});}
-  var noemt=idx.ver.filter(function(v){return groepen.every(function(g){return heeft(v,g);});}),zoek=[].concat.apply([],groepen);
+  var woorden=termWoorden(termvraag?naam:q,idx);if(!woorden.length)return null;
+  var groepen=woorden.map(function(w){return groep(w,idx);});
+  var noemt=metAlle(groepen,idx),zoek=[].concat.apply([],groepen);
   var subs=woorden.length===1?dossier(woorden[0],topics,idx).subs:[];
-  return noemt.length||subs.length?{subs:subs,noemt:noemt,zoek:zoek,vraag:q}:null;
+  if(!noemt.length&&!subs.length)return null;
+  /* een term (geen omschrijvende vraag): toon alle verzen ervan, ingedeeld */
+  return {subs:subs,noemt:noemt,zoek:zoek,vraag:q,naam:noemt.length>0&&(termvraag||woorden.length===1)};
 }
 /* delen: {BOEK:[[titelNL,titelEN,[[hoofdstuk,van,tot],..]],..]}. Alleen wat echt over de vraag gaat:
    een deel telt als er een getoond vers in staat (vast), of de titel het onderwerp noemt, of het onderwerp er een flink deel van vult
@@ -1363,7 +1390,7 @@ function dossierHtml(dos,D,vers){
     };
     lijst(D.en?'All headings':'Alle deelonderwerpen',v.over);
     lijst(D.en?'Also mentioned in':'Ook genoemd in',v.ook);
-    out+='<p class="onk-compleet">'+(D.en?v.gedaan+' of '+dos.noemt.length+' verses with this name are listed above.':v.gedaan+' van '+dos.noemt.length+' verzen met deze naam staan hierboven ingedeeld.')+'</p>';
+    out+='<p class="onk-compleet">'+(D.en?v.gedaan+' of '+dos.noemt.length+' verses with this term are listed above.':v.gedaan+' van '+dos.noemt.length+' verzen met deze term staan hierboven ingedeeld.')+'</p>';
     return out;
   }
   Object.keys(kop).forEach(function(k){aantal+=kop[k].length;});
@@ -1416,6 +1443,12 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   var koppen=delen.map(function(d){return d[0];});
   if(!sec&&!(list[0]&&list[0].kop))koppen=koppen.map(function(t){return /^(Oude|Old)/.test(t)?(D.en?'the ':'het ')+t:t.charAt(0).toLowerCase()+t.slice(1);});
   var extra=dos?dossierHtml(dos,D,vers):'';
+  if(!fixed&&!(dos&&dos.naam)&&D.idx){
+    var per=termWoorden(q,D.idx).map(function(w){var g=groep(w,D.idx);return [w,g.length?metAlle([g],D.idx):[]];}).filter(function(x){return x[1].length;});
+    if(per.length)extra+='<h4>'+(D.en?'All verses per word':'Alle verzen per woord')+'</h4>'+per.map(function(x){
+      return blokje(x[0],x[1].length,function(){return D.data.map(function(b){var l=x[1].filter(function(v){return v.code===b.code;});return l.length?blokje(b.name,l.length,function(){return l.map(vers).join('');}):'';}).join('');});
+    }).join('');
+  }
   if(!sec&&dos&&dos.naam&&!list.length){
     var kopjes=[],zeldzaam=dos.noemt.length<=40;
     D.data.forEach(function(b){((dos.delen||{})[b.code]||[]).forEach(function(d){
@@ -1523,9 +1556,11 @@ var BALK='input[placeholder^="Zoek in de Bijbel"],input[placeholder^="Search the
 var QWORD=/^(heeft|heb|zijn|waren|ben|wordt|did|do|are|was|wie|wat|waar|waarom|wanneer|hoe|welke|moet|mag|kan|is|who|what|where|why|when|how|which|should|can|does)\s/i;
 var cache={},manual=null,timer=null;
 function json(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}
+/* Bijbeltekst per taal. Nieuwe taal in de app: hier een regel met het tekstbestand erbij. */
+var TALEN={nl:'/data/sv.json',en:'/data/kjv.json'};
 function load(){
   var en=isEn(),key=en?'en':'nl';
-  if(!cache[key])cache[key]=Promise.all([json(en?'/data/kjv.json':'/data/sv.json'),json('/data/sv.json')]).then(function(r){return {en:en,data:r[0],sv:r[1],idx:buildIndex(r[0])};}).catch(function(e){delete cache[key];throw e;});
+  if(!cache[key])cache[key]=Promise.all([json(TALEN[key]),json('/data/sv.json')]).then(function(r){return {en:en,data:r[0],sv:r[1],idx:buildIndex(r[0])};}).catch(function(e){delete cache[key];throw e;});
   return cache[key];
 }
 var topicsP=null,delenP=null;
