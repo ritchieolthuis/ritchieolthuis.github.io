@@ -2847,3 +2847,6 @@ html.onk-home h2[data-ico="vraag"]::before{background-color:#fdf0c4;background-i
   html.onk-home .onk-hv-tekst{grid-column:2;grid-row:3}
   html.onk-home .onk-hv-lijst{grid-column:1;grid-row:1 / span 4;margin:0}
 }
+
+/*onk-standalone-hoogte: iOS-app met doorzichtige statusbalk rekent height:100% zonder die balk, met een lege strook onderaan*/
+@media all and (display-mode:standalone) and (pointer:coarse){html{height:100vh}}

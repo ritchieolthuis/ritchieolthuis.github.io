@@ -177,7 +177,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
 .ond:not([data-bk]) .n{font-size:15px;font-weight:600;color:#4d5f69}
 @media (max-width:640px){.ond:not([data-bk]){padding:14px 16px}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261205z">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261205s">
 </head>
 <body>
 <header>
@@ -265,6 +265,16 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
     });
   }
 
+  /* Woordvormen en synoniemen: een zoekwoord uit een groep vindt elk woord van die groep. Alleen woorden die echt hetzelfde betekenen. */
+  var GROEPEN=[
+    'verraad verraadt verraden verraadde verraadden verried verrieden verradende verrader verraders verraderij',
+    'redding zaligheid behoudenis behoudenissen verlossing verlossingen',
+    'gered redden redt redde redden verlost behouden'
+  ].map(function(g){return g.split(' ');});
+  function vormen(w){var o=null;GROEPEN.forEach(function(g){if(g.indexOf(w)>=0){o=o||{};g.forEach(function(x){o[x]=1;});}});return o;}
+  /* "zalig" betekent ook "gelukkig": het telt alleen als gered bij zalig worden of zalig maken */
+  function zaligGered(toks){for(var j=0;j<toks.length;j++){if(/^zaligm|^zaligg/.test(toks[j]))return true;if(toks[j]==='zalig'&&/ (word|wordt|worden|werd|werden|geworden|maken|maakt|gemaakt) /.test(' '+toks.slice(Math.max(0,j-3),j+4).join(' ')+' '))return true;}return false;}
+
   function zoek(q){
     var qn=norm(q); if(!qn)return {treffers:[],per:[],tot:0,w:[],laatstePrefix:false};
     var w=qn.split(' ');
@@ -274,10 +284,11 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
     function past(toks){
       var ok=true;
       for(var i=0;i<w.length&&ok;i++){
-        var wi=w[i], isL=(i===w.length-1)&&laatstePrefix, gev=false;
+        var wi=w[i], isL=(i===w.length-1)&&laatstePrefix, gev=false, vm=vormen(wi);
         for(var j=0;j<toks.length;j++){
-          if(isL?toks[j].indexOf(wi)===0:toks[j]===wi){gev=true;break;}
+          if((vm&&vm[toks[j]])||(isL?toks[j].indexOf(wi)===0:toks[j]===wi)){gev=true;break;}
         }
+        if(!gev&&wi==='gered')gev=zaligGered(toks);
         if(!gev)ok=false;
       }
       if(!ok)return null;
@@ -361,7 +372,8 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
       if(!n)return esc(woord);
       for(var i=0;i<w.length;i++){
         var wi=w[i], l=(i===w.length-1)&&laatstePrefix;
-        if(l?n.indexOf(wi)===0:n===wi)return '<strong>'+esc(woord)+'</strong>';
+        var vm=vormen(wi);
+        if((vm&&vm[n])||(l?n.indexOf(wi)===0:n===wi))return '<strong>'+esc(woord)+'</strong>';
       }
       return esc(woord);
     });
@@ -739,7 +751,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261205z"></script>
+<script src="/onk-tabs.js?v=20261205s"></script>
 <script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261205z';document.body.appendChild(s);})();</script>
 </body>
 </html>
