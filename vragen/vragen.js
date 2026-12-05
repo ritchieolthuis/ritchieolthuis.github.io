@@ -4,6 +4,7 @@
 (function(){
 'use strict';
 var G=typeof window!=='undefined'?window:null;
+var klap={},klapNr=0;
 
 function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
 
@@ -1424,7 +1425,7 @@ function bedoel(v,en){
   return '<div class="onk-antw onk-bedoel"><p>'+(en?'Did you mean: ':'Bedoel je: ')+v.keuzes.map(function(k){return '<button type="button" class="onk-bedoelk" data-bedoel="'+h(k.q)+'">'+h(hoofd(k.w))+'</button>';}).join(' ')+'</p></div>';
 }
 Q.forEach(function(it){if(!it[3]&&SECTIES[it[0]])it[3]=SECTIES[it[0]].map(function(x){return x[2];}).join(' ');});
-var API={context:context,combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
+var API={antwoord:antwoord,onderwerpVan:onderwerp,context:context,combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return;}
 if(!G||G.__onkVragen)return;G.__onkVragen=API;
 
@@ -1491,7 +1492,6 @@ function dossierHtml(dos,D,vers){
   }
   return out;
 }
-var klap={},klapNr=0;
 /* Het gevraagde woord of de naam geel in de verzen, ook met -s (Davids, Jakobs). */
 function markeer(t,woorden){
   return h(t).split(/([A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)*)/).map(function(d,i){
@@ -1590,6 +1590,16 @@ function samenZin(q,D){
   var rij=w.slice(0,-1).join(', ')+(D.en?' and ':' en ')+w[w.length-1];
   return D.en?rij+' appear together in: ':rij.charAt(0).toUpperCase()+rij.slice(1)+' staan samen in: ';
 }
+/* Eén kopje per thema: gelijke kopjes ("Judas verraadt Jezus" bij Mattheüs en Marcus) worden één kopje met al hun verzen. */
+function bundel(delen){
+  var op=Object.create(null),uit=[];
+  delen.forEach(function(d){
+    var k=norm(d[0]);
+    if(!op[k]){op[k]=[d[0],[]];uit.push(op[k]);}
+    d[1].forEach(function(v){if(!op[k][1].some(function(x){return x.code===v.code&&x.c===v.c&&x.a===v.a&&x.z===v.z;}))op[k][1].push(v);});
+  });
+  return uit;
+}
 function antwoord(q,fixed,list,D,src,ver,dos){
   var geel=zoekwoorden(q,fixed,dos);  var codes=D.sv.map(function(b){return b.code;});
   var kop=fixed?fixed[D.en?1:0]:q.charAt(0).toUpperCase()+q.slice(1).replace(/\??$/,VRAAGWOORD.test(norm(q))?'?':'');
@@ -1601,6 +1611,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   }
   var sec=fixed&&SECTIES[fixed[0]];
   var i18=D.en?1:0,delen=sec?sec.map(function(x){return [x[i18],parseRefs(x[2],D.data)];}):list[0]&&list[0].kop?list.map(function(v){return [D.en?v.kopEn:v.kop,[v]];}):perDeel(list,D.data).map(function(g){return [g[i18],g[2]];});
+  delen=bundel(delen);
   var rows=delen.map(function(d){return '<h4>'+h(d[0])+'</h4>'+d[1].map(vers).join('');}).join('');
   var koppen=delen.map(function(d){return d[0];});
   if(!sec&&!(list[0]&&list[0].kop))koppen=koppen.map(function(t){return /^(Oude|Old)/.test(t)?(D.en?'the ':'het ')+t:t.charAt(0).toLowerCase()+t.slice(1);});
@@ -1628,6 +1639,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
       });
       if(uit.length)kopjes.push([D.en?d[1]:d[0],uit]);
     });});
+    kopjes=bundel(kopjes);
     if(kopjes.length){
       var eerste=kopjes.slice(0,10),nm=eerste.slice(0,8).map(function(x){return x[0];});
       return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+springbaar(samenZin(q,D)+nm.join(', ')+(kopjes.length>8?(D.en?' and more.':' en meer.'):'.'),nm)+'</p>'+
@@ -1740,7 +1752,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205w';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205x';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
