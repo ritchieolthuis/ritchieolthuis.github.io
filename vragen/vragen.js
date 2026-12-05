@@ -317,6 +317,16 @@ function naamVoorstel(nq,en){
   var p=m[3]||'',begin=en?'Who '+m[2]+' ':'Wie '+m[2]+' ';
   return NAMEN[en?1:0].filter(function(n){var k=norm(n);return k.indexOf(p)===0&&k!==p;}).slice(0,8).map(function(n){return begin+n+'?';});
 }
+/* Dekt de vaste vraag alles wat getypt is? "Jezus zeide" is niet "Wie is Jezus?". */
+function dekt(q,fixed){
+  var k=norm(fixed[0]+' '+fixed[1]+' '+fixed[2]).split(' ');
+  return content(q).every(function(w){return k.indexOf(w)>=0||w==='engel'||w==='angel';});
+}
+function onzeker(q,fixed){
+  if(!fixed||dekt(q,fixed))return false;
+  var vraag=/^(wie|wat|waar|waarom|wanneer|hoe|welke|heeft|is|zijn|moet|mag|kan|who|what|where|why|when|how|which|did|does|is|are|can|should)\b/.test(norm(q))||/\?\s*$/.test(q);
+  return !vraag&&content(q).length>1;
+}
 function suggest(q,en,max){
   var nq=norm(q);if(!nq)return [];
   var namen=naamVoorstel(nq,en);if(namen.length)return namen;
@@ -1863,7 +1873,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y4';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y5';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
@@ -1933,6 +1943,8 @@ function render(box){
   var sug=naamVoorstel(norm(q),en);if(!sug.length)sug=related(fixed,en);if(!sug.length)sug=suggest(q,en,8);
   var head=sug.length?'<div class="onk-vq-kop">'+tx('Vragen','Questions')+'</div>'+sug.map(function(s){return '<button type="button" class="onk-s" data-vq="'+h(s)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(s)+'</span></button>';}).join(''):'';
   function put(antw,note){view.innerHTML=(antw?antw:'<div class="onk-vq-leeg">'+note+'</div>')+head;}
+  /* geen duidelijke vraag: eerst voorstellen, geen antwoord raden */
+  if(onzeker(q,fixed)){view.setAttribute('data-stamp',q+'|'+en);put('',tx('Welke vraag bedoel je? Kies hieronder, of typ je hele vraag.','Which question do you mean? Pick one below, or type your full question.'));return;}
   if(!fixed&&!words.length){put('',tx('Typ je vraag, bijvoorbeeld: wie is Jezus?','Type your question, for example: who is Jesus?'));return;}
   if(!view.innerHTML)put('',tx('Verzen zoeken…','Searching verses…'));
   var stamp=q+'|'+en;view.setAttribute('data-stamp',stamp);
