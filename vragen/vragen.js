@@ -1645,6 +1645,19 @@ function loadTopics(){
 }
 var IK='<path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>';
 function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
+/* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
+function parMenu(blok){
+  var wrap=document.querySelector('header .vwrap');if(!wrap)return;
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205o';s.onload=klaar;document.body.appendChild(s);}
+  lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
+    var st=document.createElement('style');
+    st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
+    document.head.appendChild(st);
+    var knop=document.createElement('button');knop.type='button';knop.className='onk-dots';knop.setAttribute('aria-label',tx('Meer','More'));
+    wrap.parentNode.insertBefore(knop,wrap.nextSibling);
+    window.__onkParallel({knop:knop,blok:blok,en:isEn(),ver:versie,kies:function(v){var echt=document.querySelector('#vmenu [data-v="'+v+'"]');if(echt)echt.click();}});
+  });});
+}
 function css(){
   if(document.getElementById('onk-vraag-css'))return;
   var s=document.createElement('style');s.id='onk-vraag-css';
@@ -1664,6 +1677,18 @@ function css(){
   '.onk-antw .onk-antw-v b{display:block;font-size:14.5px;font-weight:700;color:#29546C;margin-bottom:3px}'+
   '.onk-antw .onk-antw-v span{display:block;font-size:15.5px;line-height:1.55}'+
   '.onk-antw .onk-antw-v mark{background:#fbe593;color:inherit;font-weight:700;border-radius:4px;padding:0 3px}'+
+  /* antwoord in kaarten: een kop met zijn verzen vormt samen een blok */
+  '#onkVraag .onk-antw{max-width:760px;margin:0 auto;box-sizing:border-box}'+
+  '#onkVraag .onk-antw h3{font-size:24px;margin:0 0 8px}'+
+  '#onkVraag .onk-antw>h3+p,.onk-antw>.onk-antw-vooraf+p{color:#29546C;font-size:15px;margin-bottom:4px}'+
+  '#onkVraag .onk-antw h4{margin:18px 0 0;padding:14px 18px;background:#eaeef0;border:1px solid rgba(29,43,51,.1);border-radius:14px 14px 0 0;font-size:16.5px}'+
+  '#onkVraag .onk-antw .onk-antw-v{background:#fff;border:1px solid rgba(29,43,51,.1);border-top:0;padding:14px 18px 16px}'+
+  '#onkVraag .onk-antw .onk-antw-v:hover{background:#f9fbfb}'+
+  '#onkVraag .onk-antw :not(h4):not(.onk-antw-v)+.onk-antw-v{margin-top:14px;border-top:1px solid rgba(29,43,51,.1);border-radius:14px 14px 0 0}'+
+  '#onkVraag .onk-antw .onk-antw-v:not(:has(+.onk-antw-v)){border-radius:0 0 14px 14px}'+
+  '#onkVraag .onk-antw :not(h4):not(.onk-antw-v)+.onk-antw-v:not(:has(+.onk-antw-v)){border-radius:14px}'+
+  '#onkVraag .onk-antw .onk-antw-v b{display:inline-block;font-size:12.5px;background:#eaeef0;border-radius:999px;padding:3px 10px;margin-bottom:8px}'+
+  '#onkVraag .onk-antw .onk-antw-v span{line-height:1.65}'+
   '.onk-sugg[data-vraag] .onk-vq{display:block}'+
   '.onk-sugg[data-vraag] .onk-view{display:none!important}'+
   '.onk-sg-vraag{background:#fde8ea!important;color:#c9566a!important}'+
@@ -1750,6 +1775,7 @@ function zoekpagina(){
   var s=document.createElement('style');
   s.textContent='#onkVraag[hidden]{display:none}html.onk-vraag #samenvat,html.onk-vraag #boekenBlok,html.onk-vraag #topBlok,html.onk-vraag #titelBlok,html.onk-vraag #versRij,html.onk-vraag #lijst,html.onk-vraag #meer,html.onk-vraag #leeg,html.onk-vraag #filters{display:none!important}';
   document.head.appendChild(s);css();
+  parMenu(blok);
   var last='';
   function toon(){
     var q=inp.value.trim(),tab=document.getElementById('tabOnd');

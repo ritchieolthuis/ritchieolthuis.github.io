@@ -72,12 +72,17 @@
     document.body.appendChild(nav);
     document.documentElement.classList.add('onk-has-tabbar');
   }
+  /* Computer (muis) vanaf 480 px: dezelfde ingeklapte zijbalk als de app, nooit de brede lijst over de pagina. */
+  var rail = window.matchMedia('(pointer:fine) and (min-width:480px)');
+  function zij() { var h = document.documentElement.classList, aan = !!nav && rail.matches; h.toggle('onk-side-closed', aan); h.toggle('onk-has-side', aan); }
   function apply() {
     if (mq.matches && !nav) build();
     else if (!mq.matches && nav) { close(); nav.remove(); nav = null; document.documentElement.classList.remove('onk-has-tabbar'); }
+    zij();
   }
-  var st = document.createElement('style'); st.textContent = 'html.onk-has-tabbar body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}'; document.head.appendChild(st);
+  var st = document.createElement('style'); st.textContent = 'html.onk-has-tabbar body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}html.onk-has-tabbar.onk-has-side body{padding:0 0 0 72px}'; document.head.appendChild(st);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) close(); });
   if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
+  if (rail.addEventListener) rail.addEventListener('change', apply);
   if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
 })();

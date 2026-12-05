@@ -1,6 +1,7 @@
 /* GEMAAKT UIT bible.css door build-onk-tabs-css.py. Niet met de hand aanpassen: pas bible.css aan en draai het script opnieuw. */
 .onk-tabbar,.onk-tabbar *,.onk-more,.onk-more *{box-sizing:border-box}
 .onk-tabbar svg,.onk-more svg{display:block;vertical-align:middle}
+:where(.onk-tabbar,.onk-more) button{border:0;background:transparent;font-family:inherit;cursor:pointer}
 .h-4{height:1rem}
 .h-5{height:1.25rem}
 .h-6{height:1.5rem}
@@ -13,7 +14,7 @@
   .onk-tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 0 2px;font:500 11px/1.2 Inter,system-ui,sans-serif;color:#9aa7af;cursor:pointer;white-space:nowrap}
   .onk-tab.is-on{color:#29546C;font-weight:600}
   .onk-tab-ic{position:relative;display:block}
-  .onk-tab-badge{position:absolute;right:-8px;top:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;background:#29546C;color:#fff;font:700 9px/14px Inter,sans-serif;text-align:center}
+  .onk-tab-badge{position:absolute;right:-8px;top:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:99px;background:#e05263;color:#fff;font:700 9px/14px Inter,sans-serif;text-align:center}
   .onk-more-bg{display:block;position:fixed;inset:0;z-index:36;background:rgba(0,0,0,.28)}
   .onk-more{display:block;position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:37;background:#f4f6f7;border-radius:16px 16px 0 0;border:1px solid rgba(29,43,51,.1);box-shadow:0 8px 30px rgba(0,0,0,.16);max-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 16px);overflow-y:auto}
   .onk-more-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font:600 14px Inter,sans-serif;color:#1d2b33}
@@ -41,7 +42,7 @@
   .onk-tabbar::before{content:"";position:absolute;top:10px;left:12px;width:40px;height:40px;border-radius:10px;background:url(apple-touch-icon.png) center/cover no-repeat;pointer-events:none}
   html.onk-side-closed .onk-tabbar::before{left:50%;transform:translateX(-50%)}
   .onk-tabbar .onk-tab-ic{position:relative;display:inline-flex;flex:none}
-  .onk-tabbar .onk-tab-badge{position:absolute;top:-6px;right:-9px;line-height:16px;min-width:16px;text-align:center;padding:0 4px;font-size:10px;border-radius:999px}
+  .onk-tabbar .onk-tab-badge{position:absolute;background:#e05263;color:#fff;font-weight:700;top:-6px;right:-9px;line-height:16px;min-width:16px;text-align:center;padding:0 4px;font-size:10px;border-radius:999px}
   html.onk-side-closed .onk-tabbar{width:72px;padding-left:8px;padding-right:8px}
   html.onk-side-closed .onk-tabbar .onk-tab{justify-content:center;padding:10px 0}
   html.onk-side-closed .onk-tabbar .onk-tab>span:last-child{display:none}
@@ -167,3 +168,6 @@ html:not(.onk-anim) nav.onk-tabbar .onk-ind{display:none!important}
   nav.onk-tabbar .onk-tab{color:var(--ink-muted,#9aa7af)!important;font-weight:500!important}
   nav.onk-tabbar .onk-tab.is-on, nav.onk-tabbar .onk-tab[aria-current="page"]{color:var(--terracotta,#29546C)!important;font-weight:600!important}
 }
+html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab.on span:last-child{color:#1d2b33!important}
+html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab span:last-child{color:#6b7a83!important}
+html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab.on span:last-child{color:#1d2b33!important}
