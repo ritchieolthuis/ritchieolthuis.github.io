@@ -4804,7 +4804,7 @@ setInterval(ensure,400);ensure();
 /*ONK-BEL-END*/
 
 /*ONK-VRAAG-START*/
-;(function(){try{var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261205u';s.defer=true;document.head.appendChild(s);}catch(e){}})();
+;(function(){try{var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261205v';s.defer=true;document.head.appendChild(s);}catch(e){}})();
 /*ONK-VRAAG-END*/
 
 /*ONK-HOMEVRAAG-START*/

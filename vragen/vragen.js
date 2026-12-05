@@ -1424,7 +1424,7 @@ function bedoel(v,en){
   return '<div class="onk-antw onk-bedoel"><p>'+(en?'Did you mean: ':'Bedoel je: ')+v.keuzes.map(function(k){return '<button type="button" class="onk-bedoelk" data-bedoel="'+h(k.q)+'">'+h(hoofd(k.w))+'</button>';}).join(' ')+'</p></div>';
 }
 Q.forEach(function(it){if(!it[3]&&SECTIES[it[0]])it[3]=SECTIES[it[0]].map(function(x){return x[2];}).join(' ');});
-var API={combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
+var API={context:context,combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return;}
 if(!G||G.__onkVragen)return;G.__onkVragen=API;
 
@@ -1513,6 +1513,74 @@ function springbaar(zin,koppen){
   });
   return uit+h(zin.slice(van));
 }
+/* Context = een deelonderwerp (kopje met zijn verzen). Zo hoort een woord pas bij een persoon of plaats als het in hetzelfde
+   gedeelte staat; het kopje telt mee, want daar wordt iemand genoemd die in de verzen alleen "Hij" heet. */
+function secties(D,delen){
+  if(D.secties)return D.secties;
+  var per={};D.idx.ver.forEach(function(v){(per[v.code+'.'+v.c]=per[v.code+'.'+v.c]||[]).push(v);});
+  var uit=[];
+  D.sv.forEach(function(b){(delen[b.code]||[]).forEach(function(x){
+    var verzen=[];x[2].forEach(function(r){(per[b.code+'.'+r[0]]||[]).forEach(function(v){if(v.a>=r[1]&&v.a<=r[2])verzen.push(v);});});
+    var woorden=Object.create(null);
+    norm(x[D.en?1:0]).split(' ').forEach(function(w){woorden[w]=1;});
+    verzen.forEach(function(v){v.k.forEach(function(w){woorden[w]=1;});});
+    uit.push({code:b.code,x:x,verzen:verzen,woorden:woorden});
+  });});
+  return D.secties=uit;
+}
+function inWoorden(g,woorden){return g.l.some(function(w){return woorden[w];})||Object.keys(g.o).some(function(w){return woorden[w];});}
+function namenIn(t,D){return content(t).filter(function(w){return !RAND[w]&&eigennaam(w,D.idx);});}
+/* Naam plus andere woorden die niet samen in een vers staan ("judas was een duivel van het begin"):
+   alleen gedeelten die over die naam gaan en ook een van de andere woorden hebben, de meeste woorden eerst. */
+function stam(w){var x=w.replace(/(ingen|ing|enis|en|t|d)$/,'');return x.length>=5?x:w;}
+function context(q,D,delen){
+  if(!D.idx)return [];
+  if(Q.some(function(it){return norm(it[0])===norm(q)||norm(it[1])===norm(q);}))return [];
+  var w=content(q).filter(function(x){return !RAND[x]&&!VRAAGWOORD.test(x+' ')&&!/^(hij|zij|hem|haar|was|een|he|she|him|her)$/.test(x);});
+  var namen=w.filter(function(x){return eigennaam(x,D.idx);}),rest=w.filter(function(x){return namen.indexOf(x)<0;});
+  if(!namen.length||!rest.length)return [];
+  var woorden=termWoorden(q,D.idx);
+  if(woorden.length===w.length&&metAlle(woorden.map(function(x){return groep(x,D.idx);}),D.idx).length)return [];
+  var vast=curated(q);
+  if(vast&&[vast[0],vast[1]].some(function(t){return namen.concat(rest).every(function(x){return norm(t).indexOf(stam(x))>=0;});}))return [];
+  /* een naam telt alleen letterlijk (Judas is niet Juda), eventueel met -s */
+  var ng=namen.map(function(x){var o={};o[x]=1;o[x+'s']=1;return {o:o,l:[x,x+'s'],g:1};});
+  var alle=Object.create(null);secties(D,delen).forEach(function(sec){Object.keys(sec.woorden).forEach(function(k){alle[k]=1;});});
+  /* ook vormen met dezelfde stam: kruisiging, gekruisigd */
+  var rg=rest.map(function(x){var g=woordGroepen(x,D.idx)[0]||{o:Object.create(null),l:[],g:4},o=Object.create(null),st=stam(x);
+    Object.keys(g.o).forEach(function(k){o[k]=1;});g.l.forEach(function(k){o[k]=1;});
+    /* verraden heet in de Statenvertaling ook "overleveren" */
+    if(/^(verra|betray)/.test(x))'verraden verraadt verraadde verried verrader overleveren overleverde overgeleverd betray betrayed betrayeth traitor'.split(' ').forEach(function(k){if(alle[k])o[k]=1;});
+    if(st.length>=5)Object.keys(alle).forEach(function(k){if(k.indexOf(st)>=0)o[k]=1;});
+    return {o:o,l:Object.keys(o),g:g.g};}).filter(function(g){return g.l.length;});
+  if(!rg.length)return [];
+  var uit=[];
+  secties(D,delen).forEach(function(sec,nr){
+    if(!ng.every(function(g){return inWoorden(g,sec.woorden);}))return;
+    var raak=rg.filter(function(g){return inWoorden(g,sec.woorden);});
+    if(!raak.length)return;
+    /* het vers waar de meeste van die woorden staan */
+    var beste=null,top=-1;
+    sec.verzen.forEach(function(v){var k=Object.create(null);v.k.forEach(function(x){k[x]=1;});
+      var p=raak.filter(function(g){return inWoorden(g,k);}).length*2+(ng.some(function(g){return inWoorden(g,k);})?1:0);if(p>top){top=p;beste=v;}});
+    if(!beste)return;
+    var titel=Object.create(null);norm(sec.x[D.en?1:0]).split(' ').forEach(function(x){titel[x]=1;});
+    /* staat het woord in het kopje, dan gaat dat gedeelte voor */
+    var kopraak=raak.filter(function(g){return inWoorden(g,titel);}).length;
+    uit.push({sec:sec,v:beste,s:raak.reduce(function(t,g){return t+1+g.g/10;},0)+top/10+kopraak,nr:nr});
+  });
+  uit.sort(function(a,b){return b.s-a.s||a.nr-b.nr;});
+  /* eerst voor elk woord het beste gedeelte, zodat elk deel van de vraag antwoord krijgt; dan de overige sterke gedeelten */
+  var kies=[];
+  rg.forEach(function(g){var u=uit.filter(function(u){return inWoorden(g,u.sec.woorden);})[0];if(u&&kies.indexOf(u)<0)kies.push(u);});
+  uit.forEach(function(u){if(kies.length<8&&kies.indexOf(u)<0&&u.s>=uit[0].s*0.6)kies.push(u);});
+  kies.sort(function(a,b){return b.s-a.s||a.nr-b.nr;});
+  return kies.slice(0,8).map(function(u){
+    var r=u.sec.x[2].filter(function(r){return r[0]===u.v.c&&u.v.a>=r[1]&&u.v.a<=r[2];})[0],a=r[1],z=r[2];
+    if(z-a>11){a=Math.max(r[1],u.v.a-4);z=Math.min(r[2],a+9);}
+    return {code:u.sec.code,c:r[0],a:a,z:z,text:'',kop:u.sec.x[0],kopEn:u.sec.x[1]};
+  });
+}
 function samenZin(q,D){
   var w=VRAAGWOORD.test(norm(q))?[]:content(q);
   if(w.length<2||w.length>4)return D.en?'Below you will find: ':'Hieronder vind je: ';
@@ -1537,7 +1605,9 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   var extra=dos?dossierHtml(dos,D,vers):'';
   if((!(dos&&dos.naam)||(fixed&&OOKWOORD[fixed[0]]))&&D.idx){
     var ws=dos&&dos.naam?[]:termWoorden(fixed?fixed[D.en?1:0]:q,D.idx);(fixed&&OOKWOORD[fixed[0]]||[]).forEach(function(w){if(D.idx.df[w]&&ws.indexOf(w)<0)ws.push(w);});
-    var per=ws.map(function(w){var g=groep(w,D.idx);return [w,g.length?metAlle([g],D.idx):[]];}).filter(function(x){return x[1].length;});
+    var namen=namenIn((fixed?fixed[D.en?1:0]+' ':'')+q,D),ng=namen.length&&D.delen?woordGroepen(namen.join(' '),D.idx):[],mag=null;
+    if(ng.length){mag=Object.create(null);secties(D,D.delen).forEach(function(sec){if(ng.some(function(g){return inWoorden(g,sec.woorden);}))sec.verzen.forEach(function(v){mag[v.code+'.'+v.c+'.'+v.a]=1;});});}
+    var per=ws.map(function(w){var g=groep(w,D.idx),l=g.length?metAlle([g],D.idx):[];return [w,mag?l.filter(function(v){return mag[v.code+'.'+v.c+'.'+v.a];}):l];}).filter(function(x){return x[1].length;});
     if(per.length)extra+='<h4>'+(D.en?'All verses per word':'Alle verzen per woord')+'</h4>'+per.map(function(x){
       return blokje(x[0],x[1].length,function(){return D.data.map(function(b){var l=x[1].filter(function(v){return v.code===b.code;});return l.length?blokje(b.name,l.length,function(){return l.map(vers).join('');}):'';}).join('');});
     }).join('');
@@ -1668,7 +1738,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205u';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205v';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
@@ -1749,9 +1819,9 @@ function render(box){
       var D=r[0],src=r[1];
       var l=lees(inp.value.trim(),D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1],dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);
-      return (fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,8)).then(function(list){
-        dos=compleet(dos,fixed,list,delen,D.data,D.idx);
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);
+      return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,8)).then(function(list){
+        dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(view.getAttribute('data-stamp')!==stamp||!view.isConnected)return;
         put(list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'',tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.'));
       });
@@ -1813,9 +1883,9 @@ function zoekpagina(){
       var D=r[0],src=r[1];
       var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1],dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);
-      return (fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){
-        dos=compleet(dos,fixed,list,delen,D.data,D.idx);
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);
+      return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){
+        dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(key!==last)return;
         blok.innerHTML=list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'<p class="kop">'+tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.')+'</p>';
       });
