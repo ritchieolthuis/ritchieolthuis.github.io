@@ -1089,7 +1089,7 @@ function spellingen(n){
 }
 var DUIDEND=/\b(type|typen|figuurlijk|zinnebeeld|symbool|symbolisch|voorbeeld van christus|figurative|typical|symbol)\b/i;
 /* twee namen voor dezelfde persoon, in de Bijbeltekst zelf zo gezegd (Gen. 17, Richt. 6:32, Dan. 1:7, Joh. 1:42, Hand. 13:9) */
-var ALIAS={abraham:'abram',abram:'abraham',sara:'sarai',sarai:'sara',paulus:'saulus',saulus:'paulus',petrus:'cefas',cefas:'petrus',gideon:'jerubbaal',jerubbaal:'gideon',daniel:'beltsazar',beltsazar:'daniel'};
+var ALIAS={nebukadnezar:'nebukadrezar',nebukadrezar:'nebukadnezar',abraham:'abram',abram:'abraham',sara:'sarai',sarai:'sara',paulus:'saulus',saulus:'paulus',petrus:'cefas',cefas:'petrus',gideon:'jerubbaal',jerubbaal:'gideon',daniel:'beltsazar',beltsazar:'daniel'};
 /* Volledige indeling van een naam: elk vers waarin de naam staat komt in precies een deelonderwerp.
    "over": de titel noemt de naam (dan het hele gedeelte) of de naam vult het gedeelte. "ook": daar alleen genoemd (alleen die verzen). */
 function volledig(dos,delen){
@@ -1185,7 +1185,7 @@ function onderwerp(q,topics,idx){
   if(termvraag)naam=naam.replace(/^(de|het|een|the|a) /,'').replace(TITEL,'');
   if(termvraag&&naam.indexOf(' ')<0&&!STOP[naam]){
     /* een woord: een naam met alle onderwerpen, ook bij een typfout van een letter */
-    var kand=[naam];if(naam.length>=4){var bij=bijnaam(naam,idx);if(bij)kand.push(bij);}
+    var kand=[naam];
     for(var i=0;i<kand.length;i++){
       if(!eigennaam(kand[i],idx))continue;
       var d=dossier(kand[i],topics,idx);
@@ -1342,8 +1342,76 @@ function verhaal(q){var n=norm(q);if(/^(wie|who) (is|was) (de |the )?[a-z]+$/.te
 /* Aanvullingen: ook gedeeltes die het onderwerp omschrijven zonder het woord te noemen. */
 (function(){var k='';"#Wie is Jezus?\nAls Schepper~As Creator~JHN.1.3 COL.1.16-17 HEB.1.2\nAls het beeld Gods~As the image of God~COL.1.15 HEB.1.3\nEer Abraham was, ben Ik~Before Abraham was, I am~JHN.8.58\nAls het Zaad~As the Seed~GEN.3.15 GAL.3.16\nAls Immanuël~As Immanuel~ISA.7.14 MAT.1.21-23\nAls de Knecht des HEEREN~As the servant of the LORD~ISA.53.1-12 MAT.12.17-21\nAls de Zoon van David~As the Son of David~MAT.1.1 MAT.21.9 ROM.1.3\nAls Zaligmaker~As Saviour~LUK.2.11 JHN.4.42 ACT.4.12\nAls Profeet~As Prophet~DEU.18.15 ACT.3.22\nAls Hogepriester~As High Priest~HEB.4.14-16 HEB.7.24-27\nAls Middelaar~As Mediator~1TI.2.5\nAls Koning~As King~ZEC.9.9 JHN.18.36-37 REV.19.16\nAls het Brood des levens~As the bread of life~JHN.6.35 JHN.6.48-51\nAls de Deur~As the door~JHN.10.7-9\nAls de ware Wijnstok~As the true vine~JHN.15.1-5\nAls de Opstanding en het Leven~As the resurrection and the life~JHN.11.25-26\nAls de Rots~As the Rock~1CO.10.4\nAls de Hoeksteen~As the corner stone~EPH.2.20 1PE.2.6-7\nAls Hoofd der gemeente~As head of the church~EPH.5.23 COL.1.18\nAls de Bruidegom~As the Bridegroom~MAT.9.15 JHN.3.29\nAls de laatste Adam~As the last Adam~1CO.15.45\nAls de Leeuw uit Juda en de Morgenster~As the Lion of Judah and the morning star~REV.5.5 REV.22.16\nAls Eerstgeborene uit de doden~As firstborn from the dead~COL.1.18 REV.1.5\nAls Rechter~As Judge~ACT.10.42 2TI.4.1\n#Wat is de opname?\nEerst de doden, daarna de levenden~First the dead, then the living~1TH.4.13-18 1CO.15.50-58\nDe bazuin en de uitverkorenen~The trumpet and the elect~MAT.24.29-31\nAls in de dagen van Noach en Lot~As in the days of Noah and Lot~LUK.17.26-37\nOnze toevergadering tot Hem~Our gathering together unto Him~2TH.2.1-4\nVeranderd en Hem gelijk~Changed and like Him~PHP.3.20-21 COL.3.3-4 1JN.3.2\nZijn Zoon uit de hemelen verwachten~Waiting for His Son from heaven~1TH.1.10 TIT.2.13\nVerlost van de toorn en bewaard~Delivered from wrath and kept~1TH.5.1-11 REV.3.10\nHenoch en Elia opgenomen~Enoch and Elijah taken up~GEN.5.24 HEB.11.5 2KI.2.11\nAnderen opgenomen of opgetrokken~Others caught up~ACT.1.9-11 2CO.12.2-4 REV.11.12 REV.12.5\n#Wie is de Heilige Geest?\nBij de schepping~At the creation~GEN.1.2\nAls een duif~As a dove~MAT.3.16\nWind en levend water~Wind and living water~JHN.3.8 JHN.7.37-39\nAls onderpand en verzegeling~As earnest and seal~EPH.1.13-14\nVrucht en gaven~Fruit and gifts~GAL.5.22-23 1CO.12.4-11\n#Wat is de gemeente?\nAls bruid~As bride~EPH.5.25-27 REV.19.7-8\nAls tempel en huis Gods~As temple and house of God~1CO.3.16 EPH.2.19-22 1TI.3.15\nAls uitverkoren geslacht~As a chosen generation~1PE.2.9-10\nAls kudde~As a flock~JHN.10.16 ACT.20.28\nChristus het Hoofd~Christ the head~COL.1.18\n#Wie is het Lam?\nGod zal Zich een lam voorzien~God will provide a lamb~GEN.22.7-8\nHet paaslam~The passover lamb~EXO.12.3-13 1CO.5.7\nIn Openbaring~In Revelation~REV.7.14 REV.7.17 REV.13.8 REV.19.7 REV.21.22-23\n#Wie is het Woord?\nAlle dingen door Hetzelve~All things made by Him~JHN.1.2-3\n#Wie is de satan?\nDe overste dezer wereld~The prince of this world~JHN.12.31 JHN.14.30 EPH.2.2\n#Wanneer komt Jezus terug?\nNa de verdrukking~After the tribulation~MAT.24.29-31\nAls een dief in den nacht~As a thief in the night~1TH.5.1-3 2PE.3.10 REV.16.15\n#Wat is de hemel?\nIn het paradijs~In paradise~LUK.23.43 2CO.12.4\nDe troon Gods en des Lams~The throne of God and of the Lamb~REV.22.1-5\n#Wat is de hel?\nEeuwig verderf~Everlasting destruction~2TH.1.8-9\n#Hoe word ik behouden?\nNiet uit werken~Not by works~TIT.3.5 ROM.5.1".split('\n').forEach(function(r){if(r.charAt(0)==='#'){k=r.slice(1);return;}(SECTIES[k]=SECTIES[k]||[]).push(r.split('~'));});})();
 var OOKWOORD={'Wie is Jezus?':['christus','messias','christ','messiah'],'Wat is de opname?':['opgenomen','weggenomen','opgetrokken','caught','received'],'Wat is de gemeente?':['church','churches'],'Wie is de satan?':['duivel','devil'],'Wie is God?':['heere','lord']};
+/* Typfout of half getypt woord ("nebukadadnezar", "nebukne", "nebuk") -> het woord uit de Bijbeltekst.
+   Alleen voor woorden die zelf niet in de tekst voorkomen. */
+function afstand(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  var v2=null,v1=[],i,j;for(j=0;j<=b.length;j++)v1[j]=j;
+  for(i=1;i<=a.length;i++){
+    var v=[i],min=i;
+    for(j=1;j<=b.length;j++){
+      var k=a.charAt(i-1)===b.charAt(j-1)?0:1,d=Math.min(v1[j]+1,v[j-1]+1,v1[j-1]+k);
+      if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))d=Math.min(d,v2[j-2]+1);
+      v[j]=d;if(d<min)min=d;
+    }
+    if(min>max)return max+1;v2=v1;v1=v;
+  }
+  return v1[b.length];
+}
+function lijkt(w,idx){
+  eigennaam(w,idx);
+  var max=w.length<=4?(w.length<4?0:1):w.length<=8?2:3,uit=[];
+  idx.vocab.forEach(function(v){
+    if(v.length<3||v.indexOf(' ')>=0)return;
+    var s=0,d;
+    if(v.indexOf(w)===0)s=100-(v.length-w.length);
+    else if(v.charAt(0)===w.charAt(0)){
+      d=afstand(w,v,max);
+      if(d<=max)s=95-d*14;
+      else{
+        var p=0;while(p<w.length&&w.charAt(p)===v.charAt(p))p++;
+        var i=0;for(var j=0;j<v.length&&i<w.length;j++)if(v.charAt(j)===w.charAt(i))i++;
+        if(p>=4&&i===w.length)s=50+p;
+        else if(w.length>=6&&v.length>w.length&&afstand(w,v.slice(0,w.length),1)<=1)s=55;
+      }
+    }
+    if(!s)return;
+    var h=idx.hoofd[v];
+    uit.push({w:v,s:s+Math.log(1+(idx.df[v]||1))*3+(h&&h[0]>h[1]*0.9?12:0)});
+  });
+  uit.sort(function(a,b){return b.s-a.s;});
+  return uit.slice(0,4).map(function(x){return x.w;});
+}
+function verbeter(q,idx){
+  var woorden=norm(q).split(' ');
+  for(var i=woorden.length-1;i>=0;i--){
+    var w=woorden[i];
+    if(w.length<3||STOP[w]||RAND[w]||OUD[w]||SYN[w]||/\d/.test(w)||TITEL.test(w+' x'))continue;
+    if(idx.df[w]||vormenVan(w,idx).length){
+      /* zeldzaam woord dat ook het begin van een veel vaker woord is ("nebu"): alleen voorstellen, niet vervangen */
+      if(w.length<4||!(idx.df[w]<=2))continue;
+      var meer=lijkt(w,idx).filter(function(x){return x!==w&&x.indexOf(w)===0&&idx.df[x]>idx.df[w]*5;});
+      if(!meer.length)continue;
+      return {q:q,keuzes:meer.map(function(x){var c=woorden.slice();c[i]=x;return {w:x,q:c.join(' ')};})};
+    }
+    var k=lijkt(w,idx);if(!k.length)continue;
+    var met=function(x){var c=woorden.slice();c[i]=x;return c.join(' ')+(/\?\s*$/.test(q)?'?':'');};
+    return {q:met(k[0]),was:w,naar:k[0],keuzes:k.map(function(x){return {w:x,q:met(x)};})};
+  }
+  return null;
+}
+/* de vraag zoals hij beantwoord wordt: een vaste vraag blijft staan, anders eerst typfouten verbeteren */
+function lees(q,idx){
+  var v=curated(q)?null:verbeter(q,idx);
+  return v?{q:v.q,v:v}:{q:q,v:null};
+}
+function bedoel(v,en){
+  if(!v)return '';
+  function hoofd(w){return w.charAt(0).toUpperCase()+w.slice(1);}
+  return '<div class="onk-antw onk-bedoel"><p>'+(en?'Did you mean: ':'Bedoel je: ')+v.keuzes.map(function(k){return '<button type="button" class="onk-bedoelk" data-bedoel="'+h(k.q)+'">'+h(hoofd(k.w))+'</button>';}).join(' ')+'</p></div>';
+}
 Q.forEach(function(it){if(!it[3]&&SECTIES[it[0]])it[3]=SECTIES[it[0]].map(function(x){return x[2];}).join(' ');});
-var API={kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
+var API={verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return;}
 if(!G||G.__onkVragen)return;G.__onkVragen=API;
 
@@ -1582,6 +1650,7 @@ function css(){
   var s=document.createElement('style');s.id='onk-vraag-css';
   s.textContent='.onk-vq{display:none;text-align:left}'+
   '.onk-antw{text-align:left;padding:14px 8px 6px;font-family:Inter,system-ui,sans-serif;color:#1d2b33}'+
+  '.onk-antw.onk-bedoel{padding-bottom:0}.onk-antw.onk-bedoel+.onk-antw{padding-top:4px}.onk-antw .onk-bedoelk{border:1px solid rgba(29,43,51,.15);background:#fff;border-radius:999px;padding:5px 12px;margin:3px 2px;font:600 13.5px Inter,system-ui,sans-serif;color:#29546C;cursor:pointer}'+
   '.onk-antw h3{margin:0 0 6px;font:600 19px/1.3 "DM Sans",Inter,system-ui,sans-serif;color:#1d2b33}'+
   '.onk-antw h4{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(29,43,51,.1);font:600 16px/1.3 "DM Sans",Inter,system-ui,sans-serif;color:#1d2b33}'+
   '.onk-klap{border-bottom:1px solid rgba(29,43,51,.1);text-align:left}'+
@@ -1628,16 +1697,17 @@ function render(box){
   if(!view.innerHTML)put('',tx('Verzen zoeken…','Searching verses…'));
   var stamp=q+'|'+en;view.setAttribute('data-stamp',stamp);
   if(!fixed)put('',tx('Verzen zoeken…','Searching verses…'));
-  new Promise(function(ok){setTimeout(ok,fixed?0:600);}).then(function(){
+  new Promise(function(ok){setTimeout(ok,fixed?0:120);}).then(function(){
     if(view.getAttribute('data-stamp')!==stamp)return;
     var ver=versie();
     return Promise.all([load(),bron(ver)]).then(function(r){
       var D=r[0],src=r[1];
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1],dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.verbeterd){q=norm(q).replace(dos.verbeterd[0],dos.verbeterd[1]);fixed=curated(q);dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);}
+      var l=lees(inp.value.trim(),D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1],dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);
       return (fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,8)).then(function(list){
         dos=compleet(dos,fixed,list,delen,D.data,D.idx);
         if(view.getAttribute('data-stamp')!==stamp||!view.isConnected)return;
-        put(list.length||dos?antwoord(q,fixed,list,D,src,ver,dos):'',tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.'));
+        put(list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'',tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.'));
       });
       });
     });
@@ -1691,14 +1761,15 @@ function zoekpagina(){
     if(!vraag)return;
     blok.innerHTML='<p class="kop">'+tx('Verzen zoeken…','Searching verses…')+'</p>';
     var ver=versie();
-    new Promise(function(ok){setTimeout(ok,fixed?0:600);}).then(function(){if(key!==last)return;
+    new Promise(function(ok){setTimeout(ok,fixed?0:120);}).then(function(){if(key!==last)return;
     return Promise.all([load(),bron(ver)]).then(function(r){
       var D=r[0],src=r[1];
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1],dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.verbeterd){q=norm(q).replace(dos.verbeterd[0],dos.verbeterd[1]);fixed=curated(q);dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);}
+      var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1],dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);
       return (fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){
         dos=compleet(dos,fixed,list,delen,D.data,D.idx);
         if(key!==last)return;
-        blok.innerHTML=list.length||dos?antwoord(q,fixed,list,D,src,ver,dos):'<p class="kop">'+tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.')+'</p>';
+        blok.innerHTML=list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'<p class="kop">'+tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.')+'</p>';
       });
       });
     });
@@ -1718,6 +1789,14 @@ document.addEventListener('click',function(e){
   e.preventDefault();e.stopPropagation();
   var doel=k.closest('.onk-antw').querySelectorAll(':scope>h4')[k.getAttribute('data-spring')];
   if(doel)doel.scrollIntoView({block:'start',behavior:'smooth'});
+},true);
+window.addEventListener('click',function(e){
+  var k=e.target.closest&&e.target.closest('[data-bedoel]');if(!k)return;
+  e.preventDefault();e.stopPropagation();
+  var box=k.closest('.onk-sugg'),inp=box?inputOf(box):document.getElementById('q');if(!inp)return;
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(inp,k.getAttribute('data-bedoel'));
+  inp.dispatchEvent(new Event('input',{bubbles:true}));
+  if(box){manual=true;open(box,true);render(box);}
 },true);
 document.addEventListener('toggle',function(e){
   var d=e.target;if(!d||!d.getAttribute||!d.getAttribute('data-klap')||!d.open)return;
