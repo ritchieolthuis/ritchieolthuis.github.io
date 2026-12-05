@@ -1900,7 +1900,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y6';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261206k1';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
