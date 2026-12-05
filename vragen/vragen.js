@@ -327,6 +327,33 @@ function onzeker(q,fixed){
   var vraag=/^(wie|wat|waar|waarom|wanneer|hoe|welke|heeft|is|zijn|moet|mag|kan|who|what|where|why|when|how|which|did|does|is|are|can|should)\b/.test(norm(q))||/\?\s*$/.test(q);
   return !vraag&&content(q).length>1;
 }
+/* Wat Jezus zei: alleen de woorden die in de tekst als Zijn woorden gemarkeerd zijn (rode tekst, veld j per vers). */
+function jezusVraag(q){
+  var m=/^(?:(?:wat )?(?:zei|zeide|zegt|sprak|heeft) jezus(?: gezegd)?|jezus (?:zei|zeide|zegt|sprak)|what (?:did|does) jesus say|(?:what )?jesus (?:said|saith|says))(?: (.*))?$/.exec(norm(q));
+  if(!m)return null;
+  return {w:(m[1]||'').split(' ').filter(function(w){return w&&!/^(over|about|van|of|de|het|een|the|a|dat|toen|tot)$/.test(w);})};
+}
+var JEZUSOVER=[['liefde','vergeving','bidden','geloof','hemel','hel','koninkrijk','Vader','vrede','zonde','leven','wederkomst'],['love','forgive','pray','faith','heaven','hell','kingdom','Father','peace','sin','life','coming']];
+function jezusSug(en){return JEZUSOVER[en?1:0].map(function(w){return en?'What did Jesus say about '+w+'?':'Wat zei Jezus over '+(/^(hemel|hel|koninkrijk|zonde|leven|wederkomst|Vader)$/.test(w)?(w==='koninkrijk'||w==='leven'?'het ':'de '):'')+w+'?';});}
+/* woordvormen per onderwerp (begin van het woord), zodat "liefde" ook "liefhebben" vindt */
+var JZVORM={liefde:['liefde','liefheb','liefhad','liefgehad','liefgehadt'],vergeving:['vergeving','vergeef','vergev','vergeeft','vergaf'],bidden:['bidden','bidt','bid ','gebed','gebeden','biddende','badt'],geloof:['geloof','geloov','gelooft','geloofde','gelovig'],hemel:['hemel'],hel:['hel ','helle','helsche'],zonde:['zonde','zondig'],leven:['leven','leeft','levend'],wederkomst:['toekomst','wederkom','kom weder'],love:['love','loveth','loved'],forgive:['forgiv','forgave'],pray:['pray'],faith:['faith','believ'],sin:['sin ','sins','sinn'],life:['life','live','liveth'],coming:['coming','come again']};
+function jezusWoorden(D,j){
+  var zoek=j.w.map(norm),uit=[];
+  D.data.forEach(function(b){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){
+    var r=c.j&&c.j[vi];if(!r||!r.length)return;
+    var w=t.split(/\s+/),rood=' ';r.forEach(function(x){rood+=norm(w.slice(x[0],x[1]).join(' '))+' ';});
+    if(zoek.every(function(z){return (JZVORM[z]||[z]).some(function(x){return rood.indexOf(' '+x)>=0;});}))uit.push({b:b,c:ci+1,a:vi+1,t:t});
+  });});});
+  return uit;
+}
+function jezusHtml(D,j,ver){
+  var l=jezusWoorden(D,j),en=D.en;
+  function vers(v){var i=D.data.indexOf(v.b);return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.b.code+'.'+v.c+'.'+v.a+'&v='+ver+'"><b>'+h(v.b.name+' '+v.c+':'+v.a)+'</b><span>'+markeer(v.t,j.w.map(norm))+'</span></a>';}
+  var titel=j.w.length?(en?'What Jesus said about ':'Wat Jezus zei over ')+j.w.join(' '):(en?'The words of Jesus':'De woorden van Jezus');
+  if(!l.length)return '<div class="onk-antw"><h3>'+h(titel)+'</h3><p>'+h(en?'No words of Jesus with this word.':'Geen woorden van Jezus met dit woord.')+'</p></div>';
+  var per=D.data.map(function(b){var x=l.filter(function(v){return v.b===b;});return x.length?blokje(b.name,x.length,function(){return x.map(vers).join('');}):'';}).join('');
+  return '<div class="onk-antw"><h3>'+h(titel)+'</h3><p>'+l.length+(en?' verses in which Jesus speaks':' verzen waarin Jezus spreekt')+(j.w.length?(en?' with this word':' met dit woord'):'')+'.</p>'+(j.w.length?l.slice(0,8).map(vers).join('')+'<h4>'+(en?'All verses per book':'Alle verzen per boek')+'</h4>':'')+per+'</div>';
+}
 function suggest(q,en,max){
   var nq=norm(q);if(!nq)return [];
   var namen=naamVoorstel(nq,en);if(namen.length)return namen;
@@ -1873,7 +1900,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y5';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y6';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
@@ -1943,6 +1970,14 @@ function render(box){
   var sug=naamVoorstel(norm(q),en);if(!sug.length)sug=related(fixed,en);if(!sug.length)sug=suggest(q,en,8);
   var head=sug.length?'<div class="onk-vq-kop">'+tx('Vragen','Questions')+'</div>'+sug.map(function(s){return '<button type="button" class="onk-s" data-vq="'+h(s)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(s)+'</span></button>';}).join(''):'';
   function put(antw,note){view.innerHTML=(antw?antw:'<div class="onk-vq-leeg">'+note+'</div>')+head;}
+  var jz=jezusVraag(q);
+  if(jz){
+    view.setAttribute('data-stamp',q+'|'+en);
+    var kop=jezusSug(en).filter(function(x){return norm(x)!==norm(q);}).map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');
+    head=jz.w.length?'':'<div class="onk-vq-kop">'+tx('Vragen','Questions')+'</div>'+kop;
+    load().then(function(D){if(view.getAttribute('data-stamp')!==q+'|'+en)return;view.innerHTML=(jz.w.length?'':head)+jezusHtml(D,jz,versie());});
+    return;
+  }
   /* geen duidelijke vraag: eerst voorstellen, geen antwoord raden */
   if(onzeker(q,fixed)){view.setAttribute('data-stamp',q+'|'+en);put('',tx('Welke vraag bedoel je? Kies hieronder, of typ je hele vraag.','Which question do you mean? Pick one below, or type your full question.'));return;}
   if(!fixed&&!words.length){put('',tx('Typ je vraag, bijvoorbeeld: wie is Jezus?','Type your question, for example: who is Jesus?'));return;}
@@ -2015,6 +2050,8 @@ function zoekpagina(){
     if(!vraag)return;
     blok.innerHTML='<p class="kop">'+tx('Verzen zoeken…','Searching verses…')+'</p>';
     var ver=versie();
+    var jz=jezusVraag(q);
+    if(jz){load().then(function(D){if(key===last)blok.innerHTML=jezusHtml(D,jz,ver);});return;}
     new Promise(function(ok){setTimeout(ok,fixed?0:120);}).then(function(){if(key!==last)return;
     return Promise.all([load(),bron(ver)]).then(function(r){
       var D=r[0],src=r[1];
