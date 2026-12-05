@@ -329,9 +329,16 @@ function onzeker(q,fixed){
 }
 /* Wat Jezus zei: alleen de woorden die in de tekst als Zijn woorden gemarkeerd zijn (rode tekst, veld j per vers). */
 function jezusVraag(q){
-  var m=/^(?:(?:wat )?(?:zei|zeide|zegt|sprak|heeft) jezus(?: gezegd)?|jezus (?:zei|zeide|zegt|sprak)|what (?:did|does) jesus say|(?:what )?jesus (?:said|saith|says))(?: (.*))?$/.exec(norm(q));
-  if(!m)return null;
-  return {w:(m[1]||'').split(' ').filter(function(w){return w&&!/^(over|about|van|of|de|het|een|the|a|dat|toen|tot)$/.test(w);})};
+  var n=norm(q).replace(/\b(jesus christus|jezus christus)\b/,'jezus');
+  /* alles met Jezus en een vorm van zeggen of spreken, ook half getypt ("jezus z", "wat jezus ze") */
+  var zeg='(?:zei|zeide|zeiden|zegt|zeggen|gezegd|sprak|spreekt|gesproken|said|saith|say|says|spoke)';
+  var half=/^(?:wat )?jezus (?:z|ze|zeg|zegg|s|sp|spr|spra)$/.test(n);
+  var nl=/\bjezus\b/.test(n)&&new RegExp('\\b'+zeg+'\\b').test(n),en=/\bjesus\b/.test(n)&&/\b(said|saith|say|says|spoke)\b/.test(n);
+  if(!half&&!nl&&!en)return null;
+  if(half)return {w:[]};
+  if(Q.some(function(x){return /^Wat zei Jezus over/.test(x[0])&&(norm(x[0])===n||norm(x[1])===n);}))return null;
+  var weg=new RegExp('^(?:'+zeg.slice(3,-1)+'|wat|jezus|jesus|heeft|did|does|what|over|about|van|of|de|het|een|the|a|dat|toen|tot|hij|he)$');
+  return {w:n.split(' ').filter(function(w){return w&&!weg.test(w);})};
 }
 var JEZUSOVER=[['liefde','vergeving','bidden','geloof','hemel','hel','koninkrijk','Vader','vrede','zonde','leven','wederkomst'],['love','forgive','pray','faith','heaven','hell','kingdom','Father','peace','sin','life','coming']];
 function jezusSug(en){return JEZUSOVER[en?1:0].map(function(w){return en?'What did Jesus say about '+w+'?':'Wat zei Jezus over '+(/^(hemel|hel|koninkrijk|zonde|leven|wederkomst|Vader)$/.test(w)?(w==='koninkrijk'||w==='leven'?'het ':'de '):'')+w+'?';});}
@@ -1794,12 +1801,20 @@ function antwoord(q,fixed,list,D,src,ver,dos){
         eerste.map(function(x){var meer=zeldzaam?[]:x[1].slice(3);return '<h4>'+h(x[0])+'</h4>'+(zeldzaam?x[1]:x[1].slice(0,3)).map(vers).join('')+(meer.length?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(x[1]);}).join('')+extra+'</div>';
     }
   }
+  /* Boven het antwoord staat de vraag zoals hij getypt is; de thema's blijven die van de vaste vraag. */
+  var intro=inleiding(fixed,koppen,D.en),getypt=norm(q);
+  if(fixed&&/^(wie|wat|waar|waarom|wanneer|hoe|welke|heeft|is|who|what|where|why|when|how|did|does)\b/.test(getypt)&&getypt!==norm(fixed[0])&&getypt!==norm(fixed[1])){
+    var schoon=q.trim().replace(/\?*$/,'');
+    kop=schoon.split(' ').map(function(w,i){return !i||(D.idx&&eigennaam(norm(w),D.idx))?w.charAt(0).toUpperCase()+w.slice(1):w;}).join(' ')+'?';
+    var nieuw=/^(?:wie|who) (?:is|was) (?:de |het |een |the )?([a-z]+)$/.exec(getypt),oud=/^(?:wie|who) (?:is|was) (?:de |het |een |the )?([a-z]+)$/.exec(norm(fixed[D.en?1:0]));
+    if(nieuw&&oud&&nieuw[1]!==oud[1])intro=intro.replace(new RegExp('^((?:Over|About) )'+oud[1],'i'),'$1'+nieuw[1].charAt(0).toUpperCase()+nieuw[1].slice(1));
+  }
   if(!rows){return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+h(D.en?'Open a Bible book and then a heading to read the verses.':'Open een bijbelboek en daarna een deelonderwerp om de verzen te lezen.')+'</p>'+extra+'</div>';}
   if(list.begin&&!sec)return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+h(D.en?'No verse with these words was found. These are verses to start with; you can also pick a question below.':'Bij deze woorden is geen vers gevonden. Dit zijn verzen om mee te beginnen; je kunt ook hieronder een vraag kiezen.')+'</p>'+list.map(vers).join('')+extra+'</div>';
   var vooraf='';
   if(!fixed){var weg=content(q).filter(function(w){return !RAND[w]&&!woordGroepen(w,D.idx).length;});if(weg.length)vooraf='<p>'+h(D.en?'Not found as a word in this translation: '+weg.join(', ')+'.':'Niet als woord gevonden in deze vertaling: '+weg.join(', ')+'.')+'</p>';}
   if(/zelfmoord|zelfdoding|suicide|dood willen|depress|depri/i.test(q+' '+(fixed?fixed[0]:'')))vooraf+='<p>'+h(D.en?'Thinking about suicide? In the Netherlands call 113 or 0800-0113 (113 Zelfmoordpreventie). In immediate danger call 112.':'Denk je aan zelfmoord? Bel 113 of 0800-0113 (113 Zelfmoordpreventie). Bij direct gevaar: 112.')+'</p>';
-  return '<div class="onk-antw"><h3>'+h(kop)+'</h3>'+vooraf+'<p>'+springbaar(inleiding(fixed,koppen,D.en),koppen)+'</p>'+rows+extra+'</div>';
+  return '<div class="onk-antw"><h3>'+h(kop)+'</h3>'+vooraf+'<p>'+springbaar(intro,koppen)+'</p>'+rows+extra+'</div>';
 }
 
 /* ---------- zoeken op betekenis (AI in de browser); valt terug op woorden zoeken als het niet kan ---------- */
@@ -1900,7 +1915,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261206k1';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261206m1';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
