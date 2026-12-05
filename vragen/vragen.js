@@ -296,7 +296,7 @@ function opTerm(q){
   }
   return null;
 }
-function curated(q){return gescoord(q)||verhaal(q)||sterk(q)||opTerm(q);}
+function curated(q){if(/\b(engel|aartsengel|angel|archangel) michael\b/.test(norm(q)))return vast('Wie is Michaël?');return gescoord(q)||verhaal(q)||sterk(q)||opTerm(q);}
 function gescoord(q){
   var best=null,s=0;
   Q.forEach(function(it){var c=curatedScore(it,q);if(c>s){s=c;best=it;}});
@@ -1352,6 +1352,38 @@ var ALIAS={'Wie is Jezus?':[
 ['Zaligmaker','Saviour',['zaligmaker','zaligmakers','saviour'],1],
 ['Immanuël','Immanuel',['immanuel','emmanuel']]
 ]};
+/* Benamingen en eigenschappen, alleen met verzen die het zelf zo zeggen: [NL, EN, verwijzingen] */
+var KENMERK={
+'Wie is de satan?':[
+['Duivel en satan, de grote draak, de oude slang','Devil and Satan, the great dragon, the old serpent','REV.12.9 REV.20.2'],
+['Beëlzebul, de overste der duivelen','Beelzebub, prince of the devils','MAT.12.24'],
+['De verzoeker','The tempter','MAT.4.3 1TH.3.5'],
+['De overste dezer wereld','The prince of this world','JHN.12.31 JHN.14.30 JHN.16.11'],
+['De god dezer eeuw','The god of this world','2CO.4.4'],
+['De overste van de macht der lucht','The prince of the power of the air','EPH.2.2'],
+['De boze','The wicked one','MAT.13.19 MAT.13.38-39 EPH.6.16 1JN.5.19'],
+['Belial','Belial','2CO.6.15'],
+['Mensenmoorder en vader der leugen','Murderer and father of lies','JHN.8.44'],
+['Verklager van de broeders','Accuser of the brethren','REV.12.10'],
+['Als een briesende leeuw','As a roaring lion','1PE.5.8'],
+['Als een engel des lichts','As an angel of light','2CO.11.14'],
+['Verleider','Deceiver','GEN.3.1 2CO.11.3 REV.20.10'],
+['Aanklager voor God','Before the Lord','JOB.1.6-7 ZEC.3.1-2'],
+['Weerstaan en zijn einde','Resisting him and his end','JAS.4.7 1JN.3.8 REV.20.10']],
+'Wie is God?':[
+['Liefde','Love','1JN.4.8'],['Licht','Light','1JN.1.5'],['Geest','Spirit','JHN.4.24'],['Eén','One','DEU.6.4'],['Heilig','Holy','ISA.6.3'],
+['Rechtvaardig en waar','Just and true','DEU.32.4'],['Eeuwig','Everlasting','PSA.90.2'],['Onveranderlijk','Unchanging','MAL.3.6'],['Overal','Everywhere','PSA.139.7-10'],
+['Alwetend','All-knowing','1JN.3.20'],['Niets is Hem te wonderlijk','Nothing too hard for Him','JER.32.17'],['Barmhartig en genadig','Merciful and gracious','PSA.103.8'],
+['De Almachtige','The Almighty','GEN.17.1'],['IK ZAL ZIJN','I AM','EXO.3.14'],['De HEERE, uw Heelmeester','The Lord that healeth','EXO.15.26'],['De HEERE zal voorzien','The Lord will provide','GEN.22.14'],['De HEERE is vrede','The Lord is peace','JDG.6.24'],['Herder','Shepherd','PSA.23.1']],
+'Wie is de Heilige Geest?':[
+['Trooster','Comforter','JHN.14.16-17 JHN.14.26 JHN.15.26'],['Geest der waarheid','Spirit of truth','JHN.15.26 JHN.16.13'],['Geest der aanneming','Spirit of adoption','ROM.8.15'],['Helpt en bidt','Helps and intercedes','ROM.8.26'],
+['Verzegeling','Seal','EPH.1.13 EPH.4.30'],['Geest der heiligmaking','Spirit of holiness','ROM.1.4'],['Geest der genade','Spirit of grace','HEB.10.29'],['Geest der heerlijkheid','Spirit of glory','1PE.4.14'],['Geest der wijsheid, des raads en der sterkte','Spirit of wisdom, counsel and might','ISA.11.2'],['Liegen tegen de Heilige Geest','Lying to the Holy Ghost','ACT.5.3-4']],
+'Wie zijn de engelen?':[
+['Dienende geesten','Ministering spirits','HEB.1.14'],['Krachtige helden die Zijn woord doen','Mighty ones who do His word','PSA.103.20'],['Bewaren','Keeping','PSA.91.11 MAT.18.10'],['Blijdschap over bekering','Joy over repentance','LUK.15.10'],['Zij huwen niet','They do not marry','MAT.22.30'],
+['Menigte rondom de troon','Around the throne','REV.5.11'],['Niet te aanbidden','Not to be worshipped','COL.2.18 REV.22.8-9'],['Begerig in te zien','Desiring to look into','1PE.1.12'],['Michaël','Michael','DAN.10.13 DAN.12.1 JUD.1.9 REV.12.7'],['Gabriël','Gabriel','DAN.8.16 DAN.9.21 LUK.1.19 LUK.1.26']],
+'Wie is Michaël?':[
+['Een van de eerste vorsten','One of the chief princes','DAN.10.13'],['Uw vorst','Your prince','DAN.10.21'],['Die grote vorst','The great prince','DAN.12.1'],['De archangel','The archangel','JUD.1.9'],['Strijdt tegen de draak','Fights the dragon','REV.12.7']]
+};
 var OOKWOORD={'Wie is Jezus?':[],'Wat is de opname?':['opgenomen','weggenomen','opgetrokken','caught','received'],'Wat is de gemeente?':['church','churches'],'Wie is de satan?':['duivel','devil'],'Wie is God?':['heere','lord']};
 /* Typfout of half getypt woord ("nebukadadnezar", "nebukne", "nebuk") -> het woord uit de Bijbeltekst.
    Alleen voor woorden die zelf niet in de tekst voorkomen. */
@@ -1694,6 +1726,8 @@ function antwoord(q,fixed,list,D,src,ver,dos){
       return l.length?blokje(b.name,l.length,function(){return l.map(function(x){return blokje(x[1],x[2].length,function(){return x[2].map(vers).join('');});}).join('');}):'';
     }).join('');
   }
+  var km=fixed&&KENMERK[fixed[0]];
+  if(km)extra='<h4>'+(D.en?'Names and characteristics':'Benamingen en eigenschappen')+'</h4>'+km.map(function(k){var l=parseRefs(k[2],D.data);return blokje(D.en?k[1]:k[0],l.length,function(){return l.map(vers).join('');});}).join('')+extra;
   if(!sec&&dos&&dos.naam&&!list.length){
     var kopjes=[],zeldzaam=dos.noemt.length<=40;
     D.data.forEach(function(b){((dos.delen||{})[b.code]||[]).forEach(function(d){
@@ -1821,7 +1855,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y2';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y3';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
