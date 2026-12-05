@@ -1544,7 +1544,9 @@ function context(q,D,delen){
   var vast=curated(q);
   if(vast&&[vast[0],vast[1]].some(function(t){return namen.concat(rest).every(function(x){return norm(t).indexOf(stam(x))>=0;});}))return [];
   /* een naam telt alleen letterlijk (Judas is niet Juda), eventueel met -s */
-  var ng=namen.map(function(x){var o={};o[x]=1;o[x+'s']=1;return {o:o,l:[x,x+'s'],g:1};});
+  /* naast een andere naam is Jezus niet verplicht: bij het verraad staat er "Hem" */
+  var anders=namen.filter(function(x){return !/^(jezus|christus|jesus|christ)$/.test(x);});
+  var ng=(anders.length?anders:namen).map(function(x){var o={};o[x]=1;o[x+'s']=1;return {o:o,l:[x,x+'s'],g:1};});
   var alle=Object.create(null);secties(D,delen).forEach(function(sec){Object.keys(sec.woorden).forEach(function(k){alle[k]=1;});});
   /* ook vormen met dezelfde stam: kruisiging, gekruisigd */
   var rg=rest.map(function(x){var g=woordGroepen(x,D.idx)[0]||{o:Object.create(null),l:[],g:4},o=Object.create(null),st=stam(x);
@@ -1573,7 +1575,7 @@ function context(q,D,delen){
   /* eerst voor elk woord het beste gedeelte, zodat elk deel van de vraag antwoord krijgt; dan de overige sterke gedeelten */
   var kies=[];
   rg.forEach(function(g){var u=uit.filter(function(u){return inWoorden(g,u.sec.woorden);})[0];if(u&&kies.indexOf(u)<0)kies.push(u);});
-  uit.forEach(function(u){if(kies.length<8&&kies.indexOf(u)<0&&u.s>=uit[0].s*0.6)kies.push(u);});
+  uit.forEach(function(u){if(kies.length<8&&kies.indexOf(u)<0&&(u.s>=uit[0].s*0.6||(kies.length<6&&u.s>=uit[0].s*0.4)))kies.push(u);});
   kies.sort(function(a,b){return b.s-a.s||a.nr-b.nr;});
   return kies.slice(0,8).map(function(u){
     var r=u.sec.x[2].filter(function(r){return r[0]===u.v.c&&u.v.a>=r[1]&&u.v.a<=r[2];})[0],a=r[1],z=r[2];
@@ -1738,7 +1740,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205v';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205w';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
