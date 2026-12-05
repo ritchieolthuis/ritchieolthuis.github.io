@@ -177,7 +177,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
 .ond:not([data-bk]) .n{font-size:15px;font-weight:600;color:#4d5f69}
 @media (max-width:640px){.ond:not([data-bk]){padding:14px 16px}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261205s">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261205t">
 </head>
 <body>
 <header>
@@ -279,12 +279,12 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
     var qn=norm(q); if(!qn)return {treffers:[],per:[],tot:0,w:[],laatstePrefix:false};
     var w=qn.split(' ');
     var laatstePrefix=!/\s$/.test(q);
-    var fase=[],rest=[];
+    var fase=[],rest=[],VM=w.map(vormen);
     var re_esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');};
     function past(toks){
       var ok=true;
       for(var i=0;i<w.length&&ok;i++){
-        var wi=w[i], isL=(i===w.length-1)&&laatstePrefix, gev=false, vm=vormen(wi);
+        var wi=w[i], isL=(i===w.length-1)&&laatstePrefix, gev=false, vm=VM[i];
         for(var j=0;j<toks.length;j++){
           if((vm&&vm[toks[j]])||(isL?toks[j].indexOf(wi)===0:toks[j]===wi)){gev=true;break;}
         }
@@ -646,8 +646,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   }
   function zet(q){
     state.q=q;state.open=-1;state.openCh=0;state.boek='';state.ofilt='alle';state.omvang='alle';state.getoond=PER;state.ondMax=200;
-    state.res=q.trim()?zoek(q.trim()):null;
-    if(state.res&&!/\s$/.test(q))state.res=zoek(q);
+    state.res=q.trim()?zoek(/\s$/.test(q)?q.trim():q):null;
     zetUrl();
     document.title=(q.trim()?'“'+q.trim()+'” | ':'')+T('Zoeken in de Bijbel','Search the Bible')+' | De Samenkomst';
     if(state.tab==='onderwerpen')renderOnd();else render();
@@ -665,16 +664,18 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   window.addEventListener('message',function(e){
     if(e.origin!==location.origin||!e.data||e.data.type!=='zoek')return;
     document.getElementById('q').value=e.data.q;
-    zet(e.data.q);
+    clearTimeout(window.__onkTyp);window.__onkTyp=setTimeout(function(){zet(e.data.q);},350);
   });
   var inp=document.getElementById('q');
   inp.addEventListener('input',function(){
     if(!VERSEN)return;
-    zet(inp.value);
+    /* pas zoeken als je even stopt met typen: de hele Bijbel per letter doorzoeken maakt typen traag */
+    clearTimeout(typTimer);typTimer=setTimeout(function(){zet(inp.value);},350);
   });
+  var typTimer=null;
   document.getElementById('zoekform').addEventListener('submit',function(e){
     e.preventDefault();
-    zet(inp.value);
+    clearTimeout(typTimer);zet(inp.value);
   });
   document.getElementById('tabBijbel').addEventListener('click',function(){zetTab('bijbel');});
   document.getElementById('tabOnd').addEventListener('click',function(){zetTab('onderwerpen');});
@@ -751,7 +752,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261205s"></script>
-<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261205z';document.body.appendChild(s);})();</script>
+<script src="/onk-tabs.js?v=20261205t"></script>
+<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261205y2';document.body.appendChild(s);})();</script>
 </body>
 </html>

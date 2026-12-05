@@ -1342,7 +1342,17 @@ var VERHALEN=[
 function verhaal(q){var n=norm(q);if(/^(wie|who) (is|was) (de |the )?[a-z]+$/.test(n)&&!/(antichrist|samaritaan|zaaier)/.test(n))return null;for(var i=0;i<VERHALEN.length;i++)if(VERHALEN[i][0].test(n))return VERHALEN[i][1];return null;}
 /* Aanvullingen: ook gedeeltes die het onderwerp omschrijven zonder het woord te noemen. */
 (function(){var k='';"#Wie is Jezus?\nAls Schepper~As Creator~JHN.1.3 COL.1.16-17 HEB.1.2\nAls het beeld Gods~As the image of God~COL.1.15 HEB.1.3\nEer Abraham was, ben Ik~Before Abraham was, I am~JHN.8.58\nAls het Zaad~As the Seed~GEN.3.15 GAL.3.16\nAls Immanuël~As Immanuel~ISA.7.14 MAT.1.21-23\nAls de Knecht des HEEREN~As the servant of the LORD~ISA.53.1-12 MAT.12.17-21\nAls de Zoon van David~As the Son of David~MAT.1.1 MAT.21.9 ROM.1.3\nAls Zaligmaker~As Saviour~LUK.2.11 JHN.4.42 ACT.4.12\nAls Profeet~As Prophet~DEU.18.15 ACT.3.22\nAls Hogepriester~As High Priest~HEB.4.14-16 HEB.7.24-27\nAls Middelaar~As Mediator~1TI.2.5\nAls Koning~As King~ZEC.9.9 JHN.18.36-37 REV.19.16\nAls het Brood des levens~As the bread of life~JHN.6.35 JHN.6.48-51\nAls de Deur~As the door~JHN.10.7-9\nAls de ware Wijnstok~As the true vine~JHN.15.1-5\nAls de Opstanding en het Leven~As the resurrection and the life~JHN.11.25-26\nAls de Rots~As the Rock~1CO.10.4\nAls de Hoeksteen~As the corner stone~EPH.2.20 1PE.2.6-7\nAls Hoofd der gemeente~As head of the church~EPH.5.23 COL.1.18\nAls de Bruidegom~As the Bridegroom~MAT.9.15 JHN.3.29\nAls de laatste Adam~As the last Adam~1CO.15.45\nAls de Leeuw uit Juda en de Morgenster~As the Lion of Judah and the morning star~REV.5.5 REV.22.16\nAls Eerstgeborene uit de doden~As firstborn from the dead~COL.1.18 REV.1.5\nAls Rechter~As Judge~ACT.10.42 2TI.4.1\n#Wat is de opname?\nEerst de doden, daarna de levenden~First the dead, then the living~1TH.4.13-18 1CO.15.50-58\nDe bazuin en de uitverkorenen~The trumpet and the elect~MAT.24.29-31\nAls in de dagen van Noach en Lot~As in the days of Noah and Lot~LUK.17.26-37\nOnze toevergadering tot Hem~Our gathering together unto Him~2TH.2.1-4\nVeranderd en Hem gelijk~Changed and like Him~PHP.3.20-21 COL.3.3-4 1JN.3.2\nZijn Zoon uit de hemelen verwachten~Waiting for His Son from heaven~1TH.1.10 TIT.2.13\nVerlost van de toorn en bewaard~Delivered from wrath and kept~1TH.5.1-11 REV.3.10\nHenoch en Elia opgenomen~Enoch and Elijah taken up~GEN.5.24 HEB.11.5 2KI.2.11\nAnderen opgenomen of opgetrokken~Others caught up~ACT.1.9-11 2CO.12.2-4 REV.11.12 REV.12.5\n#Wie is de Heilige Geest?\nBij de schepping~At the creation~GEN.1.2\nAls een duif~As a dove~MAT.3.16\nWind en levend water~Wind and living water~JHN.3.8 JHN.7.37-39\nAls onderpand en verzegeling~As earnest and seal~EPH.1.13-14\nVrucht en gaven~Fruit and gifts~GAL.5.22-23 1CO.12.4-11\n#Wat is de gemeente?\nAls bruid~As bride~EPH.5.25-27 REV.19.7-8\nAls tempel en huis Gods~As temple and house of God~1CO.3.16 EPH.2.19-22 1TI.3.15\nAls uitverkoren geslacht~As a chosen generation~1PE.2.9-10\nAls kudde~As a flock~JHN.10.16 ACT.20.28\nChristus het Hoofd~Christ the head~COL.1.18\n#Wie is het Lam?\nGod zal Zich een lam voorzien~God will provide a lamb~GEN.22.7-8\nHet paaslam~The passover lamb~EXO.12.3-13 1CO.5.7\nIn Openbaring~In Revelation~REV.7.14 REV.7.17 REV.13.8 REV.19.7 REV.21.22-23\n#Wie is het Woord?\nAlle dingen door Hetzelve~All things made by Him~JHN.1.2-3\n#Wie is de satan?\nDe overste dezer wereld~The prince of this world~JHN.12.31 JHN.14.30 EPH.2.2\n#Wanneer komt Jezus terug?\nNa de verdrukking~After the tribulation~MAT.24.29-31\nAls een dief in den nacht~As a thief in the night~1TH.5.1-3 2PE.3.10 REV.16.15\n#Wat is de hemel?\nIn het paradijs~In paradise~LUK.23.43 2CO.12.4\nDe troon Gods en des Lams~The throne of God and of the Lamb~REV.22.1-5\n#Wat is de hel?\nEeuwig verderf~Everlasting destruction~2TH.1.8-9\n#Hoe word ik behouden?\nNiet uit werken~Not by works~TIT.3.5 ROM.5.1".split('\n').forEach(function(r){if(r.charAt(0)==='#'){k=r.slice(1);return;}(SECTIES[k]=SECTIES[k]||[]).push(r.split('~'));});})();
-var OOKWOORD={'Wie is Jezus?':['christus','messias','christ','messiah'],'Wat is de opname?':['opgenomen','weggenomen','opgetrokken','caught','received'],'Wat is de gemeente?':['church','churches'],'Wie is de satan?':['duivel','devil'],'Wie is God?':['heere','lord']};
+/* Andere benamingen: [titel NL, titel EN, woorden of woordgroepen (SV en KJV), alleen Nieuwe Testament]. Elk vers met die woorden, zonder filter. */
+var ALIAS={'Wie is Jezus?':[
+['Christus','Christ',['christus','christi','christum','christo','christ','christs']],
+['Messias','Messiah',['messias','messiah']],
+['Zoon des mensen','Son of man',['zoon des mensen','zone des mensen','son of man'],1],
+['Zoon van God','Son of God',['zoon van god','zoon gods','zone gods','zoons gods','son of god'],1],
+['Het Lam','The Lamb',['lam gods','het lam','des lams','den lam','den lams','lamb'],1],
+['Zaligmaker','Saviour',['zaligmaker','zaligmakers','saviour'],1],
+['Immanuël','Immanuel',['immanuel','emmanuel']]
+]};
+var OOKWOORD={'Wie is Jezus?':[],'Wat is de opname?':['opgenomen','weggenomen','opgetrokken','caught','received'],'Wat is de gemeente?':['church','churches'],'Wie is de satan?':['duivel','devil'],'Wie is God?':['heere','lord']};
 /* Typfout of half getypt woord ("nebukadadnezar", "nebukne", "nebuk") -> het woord uit de Bijbeltekst.
    Alleen voor woorden die zelf niet in de tekst voorkomen. */
 function afstand(a,b,max){
@@ -1637,10 +1647,20 @@ function antwoord(q,fixed,list,D,src,ver,dos){
     var at=v.c+':'+v.a+(v.z>v.a?'-'+v.z:'');
     return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((D.en?D.data:D.sv)[i].name+' '+at)+'</b><span>'+markeer(t,geel)+'</span></a>';
   }
+  /* Onder elk deelonderwerp: eerst de verzen die bij de vraag passen, daarachter alle verzen van dat gedeelte. */
+  function heel(l){
+    if(!D.delen||!D.idx)return '';
+    var uit=[],had=Object.create(null),getoond=0;
+    l.forEach(function(v){getoond+=(v.z||v.a)-v.a+1;(D.delen[v.code]||[]).forEach(function(d){
+      if(!d[2].some(function(r){return r[0]===v.c&&v.a<=r[2]&&(v.z||v.a)>=r[1];}))return;
+      d[2].forEach(function(r){for(var n=r[1];n<=r[2];n++){var k=v.code+'.'+r[0]+'.'+n,i=D.idx.at[k];if(i!==undefined&&!had[k]){had[k]=1;uit.push(D.idx.ver[i]);}}});
+    });});
+    return uit.length>getoond?blokje(D.en?'View all verses':'Bekijk alle verzen',uit.length,function(){return uit.map(vers).join('');}):'';
+  }
   var sec=fixed&&SECTIES[fixed[0]];
   var i18=D.en?1:0,delen=sec?sec.map(function(x){return [x[i18],parseRefs(x[2],D.data)];}):list[0]&&list[0].kop?list.map(function(v){return [D.en?v.kopEn:v.kop,[v]];}):perDeel(list,D.data).map(function(g){return [g[i18],g[2]];});
   delen=bundel(delen);
-  var rows=delen.map(function(d){return '<h4>'+h(d[0])+'</h4>'+d[1].map(vers).join('');}).join('');
+  var rows=delen.map(function(d){var lang=d[1].length>8,meer=lang?d[1].slice(5):[];return '<h4>'+h(d[0])+'</h4>'+(lang?d[1].slice(0,5):d[1]).map(vers).join('')+(lang?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(d[1]);}).join('');
   var koppen=delen.map(function(d){return d[0];});
   if(!sec&&!(list[0]&&list[0].kop))koppen=koppen.map(function(t){return /^(Oude|Old)/.test(t)?(D.en?'the ':'het ')+t:t.charAt(0).toLowerCase()+t.slice(1);});
   var extra=dos?dossierHtml(dos,D,vers):'';
@@ -1649,8 +1669,29 @@ function antwoord(q,fixed,list,D,src,ver,dos){
     var namen=namenIn((fixed?fixed[D.en?1:0]+' ':'')+q,D),ng=namen.length&&D.delen?woordGroepen(namen.join(' '),D.idx):[],mag=null;
     if(ng.length){mag=Object.create(null);secties(D,D.delen).forEach(function(sec){if(ng.some(function(g){return inWoorden(g,sec.woorden);}))sec.verzen.forEach(function(v){mag[v.code+'.'+v.c+'.'+v.a]=1;});});}
     var per=ws.map(function(w){var g=groep(w,D.idx),l=g.length?metAlle([g],D.idx):[];return [w,mag?l.filter(function(v){return mag[v.code+'.'+v.c+'.'+v.a];}):l];}).filter(function(x){return x[1].length;});
+    (fixed&&ALIAS[fixed[0]]||[]).forEach(function(a){
+      var nt=a[3]?D.idx.at['MAT.1.1']:0,l=D.idx.ver.slice(nt).filter(function(v){var t=' '+v.k.join(' ')+' ';return a[2].some(function(p){return t.indexOf(' '+p+' ')>=0;});});
+      if(l.length)per.push([D.en?a[1]:a[0],l]);
+    });
     if(per.length)extra+='<h4>'+(D.en?'All verses per word':'Alle verzen per woord')+'</h4>'+per.map(function(x){
       return blokje(x[0],x[1].length,function(){return D.data.map(function(b){var l=x[1].filter(function(v){return v.code===b.code;});return l.length?blokje(b.name,l.length,function(){return l.map(vers).join('');}):'';}).join('');});
+    }).join('');
+  }
+  /* Personen en plaatsen: elk gedeelte (kopje) waarin de naam of een benaming staat, met ALLE verzen ervan, dus ook de verzen met alleen "hij". */
+  var wie=D.idx&&D.delen?namenIn((fixed?fixed[D.en?1:0]+' ':'')+q,D).filter(function(w,i,l){return l.indexOf(w)===i;}):[];
+  if(wie.length===1){
+    var raak=Object.create(null);
+    metAlle([groep(wie[0],D.idx)],D.idx).forEach(function(v){raak[v.code+'.'+v.c+'.'+v.a]=1;});
+    (fixed&&ALIAS[fixed[0]]||[]).forEach(function(a){D.idx.ver.slice(a[3]?D.idx.at['MAT.1.1']:0).forEach(function(v){var t=' '+v.k.join(' ')+' ';if(a[2].some(function(p){return t.indexOf(' '+p+' ')>=0;}))raak[v.code+'.'+v.c+'.'+v.a]=1;});});
+    var gd=[];
+    D.data.forEach(function(b){(D.delen[b.code]||[]).forEach(function(d){
+      var alle=[],ja=false;
+      d[2].forEach(function(r){for(var n=r[1];n<=r[2];n++){var i=D.idx.at[b.code+'.'+r[0]+'.'+n];if(i===undefined)continue;alle.push(D.idx.ver[i]);if(raak[b.code+'.'+r[0]+'.'+n])ja=true;}});
+      if(ja)gd.push([b,D.en?d[1]:d[0],alle]);
+    });});
+    if(gd.length)extra+='<h4>'+(D.en?'All passages, complete':'Alle gedeelten, volledig')+'</h4>'+D.data.map(function(b){
+      var l=gd.filter(function(x){return x[0]===b;});
+      return l.length?blokje(b.name,l.length,function(){return l.map(function(x){return blokje(x[1],x[2].length,function(){return x[2].map(vers).join('');});}).join('');}):'';
     }).join('');
   }
   if(!sec&&dos&&dos.naam&&!list.length){
@@ -1671,7 +1712,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
     if(kopjes.length){
       var eerste=kopjes.slice(0,10),nm=eerste.slice(0,8).map(function(x){return x[0];});
       return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+springbaar(samenZin(q,D)+nm.join(', ')+(kopjes.length>8?(D.en?' and more.':' en meer.'):'.'),nm)+'</p>'+
-        eerste.map(function(x){var meer=zeldzaam?[]:x[1].slice(3);return '<h4>'+h(x[0])+'</h4>'+(zeldzaam?x[1]:x[1].slice(0,3)).map(vers).join('')+(meer.length?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'');}).join('')+extra+'</div>';
+        eerste.map(function(x){var meer=zeldzaam?[]:x[1].slice(3);return '<h4>'+h(x[0])+'</h4>'+(zeldzaam?x[1]:x[1].slice(0,3)).map(vers).join('')+(meer.length?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(x[1]);}).join('')+extra+'</div>';
     }
   }
   if(!rows){return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+h(D.en?'Open a Bible book and then a heading to read the verses.':'Open een bijbelboek en daarna een deelonderwerp om de verzen te lezen.')+'</p>'+extra+'</div>';}
@@ -1780,7 +1821,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205z';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y2';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
@@ -1888,7 +1929,7 @@ function decorate(box){
     var q=inp.value;
     var auto=QWORD.test(q.replace(/^\s+/,''))||/\?\s*$/.test(q);
     open(box,manual===null?auto:manual);
-    clearTimeout(timer);timer=setTimeout(function(){if(box.hasAttribute('data-vraag'))render(box);},220);
+    clearTimeout(timer);timer=setTimeout(function(){if(box.hasAttribute('data-vraag'))render(box);},700);
   }
   var compact=box.clientWidth>0&&box.clientWidth<720;
   if(box.clientWidth>0&&bar.hasAttribute('data-compact')!==compact)bar.toggleAttribute('data-compact',compact);
@@ -1936,7 +1977,7 @@ function zoekpagina(){
   }).catch(function(){blok.innerHTML='<p class="kop">'+tx('De verzen konden niet geladen worden.','The verses could not be loaded.')+'</p>';});
   }
   var wacht;
-  function straks(){clearTimeout(wacht);wacht=setTimeout(toon,200);}
+  function straks(){clearTimeout(wacht);wacht=setTimeout(toon,700);}
   new MutationObserver(straks).observe(sam,{childList:true,characterData:true,subtree:true});
   inp.addEventListener('input',straks);
   document.addEventListener('click',straks);
