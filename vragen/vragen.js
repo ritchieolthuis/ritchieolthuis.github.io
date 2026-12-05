@@ -310,8 +310,16 @@ function related(item,en){
   if(!item||VERWANT.indexOf(item[0])<0)return [];
   return Q.filter(function(it){return it!==item&&VERWANT.indexOf(it[0])>=0;}).map(function(it){return it[en?1:0];});
 }
+/* Namen voor voorstellen per letter bij "wie is ..." en "wie was ..."; alleen namen die in de vertaling staan. De volgorde is de volgorde van voorstellen. */
+var NAMEN=[["Jezus", "God", "Abraham", "Mozes", "David", "Paulus", "Petrus", "Johannes", "Judas", "Maria", "Jozef", "Ezau", "Adam", "Eva", "Noach", "Jakob", "Izak", "Sara", "Salomo", "Elia", "Elisa", "Daniel", "Jesaja", "Jeremia", "Samuel", "Saul", "Jozua", "Aaron", "Benjamin", "Bileam", "Bilha", "Bildad", "Bathseba", "Boaz", "Barnabas", "Bartholomeus", "Barak", "Belsazar", "Bethuel", "Abel", "Abigail", "Abimelech", "Abner", "Absalom", "Achab", "Achan", "Agabus", "Agrippa", "Ahasveros", "Amos", "Ananias", "Andreas", "Anna", "Apollos", "Aquila", "Asa", "Asaf", "Kain", "Kaleb", "Kajafas", "Cornelius", "Kores", "Debora", "Delila", "Demas", "Dina", "Doeg", "Dorkas", "Eli", "Efraim", "Enoch", "Henoch", "Esther", "Ezechiel", "Ezra", "Felix", "Festus", "Filemon", "Filippus", "Gabriel", "Gad", "Gamaliel", "Gehazi", "Gideon", "Goliath", "Habakuk", "Hagar", "Haggai", "Haman", "Hanna", "Herodes", "Hizkia", "Hosea", "Jakobus", "Jafeth", "Jael", "Jairus", "Jehu", "Jerobeam", "Jethro", "Izebel", "Joab", "Job", "Joel", "Jona", "Jonathan", "Josafat", "Josia", "Juda", "Laban", "Lazarus", "Lea", "Levi", "Lot", "Lukas", "Lydia", "Manasse", "Markus", "Martha", "Mattheus", "Matthias", "Melchizedek", "Mefiboseth", "Micha", "Michael", "Mirjam", "Mordechai", "Naaman", "Nabal", "Naboth", "Nahum", "Naomi", "Nathan", "Nathanael", "Nebukadnezar", "Nehemia", "Nimrod", "Obadja", "Onesimus", "Orpa", "Othniel", "Pilatus", "Pinehas", "Potifar", "Priscilla", "Rachab", "Rachel", "Rebekka", "Rehabeam", "Ruben", "Ruth", "Samson", "Satan", "Sem", "Seth", "Silas", "Simeon", "Simon", "Stefanus", "Thamar", "Terah", "Thomas", "Timotheus", "Titus", "Uria", "Uzzia", "Zacharias", "Zacheus", "Zacharia", "Zebulon", "Zedekia", "Zefanja", "Zerubbabel", "Zippora"],["Jesus", "God", "Abraham", "Moses", "David", "Paul", "Peter", "John", "Judas", "Mary", "Joseph", "Adam", "Eve", "Noah", "Jacob", "Isaac", "Sarah", "Solomon", "Elijah", "Elisha", "Daniel", "Isaiah", "Jeremiah", "Samuel", "Saul", "Joshua", "Aaron", "Benjamin", "Balaam", "Bilhah", "Bildad", "Bathsheba", "Boaz", "Barnabas", "Barabbas", "Bartholomew", "Bartimaeus", "Barak", "Belshazzar", "Bethuel", "Abel", "Abigail", "Abimelech", "Abner", "Absalom", "Ahab", "Achan", "Agabus", "Agrippa", "Ahasuerus", "Amos", "Ananias", "Andrew", "Anna", "Apollos", "Aquila", "Asa", "Asaph", "Cain", "Caleb", "Caiaphas", "Cornelius", "Cyrus", "Deborah", "Delilah", "Demas", "Dinah", "Doeg", "Dorcas", "Eli", "Elisabeth", "Ephraim", "Enoch", "Esau", "Esther", "Ezekiel", "Ezra", "Felix", "Festus", "Philemon", "Philip", "Gabriel", "Gad", "Gamaliel", "Gehazi", "Gideon", "Goliath", "Habakkuk", "Hagar", "Haggai", "Haman", "Hannah", "Herod", "Hezekiah", "Hosea", "James", "Japheth", "Jael", "Jairus", "Jephthah", "Jehu", "Jeroboam", "Jethro", "Jezebel", "Joab", "Job", "Joel", "Jonah", "Jonathan", "Jehoshaphat", "Josiah", "Judah", "Laban", "Lazarus", "Leah", "Levi", "Lot", "Luke", "Lydia", "Manasseh", "Mark", "Martha", "Matthew", "Matthias", "Melchizedek", "Mephibosheth", "Micah", "Michael", "Miriam", "Mordecai", "Naaman", "Nabal", "Naboth", "Nahum", "Naomi", "Nathan", "Nathanael", "Nebuchadnezzar", "Nehemiah", "Nicodemus", "Nimrod", "Obadiah", "Onesimus", "Orpah", "Othniel", "Pilate", "Phinehas", "Potiphar", "Priscilla", "Rahab", "Rachel", "Rebecca", "Rehoboam", "Reuben", "Ruth", "Samson", "Satan", "Shem", "Seth", "Silas", "Simeon", "Simon", "Stephen", "Tamar", "Terah", "Thomas", "Timothy", "Titus", "Uriah", "Uzziah", "Zechariah", "Zacchaeus", "Zebulun", "Zedekiah", "Zephaniah", "Zerubbabel", "Zipporah"]];
+function naamVoorstel(nq,en){
+  var m=/^(wie|who) (is|was)(?: (.*))?$/.exec(nq);if(!m)return [];
+  var p=m[3]||'',begin=en?'Who '+m[2]+' ':'Wie '+m[2]+' ';
+  return NAMEN[en?1:0].filter(function(n){var k=norm(n);return k.indexOf(p)===0&&k!==p;}).slice(0,8).map(function(n){return begin+n+'?';});
+}
 function suggest(q,en,max){
   var nq=norm(q);if(!nq)return [];
+  var namen=naamVoorstel(nq,en);if(namen.length)return namen;
   var words=nq.split(' ');
   var scored=Q.map(function(it,i){
     var t=norm(it[en?1:0]),tw=t.split(' '),s=0;
@@ -1855,7 +1863,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y3';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205y4';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
@@ -1922,7 +1930,7 @@ function render(box){
   var view=box.querySelector('.onk-vq'),inp=inputOf(box);if(!view||!inp)return;
   var q=inp.value.trim(),en=isEn();
   var fixed=curated(q),words=content(q);
-  var sug=related(fixed,en);if(!sug.length)sug=suggest(q,en,5);
+  var sug=naamVoorstel(norm(q),en);if(!sug.length)sug=related(fixed,en);if(!sug.length)sug=suggest(q,en,8);
   var head=sug.length?'<div class="onk-vq-kop">'+tx('Vragen','Questions')+'</div>'+sug.map(function(s){return '<button type="button" class="onk-s" data-vq="'+h(s)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(s)+'</span></button>';}).join(''):'';
   function put(antw,note){view.innerHTML=(antw?antw:'<div class="onk-vq-leeg">'+note+'</div>')+head;}
   if(!fixed&&!words.length){put('',tx('Typ je vraag, bijvoorbeeld: wie is Jezus?','Type your question, for example: who is Jesus?'));return;}
