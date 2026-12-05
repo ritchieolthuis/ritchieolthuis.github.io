@@ -1400,6 +1400,19 @@ function verbeter(q,idx){
   }
   return null;
 }
+/* Een losse combinatie van woorden ("jezus nazareth", "israel egypte") mag niet verdwijnen in een vaste vraag die maar een
+   van de woorden kent. Staan de woorden samen in een vers en toont de vaste vraag zo'n vers niet, dan zoeken we de combinatie.
+   Een echte vraag en een titel die alle woorden noemt ("David en Goliath") blijven vast. */
+function combinatie(q,fixed,D){
+  if(!fixed||!D.idx||VRAAGWOORD.test(norm(q))||/\?\s*$/.test(q))return fixed;
+  var w=content(q);if(w.length<2)return fixed;
+  if([fixed[0],fixed[1]].some(function(t){var k=norm(t).split(' ');return w.every(function(x){return k.indexOf(x)>=0;});}))return fixed;
+  var woorden=termWoorden(q,D.idx);if(woorden.length<2)return fixed;
+  var samen=metAlle(woorden.map(function(x){return groep(x,D.idx);}),D.idx);
+  if(!samen.length)return fixed;
+  var toont=parseRefs(fixed[3],D.data).some(function(r){return samen.some(function(v){return v.code===r.code&&v.c===r.c&&v.a>=r.a&&v.a<=r.z;});});
+  return toont?fixed:null;
+}
 /* de vraag zoals hij beantwoord wordt: een vaste vraag blijft staan, anders eerst typfouten verbeteren */
 function lees(q,idx){
   var v=curated(q)?null:verbeter(q,idx);
@@ -1411,7 +1424,7 @@ function bedoel(v,en){
   return '<div class="onk-antw onk-bedoel"><p>'+(en?'Did you mean: ':'Bedoel je: ')+v.keuzes.map(function(k){return '<button type="button" class="onk-bedoelk" data-bedoel="'+h(k.q)+'">'+h(hoofd(k.w))+'</button>';}).join(' ')+'</p></div>';
 }
 Q.forEach(function(it){if(!it[3]&&SECTIES[it[0]])it[3]=SECTIES[it[0]].map(function(x){return x[2];}).join(' ');});
-var API={verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
+var API={combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return;}
 if(!G||G.__onkVragen)return;G.__onkVragen=API;
 
@@ -1500,6 +1513,13 @@ function springbaar(zin,koppen){
   });
   return uit+h(zin.slice(van));
 }
+function samenZin(q,D){
+  var w=VRAAGWOORD.test(norm(q))?[]:content(q);
+  if(w.length<2||w.length>4)return D.en?'Below you will find: ':'Hieronder vind je: ';
+  w=w.map(function(x){return eigennaam(x,D.idx)?x.charAt(0).toUpperCase()+x.slice(1):x;});
+  var rij=w.slice(0,-1).join(', ')+(D.en?' and ':' en ')+w[w.length-1];
+  return D.en?rij+' appear together in: ':rij.charAt(0).toUpperCase()+rij.slice(1)+' staan samen in: ';
+}
 function antwoord(q,fixed,list,D,src,ver,dos){
   var geel=zoekwoorden(q,fixed,dos);  var codes=D.sv.map(function(b){return b.code;});
   var kop=fixed?fixed[D.en?1:0]:q.charAt(0).toUpperCase()+q.slice(1).replace(/\??$/,VRAAGWOORD.test(norm(q))?'?':'');
@@ -1538,7 +1558,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
     });});
     if(kopjes.length){
       var eerste=kopjes.slice(0,10),nm=eerste.slice(0,8).map(function(x){return x[0];});
-      return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+springbaar((D.en?'Below you will find: ':'Hieronder vind je: ')+nm.join(', ')+(kopjes.length>8?(D.en?' and more.':' en meer.'):'.'),nm)+'</p>'+
+      return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+springbaar(samenZin(q,D)+nm.join(', ')+(kopjes.length>8?(D.en?' and more.':' en meer.'):'.'),nm)+'</p>'+
         eerste.map(function(x){var meer=zeldzaam?[]:x[1].slice(3);return '<h4>'+h(x[0])+'</h4>'+(zeldzaam?x[1]:x[1].slice(0,3)).map(vers).join('')+(meer.length?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'');}).join('')+extra+'</div>';
     }
   }
@@ -1648,7 +1668,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205o';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261205u';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
@@ -1728,6 +1748,7 @@ function render(box){
     return Promise.all([load(),bron(ver)]).then(function(r){
       var D=r[0],src=r[1];
       var l=lees(inp.value.trim(),D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
+      fixed=combinatie(q,fixed,D);
       return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1],dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);
       return (fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,8)).then(function(list){
         dos=compleet(dos,fixed,list,delen,D.data,D.idx);
@@ -1791,6 +1812,7 @@ function zoekpagina(){
     return Promise.all([load(),bron(ver)]).then(function(r){
       var D=r[0],src=r[1];
       var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
+      fixed=combinatie(q,fixed,D);
       return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1],dos=onderwerp(fixed?fixed[0]:q,x[0],D.idx);
       return (fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){
         dos=compleet(dos,fixed,list,delen,D.data,D.idx);
