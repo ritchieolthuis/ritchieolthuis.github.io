@@ -1307,6 +1307,7 @@ var VERHALEN=[
 ["onze vader|lords prayer", "Het Onze Vader", "The Lord's prayer", "MAT.6.9-13"],
 ["(vijf|5) (broden|brood)|spijzig.*(duizend|schare)|five.*loaves|5000|vijfduizend", "De spijziging van vijfduizend", "Feeding the five thousand", "JHN.6.1-14"],
 ["(geboren|geboorte).*jezus|jezus.*(geboren|geboorte)|bethlehem|kerst|born.*jesus", "De geboorte van Jezus", "The birth of Jesus", "LUK.2.1-14 MAT.1.18-23"],
+["herodes.*(kind|jongetjes)|kinderen.*bethlehem|kindermoord|herod.*(children|babies)","De kinderen te Bethlehem","The children at Bethlehem","MAT.2.16-18"],
 ["wijzen.*(oosten|ster)|wise men", "De wijzen uit het oosten", "The wise men", "MAT.2.1-12"],
 ["(doop|gedoopt|doopte).*jezus|jezus.*(doop|gedoopt)", "De doop van Jezus", "The baptism of Jesus", "MAT.3.13-17"],
 ["(verzoek|verzocht).*(woestijn|duivel|jezus)|jezus.*(woestijn|verzocht)", "De verzoeking in de woestijn", "The temptation", "MAT.4.1-11"],
