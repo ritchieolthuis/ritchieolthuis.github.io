@@ -880,6 +880,7 @@
       window.dispatchEvent(new CustomEvent("openBibleVerse", {
         detail: { code: r.code, chapter: sg.chapter, verseStart: sg.vs, verseEnd: sg.ve, version: r.version }
       }));
+      try { window.dispatchEvent(new CustomEvent("onk-scan-done", { detail: { code: r.code, chapter: sg.chapter, vs: sg.vs, ve: sg.ve } })); } catch (e) {}
     }
     function openVerse(r) { openSeg(segments(r)[0], r); }
     function segLabel(x) {
