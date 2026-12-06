@@ -2407,6 +2407,38 @@ try{typeof hR==="function"&&(window.__onkVerse=hR)}catch{}
   if(sw.addEventListener)sw.addEventListener('change',function(){apply();ensure();mark();});window.addEventListener('resize',function(){apply();});
 }catch(e){}})();
 
+/* Accountacties blijven ook rechtstreeks onder het tabblad Profiel zichtbaar. */
+;(function(){try{
+  if(window.__onkProfileActions)return;window.__onkProfileActions=1;
+  var ORG='c5de1da8-aa8e-47ae-b51c-76d44651a9e7',SB='https://vodswfyhlwvhhkqewtap.supabase.co';
+  function sess(){try{var r=localStorage.getItem('bible-auth-v1')||localStorage.getItem('sb-vodswfyhlwvhhkqewtap-auth-token');return r?JSON.parse(r):null}catch(e){return null}}
+  function cli(){return window.__onkSb||null}
+  function svg(path){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'}
+  function addStyle(){if(document.getElementById('onk-profile-actions-css'))return;var s=document.createElement('style');s.id='onk-profile-actions-css';s.textContent='.onk-profile-actions{margin-top:14px}.onk-profile-action{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 16px;border:0;border-radius:24px;background:var(--paper,#fff);color:var(--ink,#1d2b33);font:inherit;text-align:left;cursor:pointer;box-shadow:0 7px 18px rgba(29,43,51,.08)}.onk-profile-action+.onk-profile-action{margin-top:12px}.onk-profile-action img{width:42px;height:42px;flex:none;border-radius:50%;background:#fff;padding:4px;object-fit:contain;box-shadow:0 2px 6px rgba(29,43,51,.1)}.onk-profile-action svg{width:42px;height:42px;flex:none;padding:9px;border-radius:50%;background:#e8eef1;color:#29546c}.onk-profile-action span{flex:1;font-weight:600}.onk-profile-action small{padding:5px 9px;border-radius:9px;background:#d3dfe5;color:#29546c;font-size:.62rem;font-weight:800;letter-spacing:.08em}.onk-profile-action:disabled{opacity:.55;cursor:wait}';document.head.appendChild(s)}
+  function render(){
+    var s=sess();if(!s||!s.user||!s.access_token)return;
+    var active=document.querySelector('.onk-pf2-tabs button[aria-selected="true"]');
+    var isProfile=location.hash==='#profiel'||location.hash==='#profile'||!!(active&&/^(Profiel|Profile)$/.test((active.textContent||'').trim()));
+    document.querySelectorAll('.onk-pf2-list').forEach(function(list){
+      if(!isProfile){var old=list.querySelector('.onk-profile-actions');if(old)old.remove();return}
+      if(list.querySelector('.onk-profile-actions'))return;
+      var rows=[].slice.call(list.children),qr=rows.filter(function(x){return /QR-?code|QR code/i.test(x.textContent||'')})[0];if(!qr)return;
+      addStyle();var wrap=document.createElement('div');wrap.className='onk-profile-actions';
+      var sw=document.createElement('button');sw.type='button';sw.className='onk-profile-action';sw.innerHTML='<img src="/img/brand/de-samenkomst-profiel-2.png" alt=""><span>Wissel naar De Samenkomst</span><small>ADMIN</small>';
+      var lo=document.createElement('button');lo.type='button';lo.className='onk-profile-action';lo.innerHTML=svg('M5 12h14M13 6l6 6-6 6')+'<span>Uitloggen</span>';
+      wrap.appendChild(sw);wrap.appendChild(lo);list.appendChild(wrap);
+      var org=String(s.user.email||'').toLowerCase()==='info@desamenkomst.nl';
+      function show(ok){if(ok)wrap.hidden=false;else wrap.remove()}
+      wrap.hidden=true;
+      if(org){sw.querySelector('span').textContent='Wissel terug naar Ritchie';show(!!localStorage.getItem('bible-admin-session'))}
+      else{fetch(SB+'/rest/v1/bible_profiles?select=is_admin&user_id=eq.'+s.user.id,{headers:{apikey:'sb_publishable_TWZO4LBJZCVPuXG9pAknyA_7gxtFNfu',Authorization:'Bearer '+s.access_token}}).then(function(r){return r.json()}).then(function(a){show(true)}).catch(function(){show(true)})}
+      sw.onclick=async function(){sw.disabled=true;var c=cli();try{if(org){var b=JSON.parse(localStorage.getItem('bible-admin-session')||'null');if(b&&c){await c.auth.setSession({access_token:b.access_token,refresh_token:b.refresh_token});localStorage.removeItem('bible-admin-session');location.reload()}return}if(!c)throw 0;localStorage.setItem('bible-admin-session',JSON.stringify({access_token:s.access_token,refresh_token:s.refresh_token}));var x=await c.functions.invoke('switch-samenkomst');if(x.error||!x.data||!x.data.token_hash)throw 0;var v=await c.auth.verifyOtp({token_hash:x.data.token_hash,type:'email'});if(v.error)throw v.error;location.reload()}catch(e){localStorage.removeItem('bible-admin-session');sw.disabled=false}};
+      lo.onclick=async function(){lo.disabled=true;var c=cli();try{if(c&&c.auth)await c.auth.signOut()}catch(e){}finally{try{localStorage.removeItem('bible-auth-v1');localStorage.removeItem('sb-vodswfyhlwvhhkqewtap-auth-token');localStorage.removeItem('bible-admin-session');localStorage.removeItem('bible-active-persona')}catch(e){}location.replace('/')}};
+    });
+  }
+  var mo=new MutationObserver(render);mo.observe(document.documentElement,{childList:true,subtree:true});render();
+}catch(e){}})();
+
 ;(function(){try{
   var mq=window.matchMedia('(pointer:fine)'),sw=window.matchMedia('(min-width:480px)');
   function rij(){var r=document.querySelectorAll('.onk-more-row');var best=null;for(var i=0;i<r.length;i++){var t=r[i].textContent;if(/English|Nederlands/.test(t)&&!r[i].querySelector('a[href]')){if(!best||t.length<best.textContent.length)best=r[i];}}return best;}
@@ -4200,7 +4232,7 @@ done=1;var sc=document.createElement("script");var bs=document.querySelector('sc
 /*ONK-TOUR-START*/
 /* Rondleiding voor nieuwe leden: laadt rondleiding/rondleiding.js alleen als je ingelogd bent (bron en uitleg: De Samenkomst/Rondleiding-staging).
    Verander je rondleiding.js, verhoog dan TV hieronder (anders houdt Cloudflare het oude bestand 4 uur vast). */
-(function(){if(window.__onkTourL)return;window.__onkTourL=1;var TV="20261201a",t0=Date.now();
+(function(){if(window.__onkTourL)return;window.__onkTourL=1;var TV="20261206a",t0=Date.now();
 function signed(){try{return !!(localStorage.getItem("bible-auth-v1")||localStorage.getItem("sb-vodswfyhlwvhhkqewtap-auth-token"))}catch(e){return false}}
 function load(){var sc=document.createElement("script");sc.src=(window.__onkRoot||"/")+"rondleiding/rondleiding.js?v="+TV;document.head.appendChild(sc)}
 function go(){if(window.__onkTour)return true;if(signed()){load();return true}return false}
@@ -4851,3 +4883,55 @@ setInterval(ensure,400);ensure();
   },1000);
 }catch(e){}})();
 /*ONK-WELKOM-END*/
+
+/* Account-avatar opent direct het eigen profiel, inclusief level en voortgang. */
+;(function(){try{
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest&&e.target.closest('.bible-avatar-btn');
+    if(!b)return;
+    if(window.__onkAllowAccountMenu)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(window.__onkGoView)window.dispatchEvent(new CustomEvent('onk-go-view',{detail:{view:'profile',hash:'profiel'}}));
+    else location.href='/profiel/';
+  },true);
+}catch(e){}})();
+
+/* Profielheader: naam direct inline aanpassen en foto direct kiezen. */
+;(function(){try{
+  if(window.__onkProfileHeaderEditor)return;window.__onkProfileHeaderEditor=1;
+  function editName(el){
+    if(document.querySelector('.onk-pf2-name-edit'))return;
+    var old=el.textContent.trim(),form=document.createElement('form'),input=document.createElement('input'),save=document.createElement('button'),cancel=document.createElement('button');
+    form.className='onk-pf2-name-edit';form.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap';
+    input.type='text';input.value=old;input.maxLength=40;input.autocomplete='name';input.style.cssText='min-width:0;flex:1;border:2px solid #8da7b5;border-radius:16px;padding:8px 14px;font:inherit;color:#1d2b33;background:#fff';
+    save.type='submit';save.textContent='Opslaan';save.style.cssText='border:0;border-radius:999px;padding:9px 16px;background:#29546c;color:#fff;font-weight:700;cursor:pointer';
+    cancel.type='button';cancel.textContent='Annuleren';cancel.style.cssText='border:0;background:transparent;color:#29546c;font-weight:600;cursor:pointer';
+    form.append(input,save,cancel);el.hidden=true;el.parentNode.insertBefore(form,el);
+    function close(){form.remove();el.hidden=false}
+    cancel.onclick=close;
+    form.onsubmit=function(e){e.preventDefault();var v=input.value.trim();if(!v)return;try{localStorage.setItem('bible-display-name',v)}catch{};close();el.textContent=v;window.dispatchEvent(new CustomEvent('onk-name-changed',{detail:{name:v}}))};
+    input.focus();input.select();
+  }
+  function editAvatar(){
+    var picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.style.display='none';document.body.appendChild(picker);
+    picker.onchange=function(){var file=picker.files&&picker.files[0];if(!file){picker.remove();return}
+      var b=document.querySelector('.bible-avatar-btn');
+      if(!b){picker.remove();return}
+      window.__onkAllowAccountMenu=true;b.click();window.__onkAllowAccountMenu=false;
+      setTimeout(function(){var input=document.querySelector('.onk-acct input[type="file"]');
+        if(input&&!input.disabled){try{var dt=new DataTransfer();dt.items.add(file);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))}catch{};setTimeout(function(){if(b.getAttribute('aria-expanded')==='true'){window.__onkAllowAccountMenu=true;b.click();window.__onkAllowAccountMenu=false}},120)}
+        picker.remove();
+      },30);
+    };picker.click();
+  }
+  function bind(){
+    document.querySelectorAll('.onk-pf2-name,.onk-pf2-av').forEach(function(el){
+      if(el.dataset.profileEditBound)return;
+      el.dataset.profileEditBound='1';el.style.cursor='pointer';el.title=el.classList.contains('onk-pf2-name')?'Naam wijzigen':'Profielfoto wijzigen';
+      el.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();el.classList.contains('onk-pf2-name')?editName(el):editAvatar()});
+      if(el.classList.contains('onk-pf2-name'))el.setAttribute('tabindex','0');
+    });
+  }
+  new MutationObserver(bind).observe(document.documentElement,{childList:true,subtree:true});bind();
+}catch(e){}})();
+

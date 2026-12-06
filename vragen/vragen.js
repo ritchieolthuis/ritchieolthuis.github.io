@@ -12,6 +12,9 @@ function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ
 var Q=[
 ['Wie is God?','Who is God?','god|here','EXO.3.14 EXO.34.6-7 DEU.6.4 PSA.90.2 ISA.45.5-6 JHN.4.24 1JN.4.8 1JN.1.5'],
 ['Wie is Jezus?','Who is Jesus?','jezus|jesus|christus|christ','JHN.1.1 JHN.1.14 REV.19.13 MAT.16.15-17 JHN.8.58 JHN.14.6 COL.1.15-17 HEB.13.8 REV.1.17-18'],
+['Wat deed Jezus?','What did Jesus do?','jezus|jesus|christus|christ;deed|doet|do|did|does|werken|werken|works','MAT.4.17 MAT.4.23 MAT.9.35 MAT.14.14 JHN.2.1-11 JHN.11.43-44 MAT.14.19-21 MAT.26.26-28 JHN.19.30 MAT.28.5-7'],
+/* Incarnatie: God en vlees/mens samen verwijzen naar Jezus, niet naar losse woordtreffers. */
+['Wie was God in het vlees?','Who was God in the flesh?','god|here|heere|lord;vlees|flesh|mens|man|mens geworden|made flesh','JHN.1.1 JHN.1.14 1TI.3.16 1JN.4.2 COL.2.9 PHP.2.6-8'],
 /* waar in de Bijbel: dezelfde vraag over een ander deel (Oude of Nieuwe Testament) krijgt een ander antwoord */
 ['Wie is Jezus in het Oude Testament?','Who is Jesus in the Old Testament?','jezus|jesus|christus|christ|messias|messiah;oude|oud|old|ot','GEN.3.15 GEN.22.18 GEN.49.10 NUM.21.9 DEU.18.15 PSA.2.7 PSA.22.17 PSA.110.1 ISA.7.14 ISA.9.6 ISA.53.4-5 MIC.5.2 ZEC.9.9 ZEC.12.10 DAN.7.13-14'],
 ['Wie is Jezus in het Nieuwe Testament?','Who is Jesus in the New Testament?','jezus|jesus|christus|christ;nieuwe|nieuw|new|nt','JHN.1.1 JHN.1.14 MAT.16.15-17 JHN.14.6 COL.1.15-17 HEB.1.1-3 PHP.2.6-11 ACT.4.12 1TI.2.5 REV.1.17-18'],
@@ -177,7 +180,7 @@ var Q=[
 ];
 
 /* Woorden uit een vraag die niets zeggen over het onderwerp */
-var STOP={};('wie wat waar wanneer waarom hoe welke welk is zijn was waren ben bent de het een en of in op aan van voor met om over uit bij naar door dat die dit deze er ik je jij u hij zij we wij ze mij me mijn jouw zijn haar ons onze hun moet moeten mag mogen kan kunnen kun wil willen zal zullen zou worden word wordt werd heeft hebben heb gaat gaan doe doen als dan ook nog wel niet geen te zo bijbel zegt zeggen staat god\'s ging voer kwam moest moesten ga om mee omgaan omga deal precies eigenlijk nou toch iets iemand '+
+var STOP={};('wie wat waar wanneer waarom hoe welke welk is zijn was waren ben bent de het een en of in op aan van voor met om over uit bij naar door dat die dit deze er ik je jij u hij zij we wij ze mij me mijn jouw zijn haar ons onze hun moet moeten mag mogen kan kunnen kun wil willen zal zullen zou worden word wordt werd heeft hebben heb gaat gaan doe doen gebeurde gebeuren happens happened als dan ook nog meer else more wel niet geen te zo bijbel zegt zeggen staat god\'s ging voer kwam moest moesten ga om mee omgaan omga deal precies eigenlijk nou toch iets iemand '+
 'who what where when why how which is are was were am the a an and or in on to of for with about from by at that this these i you he she we they me my your his her our their should must may can could will would be become becomes has have had go do does if then also not no bible says say something someone really').split(' ').forEach(function(w){STOP[w]=1;});
 
 /* Hedendaagse woorden -> woorden uit de Statenvertaling en KJV */
@@ -251,6 +254,32 @@ var STERK=[
 [/\b(antichrist)\b/,'Wie is de antichrist?'],
 [/\b(wederkomst)\b/,'Wanneer komt Jezus terug?']
 ];
+/* Betekenisvolle combinaties krijgen voorrang op losse trefwoorden. Dit is uitbreidbaar:
+   elke intentie koppelt een patroon aan een bestaande, inhoudelijk gecontroleerde vraag. */
+var INTENTEN=[
+[/\b(god|here|heere|lord)\b.*\b(vlees|flesh|mens|man)\b|\b(vlees|flesh|mens|man)\b.*\b(god|here|heere|lord)\b/,'Wie was God in het vlees?'],
+[/^(wat|what) (was|is) (de |the )?(jezus|jesus)\b.*\b(meer|else|more)\b/,'Wie was Jezus op aarde?']
+];
+function intentVraag(q){
+  var nq=norm(q);
+  for(var i=0;i<INTENTEN.length;i++)if(INTENTEN[i][0].test(nq))return vast(INTENTEN[i][1]);
+  return null;
+}
+/* Brede persoonsvragen zoals "wat was Jezus nog meer?" bevatten geen unieke Bijbelterm.
+   Koppel ze aan de bestaande identiteitsvraag van die persoon, in plaats van naar losse
+   tekstmatches te vallen. Specifieke intenties hierboven blijven altijd leidend. */
+function bredePersoonsVraag(q){
+  var nq=norm(q).replace(/\b(nog|meer|ook|else|more|still)\b/g,' ').replace(/\s+/g,' ').trim();
+  var m=/^(wat|what|wie|who) (was|is) (?:de |het |the )?(.+)$/.exec(nq);
+  if(!m)return null;
+  var naam=m[3],kand=[];
+  Q.forEach(function(it){
+    var t=norm(it[0]),e=norm(it[1]);
+    if(!/^(wie|who) (is|was) /.test(t)&&!/^(who) (is|was) /.test(e))return;
+    if(t.indexOf(naam)>=0||e.indexOf(naam)>=0)kand.push(it);
+  });
+  return kand.length?kand[0]:null;
+}
 /* Een duidelijk kernwoord ("opname van de gemeente") kiest de vaste vraag, ook met extra woorden erbij. Niet bij "wie ..."-vragen. */
 function sterk(q){
   var nq=norm(q);if(/^(wie|who)\b/.test(nq))return null;
@@ -315,7 +344,7 @@ function opTerm(q){
   }
   return null;
 }
-function curated(q){if(/\b(engel|aartsengel|angel|archangel) michael\b/.test(norm(q)))return vast('Wie is Michaël?');return gescoord(q)||verhaal(q)||sterk(q)||opTerm(q);}
+function curated(q){if(/\b(engel|aartsengel|angel|archangel) michael\b/.test(norm(q)))return vast('Wie is Michaël?');return intentVraag(q)||bredePersoonsVraag(q)||gescoord(q)||verhaal(q)||sterk(q)||opTerm(q);}
 function gescoord(q){
   var best=null,s=0;
   Q.forEach(function(it){var c=curatedScore(it,q);if(c>s){s=c;best=it;}});
@@ -1702,6 +1731,9 @@ function verbeter(q,idx){
    Een echte vraag en een titel die alle woorden noemt ("David en Goliath") blijven vast. */
 function combinatie(q,fixed,D){
   if(!fixed||!D.idx||VRAAGWOORD.test(norm(q))||/\?\s*$/.test(q))return fixed;
+  /* Een expliciete intentie is semantisch, dus mag niet worden weggefilterd omdat
+     de gebruikte formulering niet letterlijk samen in één vers voorkomt. */
+  if(intentVraag(q))return fixed;
   var w=content(q);if(w.length<2)return fixed;
   if([fixed[0],fixed[1]].some(function(t){var k=norm(t).split(' ');return w.every(function(x){return k.indexOf(x)>=0;});}))return fixed;
   var woorden=termWoorden(q,D.idx);if(woorden.length<2)return fixed;
@@ -1736,14 +1768,38 @@ function perDeel(list,data){
 }
 /* Antwoord zoals een gesprek: de vraag, een vaste zin, en per plaats het volledige vers. Nooit uitleg. */
 /* De zin bovenaan noemt de kopjes van precies deze vraag, dus is bij elke vraag anders. */
-function inleiding(fixed,koppen,en){
+function inleiding(fixed,koppen,en,origineleVraag){
   /* kleine letter midden in de zin, behalve bij namen en aanhalingen die met Ik beginnen */
   var k=koppen.map(function(t){return /^(God|Gods|Jezus|Abraham|Adam|Christus|Johannes|Thomas|Ik|I|Israel|Israël|Jesus|John|Man of|Gethsemane|Jakob|Jacob|Matthias|Lazarus|Bartimeüs|Bartimaeus|Benjamin|Petrus|Peter|Mozes|Moses|David|Maria|Mary|Paulus|Paul|Elia|Elijah|Jozef|Joseph|Noach|Noah|Izak|Isaac|Salomo|Solomon|Daniël|Daniel|Jona|Jonah|Job|Judas|Simson|Samson|Lea|Leah|Rachel|Ruth|Esther|Samuël|Samuel|Saul|Mattheüs|Matthew|Marcus|Mark|Lucas|Luke|Pilatus|Pilate|Jeruzalem|Jerusalem|Egypte|Egypt|Babel|Sodom|Bethlehem|Kana|Cana|Kapernaum|Capernaum|Malchus|Farao|Pharaoh)\b/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);});
   var rij=k.length>1?k.slice(0,-1).join(', ')+(en?' and ':' en ')+k[k.length-1]:k[0];
-  var m=fixed&&/^(?:Wie is|Who is) (.+)\?$/.exec(fixed[en?1:0]);
-  if(m)return (en?'About '+m[1]+' you will find: ':'Over '+m[1]+' vind je hieronder: ')+rij+'.';
-  if(fixed)return (en?'For this question you will find: ':'Bij deze vraag vind je hieronder: ')+rij+'.';
-  return (en?'These passages may fit your question: ':'Deze gedeeltes passen mogelijk bij je vraag: ')+rij+'.';
+  if(fixed){
+    var vraag=fixed[en?1:0];
+    var kaal=vraag.replace(/\?+$/,'');
+    if(!en){
+      var wie=/^wie (?:is|was|waren) (.+)$/i.exec(kaal);
+      if(wie)return 'Over '+wie[1]+' lezen we in de Bijbel onder andere over: '+rij+'.';
+      var over=/^(?:wat zegt de bijbel|wat zegt de Bijbel) over (.+)$/i.exec(kaal);
+      if(over)return 'Over '+over[1]+' lezen we in de Bijbel onder andere in: '+rij+'.';
+      var deed=/^wat (deed|doet|zei|zegt) (.+)$/i.exec(kaal);
+      if(deed)return 'In deze gedeelten lezen we wat '+deed[2]+' '+deed[1]+': '+rij+'.';
+      return 'In de Bijbel lezen we over '+kaal.toLowerCase()+' onder andere in: '+rij+'.';
+    }
+    var who=/^who (?:is|was|were) (.+)$/i.exec(kaal);
+    if(who)return 'About '+who[1]+' the Bible says, among other things: '+rij+'.';
+    return 'The Bible addresses “'+vraag+'” in: '+rij+'.';
+  }
+  var vrij=String(origineleVraag||'').trim().replace(/\?+$/,'');
+  if(!en&&vrij){
+    var wieVrij=/^wie (?:is|was|waren|zijn) (.+)$/i.exec(vrij);
+    if(wieVrij){
+      var onderwerp=wieVrij[1].trim();
+      onderwerp=/^(de|het) /i.test(onderwerp)?onderwerp.slice(0,3).toLowerCase()+onderwerp.charAt(3).toUpperCase()+onderwerp.slice(4):onderwerp.charAt(0).toUpperCase()+onderwerp.slice(1);
+      return 'Over '+onderwerp+' lezen we in de Bijbel onder andere over: '+rij+'.';
+    }
+    var overVrij=/^wat zegt de bijbel over (.+)$/i.exec(vrij);
+    if(overVrij)return 'Over '+overVrij[1]+' lezen we in de Bijbel onder andere in: '+rij+'.';
+  }
+  return (en?'For this question, the Bible refers to: ':'Bij deze vraag verwijst de Bijbel naar: ')+rij+'.';
 }
 function versie(){
   var v=new URLSearchParams(location.search).get('v');
@@ -1919,8 +1975,19 @@ function context(q,D,delen){
   });
 }
 function samenZin(q,D){
+  var vrij=String(q||'').trim().replace(/\?+$/,'');
+  if(!D.en){
+    var wie=/^wie (?:is|was|waren|zijn) (.+)$/i.exec(vrij);
+    if(wie){
+      var onderwerp=wie[1].trim();
+      onderwerp=/^(de|het) /i.test(onderwerp)?onderwerp.slice(0,3).toLowerCase()+onderwerp.charAt(3).toUpperCase()+onderwerp.slice(4):onderwerp.charAt(0).toUpperCase()+onderwerp.slice(1);
+      return 'Over '+onderwerp+' lezen we in de Bijbel onder andere over: ';
+    }
+    var deed=/^wat (deed|doet|zei|zegt) (.+)$/i.exec(vrij);
+    if(deed)return 'In deze gedeelten lezen we wat '+deed[2]+' '+deed[1]+': ';
+  }
   var w=VRAAGWOORD.test(norm(q))?[]:content(q);
-  if(w.length<2||w.length>4)return D.en?'Below you will find: ':'Hieronder vind je: ';
+  if(w.length<2||w.length>4)return D.en?'The Bible refers to: ':'In de Bijbel lezen we hierover in: ';
   w=w.map(function(x){return eigennaam(x,D.idx)?x.charAt(0).toUpperCase()+x.slice(1):x;});
   var rij=w.slice(0,-1).join(', ')+(D.en?' and ':' en ')+w[w.length-1];
   return D.en?rij+' appear together in: ':rij.charAt(0).toUpperCase()+rij.slice(1)+' staan samen in: ';
@@ -2037,7 +2104,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
     }
   }
   /* Boven het antwoord staat de vraag zoals hij getypt is; de thema's blijven die van de vaste vraag. */
-  var intro=inleiding(fixed,koppen,D.en),getypt=norm(q);
+  var intro=inleiding(fixed,koppen,D.en,q),getypt=norm(q);
   if(fixed&&/^(wie|wat|waar|waarom|wanneer|hoe|welke|heeft|is|who|what|where|why|when|how|did|does)\b/.test(getypt)&&getypt!==norm(fixed[0])&&getypt!==norm(fixed[1])){
     var schoon=q.trim().replace(/\?*$/,'');
     kop=schoon.split(' ').map(function(w,i){return !i||(D.idx&&eigennaam(norm(w),D.idx))?w.charAt(0).toUpperCase()+w.slice(1):w;}).join(' ')+'?';
@@ -2317,7 +2384,9 @@ function zoekpagina(){
   function toon(){
     var q=inp.value.trim(),tab=document.getElementById('tabOnd');
     var fixed=curated(q);
-    var vraag=!!q&&!(tab&&tab.classList.contains('on'))&&(QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)));
+    /* Een herkende intentie mag ook een natuurlijk zoekfragment activeren ("God werd mens"),
+       ook als de gebruiker geen vraagwoord of vraagteken typt. */
+    var vraag=!!q&&!(tab&&tab.classList.contains('on'))&&(!!fixed||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)));
     var key=vraag?q+'|'+versie()+'|'+isEn():'';
     if(key===last)return;last=key;
     document.documentElement.classList.toggle('onk-vraag',vraag);blok.hidden=!vraag;
