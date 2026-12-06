@@ -381,7 +381,7 @@ async function ensure(){
 }
 /* ---- pagina's ---- */
 /* Letters in de rondjes (avatar): de hoofdletter staat precies in het midden, ook met een serif-lettertype dat op de telefoon hoger zit. */
-var AVCSS=".av{text-box:trim-both cap alphabetic}";
+var AVCSS=".av{text-box:trim-both cap alphabetic}.root span.av{display:grid;place-items:center;padding:0;line-height:1;text-align:center}";
 /* Ontwerp-berichten: de knop 'Ontwerp bekijken' staat onder de afbeelding, niet erover (de tekst op het plaatje blijft zichtbaar).
    Op telefoon loopt de afbeelding over de volle breedte van het bericht. */
 var POSTCSS="\n.dlink .bim{margin-top:0;max-height:none;width:100%;height:auto;display:block}\n@media (max-width:640px){.fp .pt{margin-left:0}.fp .pt p{text-align:justify;hyphens:auto}.fp .pt .dlink{margin-left:0}}";

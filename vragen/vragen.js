@@ -12,6 +12,20 @@ function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ
 var Q=[
 ['Wie is God?','Who is God?','god|here','EXO.3.14 EXO.34.6-7 DEU.6.4 PSA.90.2 ISA.45.5-6 JHN.4.24 1JN.4.8 1JN.1.5'],
 ['Wie is Jezus?','Who is Jesus?','jezus|jesus|christus|christ','JHN.1.1 JHN.1.14 REV.19.13 MAT.16.15-17 JHN.8.58 JHN.14.6 COL.1.15-17 HEB.13.8 REV.1.17-18'],
+/* waar in de Bijbel: dezelfde vraag over een ander deel (Oude of Nieuwe Testament) krijgt een ander antwoord */
+['Wie is Jezus in het Oude Testament?','Who is Jesus in the Old Testament?','jezus|jesus|christus|christ|messias|messiah;oude|oud|old|ot','GEN.3.15 GEN.22.18 GEN.49.10 NUM.21.9 DEU.18.15 PSA.2.7 PSA.22.17 PSA.110.1 ISA.7.14 ISA.9.6 ISA.53.4-5 MIC.5.2 ZEC.9.9 ZEC.12.10 DAN.7.13-14'],
+['Wie is Jezus in het Nieuwe Testament?','Who is Jesus in the New Testament?','jezus|jesus|christus|christ;nieuwe|nieuw|new|nt','JHN.1.1 JHN.1.14 MAT.16.15-17 JHN.14.6 COL.1.15-17 HEB.1.1-3 PHP.2.6-11 ACT.4.12 1TI.2.5 REV.1.17-18'],
+/* tijdwoorden: straks (toekomst) en vroeger/op aarde (verleden) geven een ander antwoord dan de gewone vraag */
+['Wie is Jezus straks?','Who will Jesus be?','jezus|jesus|christus|christ;straks|later|toekomst|eens|uiteindelijk|future|soon|will','JHN.14.2-3 ACT.1.11 1TH.4.16-17 MAT.25.31-32 ACT.17.31 2TI.4.1 REV.19.11-16 REV.11.15 PHP.2.9-11 LUK.1.32-33'],
+['Wat gaat Jezus straks doen?','What will Jesus do?','jezus|jesus|christus|christ;straks|later|toekomst|gaat|zal|doen|do|future|soon|will','JHN.14.2-3 ACT.1.11 1TH.4.16-17 MAT.25.31-32 ACT.17.31 2TI.4.1 REV.19.11-16 REV.11.15 PHP.2.9-11 LUK.1.32-33'],
+['Wie was Jezus op aarde?','Who was Jesus on earth?','jezus|jesus|christus|christ;was|aarde|vroeger|toen|earth|earlier|then','JHN.1.14 PHP.2.6-8 LUK.2.11 MAT.1.21 MAT.20.28 ROM.5.8 1CO.15.3-4 HEB.4.15'],
+['Welke wonderen deed Jezus?','Which miracles did Jesus do?','wonderen|wonder|mirakelen|miracles|miracle|tekenen;jezus|jesus|christus|christ','JHN.2.1-11 JHN.4.46-54 MRK.1.23-26 MAT.8.14-15 MAT.8.2-4 MAT.8.5-13 MAT.8.23-27 MAT.8.28-34 MAT.9.2-8 MAT.9.18-26 MAT.9.27-31 MAT.9.32-33 MAT.12.9-13 MAT.14.15-21 MAT.14.22-33 MAT.15.21-28 MAT.15.32-38 MAT.17.14-18 MAT.17.24-27 MAT.21.18-19 MRK.7.31-37 MRK.8.22-26 MRK.10.46-52 LUK.5.1-11 LUK.7.11-17 LUK.13.10-17 LUK.14.1-4 LUK.17.11-19 LUK.22.50-51 JHN.5.1-9 JHN.9.1-7 JHN.11.38-44 JHN.21.1-6'],
+['Wie waren de twaalf apostelen?','Who were the twelve apostles?','apostelen|discipelen|apostles|disciples;twaalf|12|twelve;wie|who|namen|names','MAT.10.2-4 MRK.3.14-19 LUK.6.13-16 ACT.1.13 ACT.1.23-26'],
+['Welke gelijkenissen vertelde Jezus?','Which parables did Jesus tell?','gelijkenissen|gelijkenis|parabels|parabel|parables|parable','MAT.13.3-9 MAT.13.24-30 MAT.13.31-32 MAT.13.33 MAT.13.44 MAT.13.45-46 MAT.13.47-50 MAT.18.12-14 MAT.18.23-35 MAT.20.1-16 MAT.21.28-32 MAT.21.33-44 MAT.22.1-14 MAT.25.1-13 MAT.25.14-30 MAT.25.31-46 MRK.4.26-29 LUK.10.25-37 LUK.12.16-21 LUK.15.8-10 LUK.15.11-32 LUK.16.1-13 LUK.16.19-31 LUK.18.1-8 LUK.18.9-14'],
+['Wat waren de tien plagen van Egypte?','What were the ten plagues of Egypt?','plagen|plaag|plagues|plague','EXO.7.14-25 EXO.8.1-15 EXO.8.16-19 EXO.8.20-32 EXO.9.1-7 EXO.9.8-12 EXO.9.13-35 EXO.10.1-20 EXO.10.21-29 EXO.11.1-10 EXO.12.29-30'],
+['Wat zijn de zaligsprekingen?','What are the Beatitudes?','zaligsprekingen|zaligspreking|beatitudes|zalig|blessed','MAT.5.3-12 LUK.6.20-23'],
+['Wat is het grootste gebod?','What is the greatest commandment?','grootste|eerste|belangrijkste|greatest|first|great;gebod|geboden|commandment','MAT.22.34-40 MRK.12.28-31 DEU.6.4-5 LEV.19.18'],
+['Wie zijn de twaalf zonen van Jakob?','Who are the twelve sons of Jacob?','zonen|stammen|sons|tribes;jakob|israel|israël|jacob','GEN.29.31-35 GEN.30.1-24 GEN.35.16-18 GEN.35.22-26 GEN.49.1-28 EXO.1.1-5'],
 /* benamingen: elk met verzen waarin die benaming zelf staat of direct verbonden wordt */
 ['Wie is het Woord?','Who is the Word?','woord|word','JHN.1.1 JHN.1.14 REV.19.13 1JN.1.1 1JN.5.7'],
 ['Wie is de Zoon van God?','Who is the Son of God?','zoon|son','MAT.3.17 MAT.16.16 JHN.3.16-18 JHN.20.31 HEB.1.1-3 1JN.4.15'],
@@ -42,6 +56,7 @@ var Q=[
 ['Wat is zonde?','What is sin?','zonde|zonden|zondigen|sin|sins','1JN.3.4 ROM.3.23 ROM.6.23 JAS.4.17 ISA.59.2 1JN.1.8-9'],
 ['Hoe word ik behouden?','How can I be saved?','behouden|zalig|gered|redding|saved|salvation','ACT.16.30-31 ROM.10.9-13 JHN.3.16 EPH.2.8-9 ACT.2.38 JHN.14.6'],
 ['Hoe krijg ik vergeving?','How can I be forgiven?','vergeving|vergeven|vergeeft|forgive|forgiven|forgiveness','1JN.1.9 PSA.32.5 ISA.1.18 ACT.3.19 EPH.1.7 MAT.6.14-15'],
+['Hoe vergeef ik anderen?','How do I forgive others?','vergeef|forgive;hoe|how','MAT.6.14-15 MAT.18.21-22 MAT.18.23-35 LUK.6.37 LUK.17.3-4 EPH.4.32 COL.3.13 MRK.11.25 LUK.23.34 ACT.7.60'],
 ['Moet ik anderen vergeven?','Must I forgive others?','vergeven|forgive;ander|anderen|iemand|others|someone','MAT.18.21-22 MAT.6.14-15 EPH.4.32 COL.3.13 MRK.11.25'],
 ['Hoe moet ik bidden?','How should I pray?','bidden|gebed|bid|pray|prayer','MAT.6.5-13 PHP.4.6-7 1TH.5.17 JAS.5.16 LUK.18.1 1JN.5.14'],
 ['Wat als ik bang ben?','What if I am afraid?','bang|angst|vrees|vrezen|afraid|fear|anxiety','ISA.41.10 PSA.23.4 PSA.56.4 JHN.14.27 2TI.1.7 1JN.4.18'],
@@ -197,7 +212,7 @@ function curatedScore(item,q){
   }
   /* inhoudswoorden die de vaste vraag niet kent, maken hem minder passend */
   var known=(item[0]+' '+item[1]+' '+item[2]).split(/[;|]/).join(' '),k=norm(known).split(' ');
-  var extra=content(q).filter(function(x){return k.indexOf(x)<0;}).length;
+  var extra=content(q).filter(function(x){return k.indexOf(x)<0&&!/^(heeft|hebben|gedaan|doet|doen|deed|did|does|done|have|has|alle|all|bijbel|bible|zijn|waren|were|are|koning|king|profeet|prophet|apostel|apostle)$/.test(x);}).length;
   if(extra>0)return 0;
   var first=w[0],t0=norm(item[0]).split(' ')[0],t1=norm(item[1]).split(' ')[0];
   return hit*10+((first===t0||first===t1)?2:0);
@@ -291,8 +306,9 @@ function opTerm(q){
   var nq=norm(q);
   for(var i=0;i<TERMEN.length;i++){
     var m=TERMEN[i][0].exec(nq);if(!m)continue;
-    var rest=content(nq.replace(m[0],' ')).filter(function(w){return !RAND[w];});
-    if(rest.length<=1)return vast(TERMEN[i][1]);
+    /* elk ander inhoudswoord is een deel van de vraag (waar is Jezus BEGRAVEN): dan is dit niet de vraag naar de term zelf */
+    var rest=content(nq.replace(m[0],' ')).filter(function(w){return !RAND[w]&&!/^(christus|christ|jezus|jesus|heere|heer|lord|koning|king|profeet|prophet|apostel|apostle|meester|heeft|hebben|gedaan|doet|doen|deed|did|does|alle|all|bijbel|bible)$/.test(w);});
+    if(rest.length===0)return vast(TERMEN[i][1]);
   }
   return null;
 }
@@ -316,6 +332,123 @@ function naamVoorstel(nq,en){
   var m=/^(wie|who) (is|was)(?: (.*))?$/.exec(nq);if(!m)return [];
   var p=m[3]||'',begin=en?'Who '+m[2]+' ':'Wie '+m[2]+' ';
   return NAMEN[en?1:0].filter(function(n){var k=norm(n);return k.indexOf(p)===0&&k!==p;}).slice(0,8).map(function(n){return begin+n+'?';});
+}
+/* Half getypt woord of half getypte naam: eerst vragen voorstellen die bij dat woord passen, per soort: een persoon (Wie is Jakob?), een onderwerp of woord (Wat is genade? Wat zegt de Bijbel over genade?), een boek (Wat staat er in Genesis?).
+   Het laatste woord is "af" als het in de Bijbeltekst voorkomt; anders is het het begin van namen, onderwerpen of boeken. Een vraagbegin bepaalt wat er mag volgen: na "wie is" alleen personen. Geeft de voorstellen, of null als het woord af is of er niets bij past. */
+var ONDP=null;
+function loadOnd(){if(!ONDP)ONDP=json('/data/onderwerpen-nl.json').catch(function(){return [];});return ONDP;}
+function onvolledig(q,D,O){
+  if(/\s$/.test(q))return null;
+  var nq=norm(q).replace(/\?+$/,'').trim();if(!nq)return null;
+  var ws=nq.split(' '),last=ws[ws.length-1],idx=D.idx,en=D.en;
+  if(!idx||last.length<2||last.length>14||/\d/.test(last)||STOP[last]||RAND[last])return null;
+  if(idx.df[last]||idx.df[last+'s'])return null;
+  var stam=ws.slice(0,-1).join(' ');
+  /* een los woord dat het begin van een boeknaam is (gen, jak) kan ook een boek zijn */
+  var boeken=D.data.filter(function(b){var k=norm(b.name);return k.indexOf(last)===0||k.split(' ').some(function(w){return w.length>2&&w.indexOf(last)===0;});});
+  var persoonSlot=/^(wie|who) (is|was)$/.test(stam),betekSlot=/^(wat is|wat betekent|what is|what does)$/.test(stam),zegtSlot=/^(wat zegt de bijbel over|wat zegt de bijbel van|what does the bible say about)$/.test(stam),los=!stam;
+  var zag=Object.create(null),namen=[];
+  NAMEN[en?1:0].forEach(function(n){var k=norm(n);if(k.indexOf(last)===0&&!zag[k]){zag[k]=1;namen.push(n);}});
+  if(!idx.hoofd)eigennaam('x',idx);
+  var c=idx.hoofd,extra=[];
+  Object.keys(c).forEach(function(w){if(w.indexOf(last)===0&&w.length>=3&&c[w][1]>=2&&c[w][0]>c[w][1]*0.9&&!STOP[w]&&!zag[w]&&!/s$/.test(w)){zag[w]=1;extra.push(w);}});
+  extra.sort(function(x,y){return c[y][1]-c[x][1];});
+  extra.forEach(function(w){namen.push(w.charAt(0).toUpperCase()+w.slice(1));});
+  /* onderwerpen en woorden: de namen van de onderwerpen (zonder dubbele punt), de meest gelezen eerst */
+  var ond=[],zo=Object.create(null);
+  if(!persoonSlot&&O&&O.length){
+    O.forEach(function(o){var t=(en?o.name:o.nl)||'';if(t.indexOf(':')>=0||t.indexOf(',')>=0||t.length>26)return;var k=norm(t);if(k.indexOf(last)!==0&&!k.split(' ').some(function(w){return w.length>3&&w.indexOf(last)===0;}))return;if(zo[k])return;zo[k]=1;ond.push([t,o.n||0]);});
+    ond.sort(function(a,b){var s1=norm(a[0]).indexOf(last)===0?0:1,s2=norm(b[0]).indexOf(last)===0?0:1;return s1-s2||a[0].split(' ').length-b[0].split(' ').length||b[1]-a[1];});
+  }
+  var uit=[];
+  function lc(t){return t.charAt(0).toLowerCase()+t.slice(1);}
+  if(persoonSlot){namen.forEach(function(n){uit.push((en?'Who '+ws[1]+' ':'Wie '+ws[1]+' ')+n+'?');});}
+  else if(betekSlot){ond.slice(0,10).forEach(function(o){uit.push(stam.replace(/^./,function(m){return m.toUpperCase();})+' '+lc(o[0])+'?');});}
+  else if(zegtSlot){ond.slice(0,10).forEach(function(o){uit.push((en?'What does the Bible say about ':'Wat zegt de Bijbel over ')+lc(o[0])+'?');});}
+  else if(los){
+    namen.slice(0,6).forEach(function(n){uit.push((en?'Who is ':'Wie is ')+n+'?');});
+    ond.slice(0,4).forEach(function(o){uit.push((en?'What is ':'Wat is ')+lc(o[0])+'?');uit.push((en?'What does the Bible say about ':'Wat zegt de Bijbel over ')+lc(o[0])+'?');});
+    if(last.length>=3)boeken.slice(0,3).forEach(function(b){uit.push((en?'What is in ':'Wat staat er in ')+b.name+'?');});
+  }else{
+    var raw=q.trim().split(/\s+/).slice(0,-1).join(' ');
+    namen.slice(0,8).concat(ond.slice(0,8).map(function(o){return lc(o[0]);})).forEach(function(n){uit.push(raw+' '+n+(/\?\s*$/.test(q)||QWORD.test(q)?'?':''));});
+  }
+  return uit.length?uit.slice(0,14):null;
+}
+/* "wat staat er in" (half getypt): alle boeken die erbij passen als vraag, tot het boek af is. */
+var ENB='genesis|exodus|leviticus|numbers|deuteronomy|joshua|judges|ruth|1 samuel|2 samuel|1 kings|2 kings|1 chronicles|2 chronicles|ezra|nehemiah|esther|job|psalms|proverbs|ecclesiastes|song of solomon|isaiah|jeremiah|lamentations|ezekiel|daniel|hosea|joel|amos|obadiah|jonah|micah|nahum|habakkuk|zephaniah|haggai|zechariah|malachi|matthew|mark|luke|john|acts|romans|1 corinthians|2 corinthians|galatians|ephesians|philippians|colossians|1 thessalonians|2 thessalonians|1 timothy|2 timothy|titus|philemon|hebrews|james|1 peter|2 peter|1 john|2 john|3 john|jude|revelation'.split('|');
+function boekIndex(n,D){var bi=-1;D.data.forEach(function(b,i){if(norm(b.name)===n)bi=i;});if(bi<0)D.sv.forEach(function(b,i){if(norm(b.name)===n)bi=i;});if(bi<0&&ENB.length===D.sv.length)bi=ENB.indexOf(n);if(bi<0&&n==='psalm')bi=D.sv.findIndex(function(b){return norm(b.name)==='psalmen';});return bi;}
+var INBOEK=/^(wat staat er in|wat staat in|what is in)\b/;
+function boekVoorstel(q,D){
+  var m=/^(wat staat er in|wat staat in|what is in) ?(.*)$/.exec(norm(q).replace(/\?+$/,'').trim());if(!m)return null;
+  var p=m[2].replace(/^(het boek |the book of |the )/,'').trim(),en=D.en;
+  var ex=D.data.some(function(b){return norm(b.name)===p;});if(ex)return null;
+  var l=D.data.filter(function(b){var k=norm(b.name);return !p||k.indexOf(p)===0||k.split(' ').some(function(w){return w.indexOf(p)===0;});});
+  if(!l.length)return null;
+  return l.map(function(b){return (en?'What is in ':'Wat staat er in ')+b.name+'?';});
+}
+/* Vragen met een exact antwoord: "welke verzen bevat Genesis 1" geeft ALLE verzen van dat hoofdstuk, "in welke verzen wordt Jezus genoemd" geeft ALLE verzen met dat woord of die naam, per boek, met aantallen. Niets weglaten, niets erbij dat er niet in past. */
+function telVraag(q,D,src,ver){
+  var n=norm(q).replace(/\?+$/,'').trim(),en=D.en,idx=D.idx;if(!idx)return null;
+  var mb=/^(?:in )?(?:welke|alle) (?:verzen|versen|teksten) (?:wordt|worden|staat|staan|komt|komen|is|zijn) (.+?) (?:genoemd|vermeld|voor|in voor)$/.exec(n)||/^(?:waar|in welke verzen) (?:wordt|worden|staat|staan|komt|komen) (.+?) (?:genoemd|vermeld|voor)$/.exec(n)||/^(?:alle|welke) (?:verzen|versen|teksten) (?:met|waarin|over|die) (.+?)(?: (?:staat|staan|voorkomt|voorkomen))?$/.exec(n)||/^(?:which|what) verses (?:mention|contain|name|include) (.+)$/.exec(n)||/^all verses (?:with|about|mentioning|containing) (.+)$/.exec(n)||/^(?:waar|in welke verzen|in welke versen) (?:staat|staan) (?:het |de )?(?:woord |woorden )?(.+)$/.exec(n)||/^(?:welke|alle) (?:verzen|versen|teksten) (?:bevat|bevatten|hebben|met het woord|met de woorden) (?:het woord |de woorden )?(.+)$/.exec(n)||/^(?:hoe vaak|hoeveel keer|hoe veel keer) (?:komt|komen|wordt|worden|staat|staan) (?:het woord )?(.+?) (?:voor|genoemd|vermeld)(?: in de bijbel)?$/.exec(n)||/^(?:how often|how many times) (?:is|does|do|are) (?:the word )?(.+?) (?:mentioned|appear|appears|occur|occurs|used|in the bible)(?: in the bible)?$/.exec(n);
+  if(mb&&/^(?:woord|woorden|word|words)$/.test(mb[1]))mb=null;
+  if(mb)mb[1]=mb[1].replace(/^(?:het |de |the )?(?:woord|woorden|word|words) /,'');
+  function vers(code,c,a,z,sl,bname,woorden){var bk=src[D.sv.findIndex(function(b){return b.code===code;})];var t=bk&&bk.chapters[c-1]&&bk.chapters[c-1].v.slice(a-1,z).join(' ')||'';
+    return '<a class="onk-antw-v" href="/'+sl+'/'+c+'/?ref='+code+'.'+c+'.'+a+(z>a?'-'+z:'')+'&v='+ver+'"><b>'+h(bname+' '+c+':'+a+(z>a?'-'+z:''))+'</b><span>'+(woorden?markeer(t,woorden):h(t))+'</span></a>';}
+  var hoeVaak=/^(?:hoe vaak|hoeveel keer|hoe veel keer|how often|how many times)/.test(n);
+  var woorden=[],groepen=[],l=[];
+  if(mb){woorden=content(mb[1]).filter(function(x){return !RAND[x];});groepen=woorden.map(function(x){return groep(x,idx);});if(!woorden.length||groepen.some(function(g){return !g.length;}))mb=null;else{l=metAlle(groepen,idx);if(!l.length)mb=null;}}
+  if(mb){
+    var per={};l.forEach(function(v){(per[v.code]=per[v.code]||[]).push(v);});
+    var vormen=Object.create(null);groepen.forEach(function(g){g.forEach(function(x){vormen[norm(x)]=1;});});woorden.forEach(function(x){vormen[norm(x)]=1;});
+    var blokken=D.data.map(function(b,i){var lb=per[b.code];if(!lb)return '';var sl=norm(D.sv[i].name).replace(/ /g,'-');
+      return blokje(b.name,lb.length,function(){return lb.map(function(v){return vers(v.code,v.c,v.a,v.a,sl,b.name,vormen);}).join('');});}).join('');
+    var kop=q.trim().replace(/\?*$/,'');kop=kop.charAt(0).toUpperCase()+kop.slice(1);
+    return '<div class="onk-antw"><h3>'+h(kop+'?')+'</h3><p>'+h(hoeVaak?(en?'It appears in '+l.length+' verses, in '+Object.keys(per).length+' books. All of them are listed below, per book.':'Het staat in '+l.length+' verzen, in '+Object.keys(per).length+' boeken. Hieronder staan ze allemaal, per boek.'):(en?l.length+' verses in '+Object.keys(per).length+' books. All of them are listed below, per book.':l.length+' verzen, in '+Object.keys(per).length+' boeken. Hieronder staan ze allemaal, per boek.'))+'</p>'+blokken+'</div>';
+  }
+  var ma=/^(?:welke |alle )?(?:verzen|versen|teksten) (?:bevat|bevatten|staan er in|zijn er in|heeft|in|van) (?:het boek )?(.+)$/.exec(n)||/^(?:which |what )?verses (?:are in|does .* contain|in) (.+)$/.exec(n);
+  var wi=/^(?:wat staat er in|wat staat in|what is in) (?:het boek |the book of )?(.+? \d+.*)$/.exec(n);
+  if(!ma&&wi)ma=[null,wi[1]];
+  if(ma){
+    var r=/^(.+?)\s+(\d+)(?:\s*(?:vers|verzen|verse|verses|:)?\s*(\d+)(?:\s*-\s*(\d+)|\s+(\d+))?)?$/.exec(ma[1]);if(!r)return null;
+    var bi=boekIndex(r[1],D);if(bi<0)return null;
+    var b=D.data[bi],c=+r[2],ch=src[bi]&&src[bi].chapters[c-1];if(!ch){if(!src[bi])return null;var nh=src[bi].chapters.length;var kq=q.trim().replace(/\?*$/,'');kq=kq.charAt(0).toUpperCase()+kq.slice(1);return '<div class="onk-antw"><h3>'+h(kq+'?')+'</h3><p>'+h(en?b.name+' has '+nh+(nh===1?' chapter':' chapters')+'. There is no chapter '+c+'.':b.name+' heeft '+nh+(nh===1?' hoofdstuk':' hoofdstukken')+'. Hoofdstuk '+c+' bestaat niet.')+'</p></div>';}
+    var dl=D.delen&&D.delen[D.data[bi].code];
+    if(wi&&!r[3]&&dl){
+      var bb=D.data[bi],ch2=src[bi].chapters[c-1],nv=ch2.v.length,slg=norm(D.sv[bi].name).replace(/ /g,'-'),dek={},secs=[];
+      dl.forEach(function(d){var rs=d[2].filter(function(x){return x[0]===c;});if(!rs.length)return;rs.forEach(function(x){for(var k=x[1];k<=Math.min(x[2],nv);k++)dek[k]=1;});secs.push([d,rs]);});
+      secs.sort(function(x,y){return x[1][0][1]-y[1][0][1];});
+      var rest=[];for(var k=1;k<=nv;k++)if(!dek[k])rest.push(k);
+      function rij(rs){return rs.map(function(x){var o=[];for(var k=x[1];k<=Math.min(x[2],nv);k++)o.push(vers(bb.code,c,k,k,slg,bb.name,null));return o.join('');}).join('');}
+      function lbl(rs){return rs.map(function(x){return bb.name+' '+c+':'+x[1]+(x[2]>x[1]?'-'+Math.min(x[2],nv):'');}).join(', ');}
+      var html=secs.map(function(sc){var t=sc[0][en?1:0];return '<h4>'+h(t)+'</h4><p class="onk-vq-ref">'+h(lbl(sc[1]))+'</p>'+blokje(en?'View verses':'Bekijk verzen',sc[1].reduce(function(n,x){return n+Math.min(x[2],nv)-x[1]+1;},0),function(){return rij(sc[1]);});}).join('');
+      if(rest.length){var rr=[];rest.forEach(function(k){var l=rr[rr.length-1];if(l&&l[2]===k-1)l[2]=k;else rr.push([c,k,k]);});html+='<h4>'+h(en?'Further in this chapter':'Verder in dit hoofdstuk')+'</h4><p class="onk-vq-ref">'+h(lbl(rr))+'</p>'+blokje(en?'View verses':'Bekijk verzen',rest.length,function(){return rij(rr);});}
+      if(secs.length)return '<div class="onk-antw"><h3>'+h((en?'What is in ':'Wat staat er in ')+bb.name+' '+c+'?')+'</h3><p>'+h(en?bb.name+' '+c+' has '+nv+' verses, in '+(secs.length+(rest.length?1:0))+(secs.length+(rest.length?1:0)===1?' part:':' parts:'):bb.name+' '+c+' heeft '+nv+(nv===1?' vers, in ':' verzen, in ')+(secs.length+(rest.length?1:0))+(secs.length+(rest.length?1:0)===1?' gedeelte:':' gedeelten:'))+'</p>'+html+((secs.length+(rest.length?1:0))>1?blokje(en?'View all '+nv+' verses':'Bekijk alle '+nv+' verzen',nv,function(){return rij([[c,1,nv]]);}):'')+'</div>';
+    }
+    var a=r[3]?+r[3]:1,z=(r[4]||r[5])?+(r[4]||r[5]):(r[3]?+r[3]:ch.v.length);z=Math.min(z,ch.v.length);if(a>z)return null;
+    var sl=norm(D.sv[bi].name).replace(/ /g,'-'),rij=[];for(var k=a;k<=z;k++)rij.push(vers(b.code,c,k,k,sl,b.name,null));
+    var kop2=b.name+' '+c+(r[3]?':'+a+(z>a?'-'+z:''):'');
+    return '<div class="onk-antw"><h3>'+h(wi?(en?'What is in ':'Wat staat er in ')+kop2+'?':(en?'Which verses are in ':'Welke verzen bevat ')+kop2+'?')+'</h3><p>'+h(en?kop2+' has '+rij.length+' verses:':kop2+' heeft '+rij.length+' verzen:')+'</p>'+rij.slice(0,10).join('')+(rij.length>10?blokje(en?'View all verses':'Bekijk alle verzen',rij.length-10,function(){return rij.slice(10).join('');}):'')+'</div>';
+  }
+  return null;
+}
+/* Een boek van de Bijbel is geen persoon: "genesis", "wie is genesis" en "wat staat er in genesis" krijgen allemaal het antwoord op "Wat staat er in Genesis?" (de gedeelten van het boek). */
+function boekVraag(q,D,delen,src,ver){
+  var n=norm(q).replace(/\?+$/,'').trim().replace(/^(wie|wat|who|what) (is|was) /,'').replace(/^(wat staat er in|wat staat in|what is in|what does) /,'').replace(/^(het boek |het |the book of |the )/,'').replace(/ (staat er in|say)$/,'');
+  var bi=boekIndex(n,D);
+  if(bi<0)return null;
+  var b=D.data[bi],code=b.code,en=D.en,sl=norm(D.sv[bi].name).replace(/ /g,'-'),bk=src[bi];
+  var l=(delen[code]||[]).slice().sort(function(x,y){var a=x[2][0],c=y[2][0];return a[0]-c[0]||a[1]-c[1];});
+  if(!l.length)return null;
+  function vers(c,a,z){var t=bk&&bk.chapters[c-1]&&bk.chapters[c-1].v.slice(a-1,z).join(' ')||'';
+    return '<a class="onk-antw-v" href="/'+sl+'/'+c+'/?ref='+code+'.'+c+'.'+a+(z>a?'-'+z:'')+'&v='+ver+'"><b>'+h(b.name+' '+c+':'+a+(z>a?'-'+z:''))+'</b><span>'+h(t)+'</span></a>';}
+  function sectie(d){
+    var rs=d[2],r=rs[0],eerste=Math.min(r[2],r[1]+2),tot=0;rs.forEach(function(x){tot+=x[2]-x[1]+1;});
+    var meer=tot>eerste-r[1]+1?blokje(en?'View all verses':'Bekijk alle verzen',tot,function(){return rs.map(function(x){return vers(x[0],x[1],x[2]);}).join('');}):'';
+    return '<h4>'+h(d[en?1:0])+'</h4>'+vers(r[0],r[1],eerste)+meer;
+  }
+  var eerst=l.slice(0,10),rest=l.slice(10);
+  return '<div class="onk-antw"><h3>'+h(en?'What is in '+b.name+'?':'Wat staat er in '+b.name+'?')+'</h3><p>'+h(en?b.name+' has '+b.chapters.length+(b.chapters.length===1?' chapter':' chapters')+', in '+l.length+(l.length===1?' section:':' sections:'):b.name+' heeft '+b.chapters.length+(b.chapters.length===1?' hoofdstuk':' hoofdstukken')+', in '+l.length+(l.length===1?' gedeelte:':' gedeelten:'))+'</p>'+eerst.map(sectie).join('')+(rest.length?blokje(en?'More sections':'Meer gedeelten',rest.length,function(){return rest.map(sectie).join('');}):'')+'</div>';
 }
 /* Dekt de vaste vraag alles wat getypt is? "Jezus zeide" is niet "Wie is Jezus?". */
 function dekt(q,fixed){
@@ -361,6 +494,58 @@ function jezusHtml(D,j,ver){
   var per=D.data.map(function(b){var x=l.filter(function(v){return v.b===b;});return x.length?blokje(b.name,x.length,function(){return x.map(vers).join('');}):'';}).join('');
   return '<div class="onk-antw"><h3>'+h(titel)+'</h3><p>'+l.length+(en?' verses in which Jesus speaks':' verzen waarin Jezus spreekt')+(j.w.length?(en?' with this word':' met dit woord'):'')+'.</p>'+(j.w.length?l.slice(0,8).map(vers).join('')+'<h4>'+(en?'All verses per book':'Alle verzen per boek')+'</h4>':'')+per+'</div>';
 }
+/* Twee of meer namen ("Lea en Rachel", "Lea met Mozes te maken"): alleen verzen en gedeelten waarin die namen samen voorkomen.
+   Bovenaan de gedeelten waar de namen in de titel staan of in twee of meer verzen samen; een enkele vermelding staat apart onder "Ook samen genoemd". */
+var RELATIE=/^(heeft|hebben|maken|maak|verschil|verschillen|overeenkomst|overeenkomsten|tussen|relatie|verband|samen|gemeen|overeen|overeenkomen|overeenkomt|gelijk|lijken|lijkt|similar|alike|same|common|between|difference|differences|similarities|relationship|connection|together|do|have)$/;
+function tweeNamen(q,D,delen,src,ver){
+  if(!D.idx||curated(q))return null;
+  var nq=norm(q);
+  var w=content(q).filter(function(x){return !RAND[x];});
+  var namen=[];w.forEach(function(x){if(eigennaam(x,D.idx)&&namen.indexOf(x)<0&&!/^(jezus|christus|jesus|christ|god|here|heere|lord)$/.test(x))namen.push(x);});
+  if(namen.length<2)return null;
+  var rest=w.filter(function(x){return namen.indexOf(x)<0&&!RELATIE.test(x);});
+  if(rest.length)return null;
+  var gr=namen.map(function(x){var o={};o[x]=1;o[x+'s']=1;return {o:o,l:[x,x+'s'],g:1};});
+  var naam=namen.map(function(x){return x.charAt(0).toUpperCase()+x.slice(1);}),en=D.en;
+  var rij=naam.slice(0,-1).join(', ')+(en?' and ':' en ')+naam[naam.length-1];
+  var codes=D.sv.map(function(b){return b.code;});
+  function vers(v){
+    var i=codes.indexOf(v.code),c=src[i]&&src[i].chapters[v.c-1],t=c&&c.v.slice(v.a-1,v.z).join(' ')||v.text;
+    return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((en?D.data:D.sv)[i].name+' '+v.c+':'+v.a+(v.z>v.a?'-'+v.z:''))+'</b><span>'+markeer(t,namen)+'</span></a>';
+  }
+  var dek=function(v){var t=' '+v.k.join(' ')+' ';return gr.every(function(g){return g.l.some(function(x){return t.indexOf(' '+x+' ')>=0;});});};
+  var sterk=[],zwak=[];
+  secties(D,delen).forEach(function(sec){
+    var samen=sec.verzen.filter(dek);if(!samen.length)return;
+    var titel=' '+norm(sec.x[en?1:0])+' ';
+    var inTitel=namen.some(function(x){return titel.indexOf(' '+x+' ')>=0||titel.indexOf(' '+x+'s ')>=0;});
+    var rijen=[],last=null;
+    samen.forEach(function(v){var a=Math.max(sec.verzen[0].a,v.a-1),z=v.a+1;
+      if(last&&last.c===v.c&&a<=last.z+1)last.z=Math.max(last.z,z);else{last={code:v.code,c:v.c,a:a,z:z,text:v.text};rijen.push(last);}});
+    var uit={sec:sec,rijen:rijen,n:samen.length};
+    (inTitel||samen.length>=2?sterk:zwak).push(uit);
+  });
+  function blok(u){
+    var alle=u.sec.verzen.map(function(v){return {code:v.code,c:v.c,a:v.a,z:v.a,text:v.text};});
+    return '<h4>'+h(u.sec.x[en?1:0])+'</h4>'+u.rijen.map(vers).join('')+(alle.length>u.rijen.reduce(function(t,r){return t+r.z-r.a+1;},0)?blokje(en?'View all verses':'Bekijk alle verzen',alle.length,function(){return alle.map(vers).join('');}):'');
+  }
+  var kop=q.trim().replace(/\?*$/,'');kop=kop.split(' ').map(function(x,i){return !i||eigennaam(norm(x),D.idx)?x.charAt(0).toUpperCase()+x.slice(1):x;}).join(' ');
+  if(!sterk.length&&!zwak.length){
+    /* geen vers noemt ze samen: zeg dat, en toon per naam de gedeelten waar die naam in de titel staat */
+    var per=namen.map(function(x){
+      var l=secties(D,delen).filter(function(sec){return (' '+norm(sec.x[en?1:0])+' ').indexOf(' '+x+' ')>=0;}).slice(0,8);
+      return l.length?'<h4>'+h(x.charAt(0).toUpperCase()+x.slice(1))+'</h4>'+l.map(function(sec){var r=sec.verzen[0];return blokje(sec.x[en?1:0],sec.verzen.length,function(){return sec.verzen.map(function(v){return vers({code:v.code,c:v.c,a:v.a,z:v.a,text:v.text});}).join('');});}).join(''):'';
+    }).join('');
+    /* gemeenschappelijke thema's: woorden die in de titels van de gedeelten van ieder voorkomen (bijvoorbeeld beiden sterven, beiden trekken weg) */
+    var tw=namen.map(function(x){var o={};secties(D,delen).forEach(function(sec){var t=' '+norm(sec.x[en?1:0])+' ';if(t.indexOf(' '+x+' ')<0&&t.indexOf(' '+x+'s ')<0)return;t.trim().split(' ').forEach(function(wd){if(wd.length>=5&&!RAND[wd]&&namen.indexOf(wd)<0&&!eigennaam(wd,D.idx))(o[wd]=o[wd]||[]).push(sec.x[en?1:0]);});});return o;});
+    var gem=Object.keys(tw[0]).filter(function(wd){return tw.every(function(o){return o[wd];});}).slice(0,6);
+    var gemH=gem.length?'<h4>'+h(en?'What the headings have in common':'Wat de gedeelten gemeen hebben')+'</h4>'+gem.map(function(wd){return '<p><b>'+h(wd)+'</b>: '+namen.map(function(x,i){return h(x.charAt(0).toUpperCase()+x.slice(1))+' ('+h(tw[i][wd][0])+')';}).join('; ')+'</p>';}).join(''):'<p>'+h(en?'The headings of their passages share no clear theme, so the text does not show a clear similarity.':'In de titels van hun gedeelten komt geen duidelijk gemeenschappelijk thema voor. De tekst laat dus geen duidelijke overeenkomst zien.')+'</p>';
+    return '<div class="onk-antw"><h3>'+h(kop)+'?</h3><p>'+h(en?'No verse names '+rij+' together.':'Geen vers noemt '+rij+' samen.')+'</p>'+(/overeen|gemeen|gelijk|lijk|similar|alike|same|common/.test(nq)?gemH:'')+'<p>'+h(en?'These are the passages about each of them:':'Dit zijn de gedeelten over ieder van hen:')+'</p>'+per+'</div>';
+  }
+  var namenKop=sterk.map(function(u){return u.sec.x[en?1:0];});
+  return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+h(rij+(en?' appear together in: ':' staan samen in: ')+(sterk.length?namenKop.slice(0,6).join(', ')+(namenKop.length>6?(en?' and more.':' en meer.'):'.'):(en?'passing mentions only.':'alleen een korte vermelding.')))+'</p>'+
+    sterk.map(blok).join('')+(zwak.length?'<h4>'+h(en?'Also named together':'Ook samen genoemd')+'</h4>'+blokje(en?'Passing mentions':'Korte vermeldingen',zwak.length,function(){return zwak.map(blok).join('');}):'')+'</div>';
+}
 function suggest(q,en,max){
   var nq=norm(q);if(!nq)return [];
   var namen=naamVoorstel(nq,en);if(namen.length)return namen;
@@ -395,7 +580,8 @@ function buildIndex(data){
     at[b.code+'.'+(ci+1)+'.'+(vi+1)]=ver.length;
     ver.push({code:b.code,c:ci+1,a:vi+1,z:vi+1,text:t,k:k});
   });});});
-  return {ver:ver,df:df,at:at,vocab:Object.keys(df)};
+  var boek=Object.create(null);data.forEach(function(b){norm(b.name).split(' ').forEach(function(w){if(w.length>2)boek[w]=1;});});
+  return {ver:ver,df:df,at:at,vocab:Object.keys(df),boek:boek};
 }
 function forms(idx,w){
   var base=SYN[w]||[w],out=Object.create(null);
@@ -1206,13 +1392,14 @@ function bijnaam(w,idx){
 var TITEL=/^(koning|koningin|profeet|apostel|discipel|stad|dorp|land|berg|rivier|king|queen|prophet|apostle|city|village|land of) (?=.)/;
 var RAND={des:1,der:1,den:1,ten:1,ter:1,zegt:1,bijbel:1,over:1,komt:1,gebeurt:1,betekent:1,term:1,alles:1,echt:1,eigenlijk:1,bedoelt:1,staat:1,vers:1,verzen:1,vertel:1,uitleg:1,about:1,bible:1,say:1,says:1,does:1,mean:1,means:1,tell:1,me:1,verses:1,verse:1};
 function groep(w,idx){
-  if(!eigennaam(w,idx))return vormenVan(w,idx);
+  /* eerst alleen het woord zelf met zijn vormen; pas als dat niet in de tekst staat (bang, boos) komen verwante woorden uit SYN */
+  if(!eigennaam(w,idx)){var e=vormenVan(w,idx,true);return e.length?e:vormenVan(w,idx);}
   var o=Object.create(null);spellingen(w).forEach(function(x){[x,x+'s'].forEach(function(y){if(idx.df[y])o[y]=1;});});return Object.keys(o);
 }
 /* alleen echte woordvormen (meervoud, verbuiging), zodat "stam" niet "stampte" meeneemt */
 var UITGANG=/^(|e|n|s|t|d|en|es|er|ed|te|de|ene|enen|ers|ten|den|eren|ion|ing|lijk|lijke|dag|dagen)$/;
-function vormenVan(w,idx){
-  var o=Object.create(null),basis=SYN[w]||[w];
+function vormenVan(w,idx,alleen){
+  var o=Object.create(null),basis=alleen?[w]:(SYN[w]||[w]);
   basis.forEach(function(b){
     if(idx.df[b])o[b]=1;
     var kort=b.replace(/(en|e|s)$/,''),stam=kort.length>=3?kort:b;
@@ -1436,6 +1623,15 @@ var KENMERK={
 'Wie is Michaël?':[
 ['Een van de eerste vorsten','One of the chief princes','DAN.10.13'],['Uw vorst','Your prince','DAN.10.21'],['Die grote vorst','The great prince','DAN.12.1'],['De archangel','The archangel','JUD.1.9'],['Strijdt tegen de draak','Fights the dragon','REV.12.7']]
 };
+SECTIES['Hoe vergeef ik anderen?']=[['Als gij den mensen vergeeft','If you forgive men','MAT.6.14-15'],['Hoe vaak vergeven','How often to forgive','MAT.18.21-22'],['De dienstknecht die niet vergaf','The unforgiving servant','MAT.18.23-35'],['Vergeeft, en u zal vergeven worden','Forgive, and you will be forgiven','LUK.6.37'],['Indien uw broeder zondigt','If your brother sins','LUK.17.3-4'],['Elkander vergevende','Forgiving one another','EPH.4.32 COL.3.13'],['Wanneer gij staat te bidden','When you stand praying','MRK.11.25'],['Jezus aan het kruis','Jesus on the cross','LUK.23.34'],['Stefanus bidt voor wie hem stenigen','Stephen prays for those who stone him','ACT.7.60']];
+SECTIES['Welke wonderen deed Jezus?']=[['Water wordt wijn te Kana','Water becomes wine at Cana','JHN.2.1-11'],['De zoon van een koninklijk hoveling wordt genezen','The son of a royal official is healed','JHN.4.46-54'],['Een man met een onreinen geest in de synagoge','A man with an unclean spirit in the synagogue','MRK.1.23-26'],['De schoonmoeder van Petrus','Peter\'s mother-in-law','MAT.8.14-15'],['Een melaatse wordt gereinigd','A leper is cleansed','MAT.8.2-4'],['De knecht van den hoofdman','The centurion\'s servant','MAT.8.5-13'],['Jezus stilt de storm','Jesus calms the storm','MAT.8.23-27'],['De bezetenen in het land der Gergesenen','The demon-possessed in the country of the Gergesenes','MAT.8.28-34'],['Een geraakte wordt genezen','A paralytic is healed','MAT.9.2-8'],['De dochter van den overste en de vrouw met den vloed des bloeds','The ruler\'s daughter and the woman with the flow of blood','MAT.9.18-26'],['Twee blinden','Two blind men','MAT.9.27-31'],['Een stomme bezetene','A mute man possessed by a demon','MAT.9.32-33'],['De verdorde hand','The withered hand','MAT.12.9-13'],['De spijziging van vijfduizend','The feeding of the five thousand','MAT.14.15-21'],['Jezus wandelt op de zee','Jesus walks on the sea','MAT.14.22-33'],['De dochter van de Kananese vrouw','The Canaanite woman\'s daughter','MAT.15.21-28'],['De spijziging van vierduizend','The feeding of the four thousand','MAT.15.32-38'],['De maanzieke jongen','The boy with the spirit','MAT.17.14-18'],['De stater in den mond van de vis','The coin in the fish\'s mouth','MAT.17.24-27'],['De vijgenboom verdort','The fig tree withers','MAT.21.18-19'],['Een dove en stamelende','A deaf man with a speech impediment','MRK.7.31-37'],['Een blinde te Bethsaida','A blind man at Bethsaida','MRK.8.22-26'],['Bartimeüs, de blinde te Jericho','Bartimaeus, the blind man at Jericho','MRK.10.46-52'],['De grote vangst van vissen','The great catch of fish','LUK.5.1-11'],['De jongeling te Naïn','The young man at Nain','LUK.7.11-17'],['Een verkromde vrouw op den sabbat','A bent woman on the sabbath','LUK.13.10-17'],['Een watervochtige','A man with dropsy','LUK.14.1-4'],['Tien melaatsen','Ten lepers','LUK.17.11-19'],['Het oor van Malchus','The ear of Malchus','LUK.22.50-51'],['Een zieke bij het badwater Bethesda','A sick man at the pool of Bethesda','JHN.5.1-9'],['Een blindgeborene','A man born blind','JHN.9.1-7'],['Lazarus wordt opgewekt','Lazarus is raised','JHN.11.38-44'],['De vangst bij de zee van Tiberias','The catch at the sea of Tiberias','JHN.21.1-6']];
+SECTIES['Wie waren de twaalf apostelen?']=[['De namen in Mattheüs','The names in Matthew','MAT.10.2-4'],['De namen in Marcus','The names in Mark','MRK.3.14-19'],['De namen in Lucas','The names in Luke','LUK.6.13-16'],['De namen in Handelingen','The names in Acts','ACT.1.13'],['Matthias wordt gekozen in plaats van Judas','Matthias is chosen in place of Judas','ACT.1.23-26']];
+SECTIES['Welke gelijkenissen vertelde Jezus?']=[['De zaaier','The sower','MAT.13.3-9'],['Het onkruid onder de tarwe','The weeds among the wheat','MAT.13.24-30'],['Het mosterdzaad','The mustard seed','MAT.13.31-32'],['De zuurdesem','The leaven','MAT.13.33'],['De schat in den akker','The treasure in the field','MAT.13.44'],['De parel van grote waarde','The pearl of great price','MAT.13.45-46'],['Het net','The net','MAT.13.47-50'],['Het verloren schaap','The lost sheep','MAT.18.12-14'],['De dienstknecht die niet vergaf','The unforgiving servant','MAT.18.23-35'],['De arbeiders in den wijngaard','The workers in the vineyard','MAT.20.1-16'],['De twee zonen','The two sons','MAT.21.28-32'],['De wijngaardeniers','The tenants of the vineyard','MAT.21.33-44'],['De bruiloft van den koningszoon','The wedding feast','MAT.22.1-14'],['De tien maagden','The ten virgins','MAT.25.1-13'],['De talenten','The talents','MAT.25.14-30'],['De schapen en de bokken','The sheep and the goats','MAT.25.31-46'],['Het zaad dat vanzelf groeit','The seed that grows by itself','MRK.4.26-29'],['De barmhartige Samaritaan','The good Samaritan','LUK.10.25-37'],['De rijke dwaas','The rich fool','LUK.12.16-21'],['De verloren penning','The lost coin','LUK.15.8-10'],['De verloren zoon','The prodigal son','LUK.15.11-32'],['De onrechtvaardige rentmeester','The unjust steward','LUK.16.1-13'],['De rijke man en Lazarus','The rich man and Lazarus','LUK.16.19-31'],['De weduwe en de rechter','The widow and the judge','LUK.18.1-8'],['De Farizeeër en de tollenaar','The Pharisee and the tax collector','LUK.18.9-14']];
+SECTIES['Wat waren de tien plagen van Egypte?']=[['Het water wordt bloed','The water becomes blood','EXO.7.14-25'],['De kikvorsen','The frogs','EXO.8.1-15'],['De luizen','The lice','EXO.8.16-19'],['De vliegen','The flies','EXO.8.20-32'],['De pest onder het vee','The plague on the livestock','EXO.9.1-7'],['De zweren','The boils','EXO.9.8-12'],['De hagel','The hail','EXO.9.13-35'],['De sprinkhanen','The locusts','EXO.10.1-20'],['De duisternis','The darkness','EXO.10.21-29'],['De eerstgeborenen','The firstborn','EXO.11.1-10 EXO.12.29-30']];
+SECTIES['Wat zijn de zaligsprekingen?']=[['In Mattheüs','In Matthew','MAT.5.3-12'],['In Lucas','In Luke','LUK.6.20-23']];
+SECTIES['Wat is het grootste gebod?']=[['Het grootste gebod in de wet','The greatest commandment in the law','DEU.6.4-5 LEV.19.18'],['Wat Jezus zei','What Jesus said','MAT.22.34-40 MRK.12.28-31']];
+SECTIES['Wie zijn de twaalf zonen van Jakob?']=[['De geboorte van de zonen van Jakob bij Lea','The birth of Jacob\'s sons by Leah','GEN.29.31-35'],['De geboorte van de zonen bij Bilha, Zilpa, Lea en Rachel','The birth of the sons by Bilhah, Zilpah, Leah and Rachel','GEN.30.1-24'],['De geboorte van Benjamin','The birth of Benjamin','GEN.35.16-18'],['De twaalf zonen van Jakob','The twelve sons of Jacob','GEN.35.22-26'],['Jakob zegent zijn zonen','Jacob blesses his sons','GEN.49.1-28'],['De namen van de zonen van Israël','The names of the sons of Israel','EXO.1.1-5']];
+
 var OOKWOORD={'Wie is Jezus?':[],'Wat is de opname?':['opgenomen','weggenomen','opgetrokken','caught','received'],'Wat is de gemeente?':['church','churches'],'Wie is de satan?':['duivel','devil'],'Wie is God?':['heere','lord']};
 /* Typfout of half getypt woord ("nebukadadnezar", "nebukne", "nebuk") -> het woord uit de Bijbeltekst.
    Alleen voor woorden die zelf niet in de tekst voorkomen. */
@@ -1510,6 +1706,8 @@ function combinatie(q,fixed,D){
 }
 /* de vraag zoals hij beantwoord wordt: een vaste vraag blijft staan, anders eerst typfouten verbeteren */
 function lees(q,idx){
+  /* een verwijzing (genesis 1 vers 1, joh 3:16) of een boeknaam is nooit een typfout */
+  if(/\d/.test(q)||(idx.boek&&norm(q).split(' ').some(function(w){return idx.boek[w];})))return {q:q,v:null};
   var v=curated(q)?null:verbeter(q,idx);
   return v?{q:v.q,v:v}:{q:q,v:null};
 }
@@ -1534,7 +1732,7 @@ function perDeel(list,data){
 /* De zin bovenaan noemt de kopjes van precies deze vraag, dus is bij elke vraag anders. */
 function inleiding(fixed,koppen,en){
   /* kleine letter midden in de zin, behalve bij namen en aanhalingen die met Ik beginnen */
-  var k=koppen.map(function(t){return /^(God|Gods|Jezus|Abraham|Adam|Christus|Johannes|Thomas|Ik|I|Israel|Israël|Jesus|John|Man of|Gethsemane)\b/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);});
+  var k=koppen.map(function(t){return /^(God|Gods|Jezus|Abraham|Adam|Christus|Johannes|Thomas|Ik|I|Israel|Israël|Jesus|John|Man of|Gethsemane|Jakob|Jacob|Matthias|Lazarus|Bartimeüs|Bartimaeus|Benjamin|Petrus|Peter|Mozes|Moses|David|Maria|Mary|Paulus|Paul|Elia|Elijah|Jozef|Joseph|Noach|Noah|Izak|Isaac|Salomo|Solomon|Daniël|Daniel|Jona|Jonah|Job|Judas|Simson|Samson|Lea|Leah|Rachel|Ruth|Esther|Samuël|Samuel|Saul|Mattheüs|Matthew|Marcus|Mark|Lucas|Luke|Pilatus|Pilate|Jeruzalem|Jerusalem|Egypte|Egypt|Babel|Sodom|Bethlehem|Kana|Cana|Kapernaum|Capernaum|Malchus|Farao|Pharaoh)\b/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);});
   var rij=k.length>1?k.slice(0,-1).join(', ')+(en?' and ':' en ')+k[k.length-1]:k[0];
   var m=fixed&&/^(?:Wie is|Who is) (.+)\?$/.exec(fixed[en?1:0]);
   if(m)return (en?'About '+m[1]+' you will find: ':'Over '+m[1]+' vind je hieronder: ')+rij+'.';
@@ -1627,6 +1825,12 @@ function namenIn(t,D){return content(t).filter(function(w){return !RAND[w]&&eige
 /* Naam plus andere woorden die niet samen in een vers staan ("judas was een duivel van het begin"):
    alleen gedeelten die over die naam gaan en ook een van de andere woorden hebben, de meeste woorden eerst. */
 function stam(w){var x=w.replace(/(ingen|ing|enis|en|t|d)$/,'');return x.length>=5?x:w;}
+/* "waar is Jezus begraven": naast de naam staat nog een inhoudswoord dat het dossier van die naam niet beantwoordt; dan is het een vrije vraag. */
+function extraBijNaam(q,dos,idx){
+  var naam=Object.create(null);(dos.zoek||[]).forEach(function(x){naam[norm(x)]=1;});
+  var l=content(q).filter(function(w){return !RAND[w]&&!VRAAGWOORD.test(w+' ')&&!naam[w]&&!/^(koning|koningin|king|profeet|prophet|apostel|apostle|heer|lord|christus|christ|jezus|jesus|meester|zoon|son|dochter|daughter|vrouw|man|heilige|holy|heeft|hebben|gedaan|doet|doen|deed|did|does|done|alle|all|bijbel|bible|zijn|waren|were|are|was|is|ben|de|het|een|the|van|of)$/.test(w);});
+  return l.length>0;
+}
 function context(q,D,delen){
   if(!D.idx)return [];
   if(Q.some(function(it){return norm(it[0])===norm(q)||norm(it[1])===norm(q);}))return [];
@@ -1636,6 +1840,7 @@ function context(q,D,delen){
   var woorden=termWoorden(q,D.idx);
   if(woorden.length===w.length&&metAlle(woorden.map(function(x){return groep(x,D.idx);}),D.idx).length)return [];
   var vast=curated(q);
+  if(vast&&dekt(q,vast))return [];
   if(vast&&[vast[0],vast[1]].some(function(t){return namen.concat(rest).every(function(x){return norm(t).indexOf(stam(x))>=0;});}))return [];
   /* een naam telt alleen letterlijk (Judas is niet Juda), eventueel met -s */
   /* naast een andere naam is Jezus niet verplicht: bij het verraad staat er "Hem" */
@@ -1676,6 +1881,8 @@ function context(q,D,delen){
       if(!rest||!raak.length)return;
       /* de naam moet vlakbij staan (hooguit drie verzen), anders gaat het stukje over iets anders */
       if(!sets.some(function(k,j){return Math.abs(j-i)<=3&&ng.some(function(g){return inWoorden(g,k);});}))return;
+      /* alle woorden samen in hetzelfde vers, en hoe korter het vers hoe specifieker (Jezus weende. gaat voor een lang vers waar Jezus en weende toevallig in staan) */
+      if(termen.every(function(t){return !t.rest&&t.w<2?true:inWoorden(t.g,sets[i]);}))score+=0.5+2/(1+v.k.length/3);
       var frase=frasen.filter(function(f){return buren.some(function(j){return (' '+sec.verzen[j].k.join(' ')+' ').indexOf(f)>=0;});}).length;
       score+=frase*1.5;
       if(!beste||score>beste.s){
@@ -1713,6 +1920,20 @@ function samenZin(q,D){
   return D.en?rij+' appear together in: ':rij.charAt(0).toUpperCase()+rij.slice(1)+' staan samen in: ';
 }
 /* Eén kopje per thema: gelijke kopjes ("Judas verraadt Jezus" bij Mattheüs en Marcus) worden één kopje met al hun verzen. */
+/* Rangschikken op betekenis: de gevonden gedeeltes blijven precies dezelfde, alleen de volgorde volgt de AI (Jezus weende: Johannes 11 eerst). Geen AI of een fout: de gewone volgorde. */
+var AISC=null,AIQ='',aiCache={};
+function aiRank(q,fixed,D){
+  if(fixed||D.en||!D.idx||!D.idx.at)return Promise.resolve(null);
+  AIQ=q;var k=norm(q);if(!aiCache[k])aiCache[k]=aiTop(q).then(function(sc){return sc;},function(){return null;});
+  return aiCache[k];
+}
+function aiSort(delen,D){
+  if(!AISC||D.en||!D.idx||!D.idx.at||!AISC.verzen)return delen;
+  /* een woord van de vraag (geen naam) in de titel van het gedeelte telt mee: begraven past bij De begrafenis van Jezus */
+  var tw=content(AIQ).filter(function(w){return w.length>=5&&!RAND[w]&&!eigennaam(w,D.idx);}).map(function(w){return w.slice(0,5);});
+  var sc=delen.map(function(d,i){var m=-1e9;d[1].forEach(function(v){for(var n=v.a;n<=(v.z||v.a);n++){var x=D.idx.at[v.code+'.'+v.c+'.'+n];if(x!==undefined&&AISC.verzen[x]>m)m=AISC.verzen[x];}});var tt=norm(d[0]).split(' ');tw.forEach(function(w){if(tt.some(function(t){return t.slice(0,5)===w;}))m+=60;});return [m,i];});
+  return sc.sort(function(a,b){return b[0]-a[0]||a[1]-b[1];}).map(function(x){return delen[x[1]];});
+}
 function bundel(delen){
   var op=Object.create(null),uit=[];
   delen.forEach(function(d){
@@ -1743,7 +1964,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   }
   var sec=fixed&&SECTIES[fixed[0]];
   var i18=D.en?1:0,delen=sec?sec.map(function(x){return [x[i18],parseRefs(x[2],D.data)];}):list[0]&&list[0].kop?list.map(function(v){return [D.en?v.kopEn:v.kop,[v]];}):perDeel(list,D.data).map(function(g){return [g[i18],g[2]];});
-  delen=bundel(delen);
+  delen=bundel(delen);if(!sec)delen=aiSort(delen,D);
   var rows=delen.map(function(d){var lang=d[1].length>8,meer=lang?d[1].slice(5):[];return '<h4>'+h(d[0])+'</h4>'+(lang?d[1].slice(0,5):d[1]).map(vers).join('')+(lang?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(d[1]);}).join('');
   var koppen=delen.map(function(d){return d[0];});
   if(!sec&&!(list[0]&&list[0].kop))koppen=koppen.map(function(t){return /^(Oude|Old)/.test(t)?(D.en?'the ':'het ')+t:t.charAt(0).toLowerCase()+t.slice(1);});
@@ -1752,7 +1973,15 @@ function antwoord(q,fixed,list,D,src,ver,dos){
     var ws=dos&&dos.naam?[]:termWoorden(fixed?fixed[D.en?1:0]:q,D.idx);(fixed&&OOKWOORD[fixed[0]]||[]).forEach(function(w){if(D.idx.df[w]&&ws.indexOf(w)<0)ws.push(w);});
     var namen=namenIn((fixed?fixed[D.en?1:0]+' ':'')+q,D),ng=namen.length&&D.delen?woordGroepen(namen.join(' '),D.idx):[],mag=null;
     if(ng.length){mag=Object.create(null);secties(D,D.delen).forEach(function(sec){if(ng.some(function(g){return inWoorden(g,sec.woorden);}))sec.verzen.forEach(function(v){mag[v.code+'.'+v.c+'.'+v.a]=1;});});}
-    var per=ws.map(function(w){var g=groep(w,D.idx),l=g.length?metAlle([g],D.idx):[];return [w,mag?l.filter(function(v){return mag[v.code+'.'+v.c+'.'+v.a];}):l];}).filter(function(x){return x[1].length;});
+    /* een woord en zijn eigen vormen staan apart van verwante woorden (ziek is niet hetzelfde als krankheid of genezen): nooit samen onder één kop */
+    var per=[];ws.forEach(function(w){
+      var eigen=eigennaam(w,D.idx)?groep(w,D.idx):vormenVan(w,D.idx,true),l=eigen.length?metAlle([eigen],D.idx):[];
+      per.push([w,mag?l.filter(function(v){return mag[v.code+'.'+v.c+'.'+v.a];}):l]);
+      (SYN[w]||[]).forEach(function(b){if(b===w||ws.indexOf(b)>=0)return;var g=vormenVan(b,D.idx,true),l2=g.length?metAlle([g],D.idx):[];
+        var ex={};l.forEach(function(v){ex[v.code+'.'+v.c+'.'+v.a]=1;});l2=l2.filter(function(v){return !ex[v.code+'.'+v.c+'.'+v.a]&&(!mag||mag[v.code+'.'+v.c+'.'+v.a]);});
+        if(l2.length)per.push([(D.en?'related: ':'verwant: ')+b,l2]);});
+    });
+    per=per.filter(function(x){return x[1].length;});
     (fixed&&ALIAS[fixed[0]]||[]).forEach(function(a){
       var nt=a[3]?D.idx.at['MAT.1.1']:0,l=D.idx.ver.slice(nt).filter(function(v){var t=' '+v.k.join(' ')+' ';return a[2].some(function(p){return t.indexOf(' '+p+' ')>=0;});});
       if(l.length)per.push([D.en?a[1]:a[0],l]);
@@ -1794,7 +2023,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
       });
       if(uit.length)kopjes.push([D.en?d[1]:d[0],uit]);
     });});
-    kopjes=bundel(kopjes);
+    kopjes=aiSort(bundel(kopjes),D);
     if(kopjes.length){
       var eerste=kopjes.slice(0,10),nm=eerste.slice(0,8).map(function(x){return x[0];});
       return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+springbaar(samenZin(q,D)+nm.join(', ')+(kopjes.length>8?(D.en?' and more.':' en meer.'):'.'),nm)+'</p>'+
@@ -1812,15 +2041,33 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   if(!rows){return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+h(D.en?'Open a Bible book and then a heading to read the verses.':'Open een bijbelboek en daarna een deelonderwerp om de verzen te lezen.')+'</p>'+extra+'</div>';}
   if(list.begin&&!sec)return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+h(D.en?'No verse with these words was found. These are verses to start with; you can also pick a question below.':'Bij deze woorden is geen vers gevonden. Dit zijn verzen om mee te beginnen; je kunt ook hieronder een vraag kiezen.')+'</p>'+list.map(vers).join('')+extra+'</div>';
   var vooraf='';
-  if(!fixed){var weg=content(q).filter(function(w){return !RAND[w]&&!woordGroepen(w,D.idx).length;});if(weg.length)vooraf='<p>'+h(D.en?'Not found as a word in this translation: '+weg.join(', ')+'.':'Niet als woord gevonden in deze vertaling: '+weg.join(', ')+'.')+'</p>';}
+  if(!fixed){var weg=content(q).filter(function(w){return !RAND[w]&&!/^\d+$/.test(w)&&!(D.idx.boek&&D.idx.boek[w])&&!woordGroepen(w,D.idx).length;});if(weg.length)vooraf='<p>'+h(D.en?'Not found as a word in this translation: '+weg.join(', ')+'.':'Niet als woord gevonden in deze vertaling: '+weg.join(', ')+'.')+'</p>';}
   if(/zelfmoord|zelfdoding|suicide|dood willen|depress|depri/i.test(q+' '+(fixed?fixed[0]:'')))vooraf+='<p>'+h(D.en?'Thinking about suicide? In the Netherlands call 113 or 0800-0113 (113 Zelfmoordpreventie). In immediate danger call 112.':'Denk je aan zelfmoord? Bel 113 of 0800-0113 (113 Zelfmoordpreventie). Bij direct gevaar: 112.')+'</p>';
   return '<div class="onk-antw"><h3>'+h(kop)+'</h3>'+vooraf+'<p>'+springbaar(intro,koppen)+'</p>'+rows+extra+'</div>';
 }
 
 /* ---------- zoeken op betekenis (AI in de browser); valt terug op woorden zoeken als het niet kan ---------- */
 var werker=null,wachten={},nr=0,aiKapot=false;
+var CFURL='https://bijbel-ai.bijbel-ai-worker.workers.dev',cfIdx=null;
+function cfIndex(){return cfIdx||(cfIdx=Promise.all(['cf-sv','cf-delen'].map(function(n){return fetch('/vragen/index/'+n+'.bin').then(function(r){if(!r.ok)throw new Error('index');return r.arrayBuffer();});})).then(function(a){return {sv:new Int8Array(a[0]),de:new Int8Array(a[1])};}).catch(function(e){cfIdx=null;throw e;}));}
+/* nooit meer dan 40 AI-vragen per bezoeker per dag; daarboven (en bij elke fout) gelden de gewone antwoorden */
+function cfLimiet(){try{var k='onk-cf-'+new Date().toISOString().slice(0,10),n=+localStorage.getItem(k)||0;if(n>=40)return false;localStorage.setItem(k,String(n+1));}catch(e){}return true;}
+function cfTop(q){
+  if(!cfLimiet())return Promise.reject(new Error('limiet'));
+  var ctl=typeof AbortController!=='undefined'?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort();},6000);
+  return Promise.all([fetch(CFURL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:String(q).slice(0,200)}),signal:ctl?ctl.signal:undefined}).then(function(r){if(!r.ok)throw new Error('cf '+r.status);return r.json();}),cfIndex()]).then(function(a){
+    clearTimeout(tm);var v=a[0].v;if(!v||v.length!==256)throw new Error('vector');var n=Math.hypot.apply(null,v)||1;v=v.map(function(x){return x/n;});
+    function sc(m){var r=new Float32Array(m.length/256);for(var i=0;i<r.length;i++){var t=0,o=i*256;for(var d=0;d<256;d++)t+=v[d]*m[o+d];r[i]=t/400;}return r;}
+    return {verzen:sc(a[1].sv),delen:sc(a[1].de)};
+  },function(e){clearTimeout(tm);throw e;});
+}
 function aiTop(q){
-  if(aiKapot||typeof Worker==='undefined'||!/^(127\.0\.0\.1|localhost)$/.test(location.hostname))return Promise.reject(new Error('geen ai'));
+  var modus='';try{modus=localStorage.getItem('onk-ai')||'';}catch(e){}
+  var lokaal=/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  if(modus==='uit'||aiKapot)return Promise.reject(new Error('geen ai'));
+  /* op de live site: vector van Cloudflare (gratis plan, eigen dagelijkse limiet in de Worker en per bezoeker hier); thuis: het model in de browser */
+  if(!lokaal||modus==='cf')return cfTop(q);
+  if(typeof Worker==='undefined')return Promise.reject(new Error('geen ai'));
   if(!werker){
     werker=new Worker('/vragen/ai-worker.js?v='+Date.now(),{type:'module'});
     werker.onmessage=function(e){var w=wachten[e.data.id];if(!w)return;delete wachten[e.data.id];if(e.data.error){console.warn('vragen-ai:',e.data.error);w[1](new Error(e.data.error));}else w[0](e.data.best);};
@@ -1893,7 +2140,7 @@ function isEn(){var l=(localStorage.getItem('bible-locale')||document.documentEl
 function tx(nl,en){return isEn()?en:nl;}
 function h(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 var BALK='input[placeholder^="Zoek in de Bijbel"],input[placeholder^="Search the Bible"]';
-var QWORD=/^(heeft|heb|zijn|waren|ben|wordt|did|do|are|was|wie|wat|waar|waarom|wanneer|hoe|welke|moet|mag|kan|is|who|what|where|why|when|how|which|should|can|does)\s/i;
+var QWORD=/^(in welke|alle|all|heeft|heb|zijn|waren|ben|wordt|did|do|are|was|wie|wat|waar|waarom|wanneer|hoe|welke|moet|mag|kan|is|who|what|where|why|when|how|which|should|can|does)\s/i;
 var cache={},manual=null,timer=null;
 function json(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.json();});}
 /* Bijbeltekst per taal. Nieuwe taal in de app: hier een regel met het tekstbestand erbij. */
@@ -1915,7 +2162,7 @@ function svg(p,n){return '<svg width="'+n+'" height="'+n+'" viewBox="0 0 24 24" 
 /* Drie puntjes op de zoekpagina (alleen bij vragen); menu en parallel staan in /vragen/parallel.js, gedeeld met de vraagpagina's. */
 function parMenu(blok){
   var wrap=document.querySelector('header .vwrap');if(!wrap)return;
-  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261206m1';s.onload=klaar;document.body.appendChild(s);}
+  function lees(src,klaar){var s=document.createElement('script');s.src=src+'?v=q20261206p1';s.onload=klaar;document.body.appendChild(s);}
   lees('/vragen/menu.js',function(){lees('/vragen/parallel.js',function(){
     var st=document.createElement('style');
     st.textContent='.onk-dots{display:none;flex:none;width:40px;height:40px;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#fff;align-items:center;justify-content:center;padding:0;cursor:pointer}html.onk-vraag .onk-dots{display:flex}html.onk-vraag header .vwrap{display:none}.onk-dots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}.onk-dots.on{background:rgba(255,255,255,.22)}';
@@ -1994,20 +2241,26 @@ function render(box){
     return;
   }
   /* geen duidelijke vraag: eerst voorstellen, geen antwoord raden */
-  if(onzeker(q,fixed)){view.setAttribute('data-stamp',q+'|'+en);put('',tx('Welke vraag bedoel je? Kies hieronder, of typ je hele vraag.','Which question do you mean? Pick one below, or type your full question.'));return;}
-  if(!fixed&&!words.length){put('',tx('Typ je vraag, bijvoorbeeld: wie is Jezus?','Type your question, for example: who is Jesus?'));return;}
+  /* geen vaste vraag die dit dekt (jezus weende): eerst kijken of verzen alle getypte woorden samen bevatten; pas als die er niet zijn vragen voorstellen */
+  var onz=onzeker(q,fixed);
+  if(!fixed&&!words.length&&!INBOEK.test(norm(q))){put('',tx('Typ je vraag, bijvoorbeeld: wie is Jezus?','Type your question, for example: who is Jesus?'));return;}
   if(!view.innerHTML)put('',tx('Verzen zoeken…','Searching verses…'));
   var stamp=q+'|'+en;view.setAttribute('data-stamp',stamp);
   if(!fixed)put('',tx('Verzen zoeken…','Searching verses…'));
   new Promise(function(ok){setTimeout(ok,fixed?0:120);}).then(function(){
     if(view.getAttribute('data-stamp')!==stamp)return;
     var ver=versie();
-    return Promise.all([load(),bron(ver)]).then(function(r){
-      var D=r[0],src=r[1];
+    return Promise.all([load(),bron(ver),loadOnd(),loadDelen()]).then(function(r){
+      var D=r[0],src=r[1],O=r[2];D.delen=r[3];
+      if(!QWORD.test(inp.value.trim())&&!/\?\s*$/.test(inp.value)&&D.idx.boek&&norm(inp.value).split(' ').some(function(w){return D.idx.boek[w];})&&/\d/.test(inp.value)){if(view.getAttribute('data-stamp')===stamp)put('',tx('Dit is een bijbelverwijzing of een boek. Kies Verzen of Boeken om het te openen.','This is a Bible reference or a book. Choose Verses or Books to open it.'));return;}
+      var tv0=telVraag(inp.value.trim(),D,src,ver);if(tv0){if(view.getAttribute('data-stamp')===stamp)put(tv0);return;}
+      if(onz){var tw0=termWoorden(q,D.idx);if(!tw0.length||!metAlle(tw0.map(function(x){return groep(x,D.idx);}),D.idx).length){if(view.getAttribute('data-stamp')===stamp)put('',tx('Welke vraag bedoel je? Kies hieronder, of typ je hele vraag.','Which question do you mean? Pick one below, or type your full question.'));return;}fixed=null;}
+      var bvs=boekVoorstel(inp.value.trim(),D);if(bvs){if(view.getAttribute('data-stamp')===stamp)view.innerHTML='<div class="onk-vq-kop">'+tx('Welk boek bedoel je?','Which book do you mean?')+'</div>'+bvs.map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');return;}
+      var ov=onvolledig(inp.value.trim(),D,O);if(ov){if(view.getAttribute('data-stamp')===stamp)view.innerHTML='<div class="onk-vq-kop">'+tx('Wie bedoel je?','Who do you mean?')+'</div>'+ov.map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');return;}
       var l=lees(inp.value.trim(),D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);
-      return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,8)).then(function(list){
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(inp.value.trim(),D,src,ver);if(tv){if(view.getAttribute('data-stamp')===stamp)put(tv);return;}var bv=boekVraag(inp.value.trim(),D,delen,src,ver);if(bv){if(view.getAttribute('data-stamp')===stamp)put(bv);return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(view.getAttribute('data-stamp')===stamp)put(tw);return;}var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
+      return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,8)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
         dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(view.getAttribute('data-stamp')!==stamp||!view.isConnected)return;
         put(list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'',tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.'));
@@ -2058,7 +2311,7 @@ function zoekpagina(){
   function toon(){
     var q=inp.value.trim(),tab=document.getElementById('tabOnd');
     var fixed=curated(q);
-    var vraag=!!q&&!(tab&&tab.classList.contains('on'))&&(QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0);
+    var vraag=!!q&&!(tab&&tab.classList.contains('on'))&&(QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)));
     var key=vraag?q+'|'+versie()+'|'+isEn():'';
     if(key===last)return;last=key;
     document.documentElement.classList.toggle('onk-vraag',vraag);blok.hidden=!vraag;
@@ -2067,13 +2320,15 @@ function zoekpagina(){
     var ver=versie();
     var jz=jezusVraag(q);
     if(jz){load().then(function(D){if(key===last)blok.innerHTML=jezusHtml(D,jz,ver);});return;}
-    new Promise(function(ok){setTimeout(ok,fixed?0:120);}).then(function(){if(key!==last)return;
-    return Promise.all([load(),bron(ver)]).then(function(r){
-      var D=r[0],src=r[1];
+    new Promise(function(ok){setTimeout(ok,fixed?0:300);}).then(function(){if(key!==last)return;
+    return Promise.all([load(),bron(ver),loadOnd(),loadDelen()]).then(function(r){
+      var D=r[0],src=r[1],O=r[2];D.delen=r[3];
+      var bvs=boekVoorstel(q,D);if(bvs){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Welk boek bedoel je?','Which book do you mean?')+'</p><div class="ondlijst">'+bvs.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
+      var ov=onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
       var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);
-      return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
+      return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
         dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(key!==last)return;
         blok.innerHTML=list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'<p class="kop">'+tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.')+'</p>';
@@ -2082,13 +2337,15 @@ function zoekpagina(){
     });
   }).catch(function(){blok.innerHTML='<p class="kop">'+tx('De verzen konden niet geladen worden.','The verses could not be loaded.')+'</p>';});
   }
+  blok.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-vq]');if(!b)return;e.preventDefault();inp.value=b.getAttribute('data-vq');inp.dispatchEvent(new Event('input',{bubbles:true}));inp.focus();});
   var wacht;
   function straks(){clearTimeout(wacht);wacht=setTimeout(toon,700);}
   new MutationObserver(straks).observe(sam,{childList:true,characterData:true,subtree:true});
-  inp.addEventListener('input',straks);
+  /* bij typen meteen beslissen of dit een vraag is: dan zie je nooit eerst 'geen resultaten' of de gewone zoeklijst, alleen het antwoord */
+  inp.addEventListener('input',function(){clearTimeout(wacht);toon();});
   document.addEventListener('click',straks);
   window.addEventListener('message',straks);
-  straks();
+  toon();
 }
 if(location.pathname.indexOf('/zoeken')===0)zoekpagina();
 document.addEventListener('click',function(e){

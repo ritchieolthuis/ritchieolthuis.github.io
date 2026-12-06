@@ -177,7 +177,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
 .ond:not([data-bk]) .n{font-size:15px;font-weight:600;color:#4d5f69}
 @media (max-width:640px){.ond:not([data-bk]){padding:14px 16px}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261206m">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261206r">
 </head>
 <body>
 <header>
@@ -226,7 +226,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   var NLNAME=[];
   function nT(n){return n+' '+(EN?(n===1?'verse':'verses'):(n===1?'tekst':'teksten'));}
   function ondNm(o){return (EN?o.naam:o.nl).replace(/\\(['"])/g,'$1');}
-  var DATA=null, VERSEN=null, TITELS=null, BOEKSLUG=[];
+  var BOUWV=null, DATA=null, VERSEN=null, TITELS=null, BOEKSLUG=[];
   var state={open:-1,openCh:0,bsort:'bijbel',btest:'alle',bch:'alle',q:'',boek:'',getoond:0,res:null,topGetoond:false,sort:'rel',tab:'bijbel',ondMax:200};
   if(new URLSearchParams(location.search).get('t')==='o')state.tab='onderwerpen';
   var ONDERWERPEN=null;
@@ -235,6 +235,9 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
   function slug(naam){return norm(naam).replace(/ /g,'-');}
 
+  function VR(bi,ci,vi,ref,tekst,tok,sv,kjv,x){this.bi=bi;this.ci=ci;this.vi=vi;this.ref=ref;this.tekst=tekst;this.tok=tok;this.tekstSv=sv;this.tekstKjv=kjv;this._x=x;}
+  Object.defineProperty(VR.prototype,'tokKjv',{get:function(){var n=norm(this.tekstKjv);return this.tokKjv=n?n.split(' '):[];},set:function(v){Object.defineProperty(this,'tokKjv',{value:v,writable:true});}});
+  Object.defineProperty(VR.prototype,'tokX',{get:function(){var n=norm(this._x);return this.tokX=n?n.split(' '):[];},set:function(v){Object.defineProperty(this,'tokX',{value:v,writable:true});}});
   function laad(){
     var vp=new URLSearchParams(location.search).get('v');
     var dvv='';try{dvv=(localStorage.getItem('bible-default-version')||'').toLowerCase();}catch(e){}
@@ -250,18 +253,21 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
       DATA=d;VERSEN=[];
       VERSEN_TOON=toon;
       d.forEach(function(b,bi){BOEKSLUG[bi]=slug(b.name);NLNAME[bi]=b.name;if(EN&&kjv[bi]&&kjv[bi].name)b.name=kjv[bi].name;});
+      /* Het versregister (31.000 verzen) bouwen kost seconden. Op het tabblad Onderwerpen is het niet nodig voor de eerste weergave: eerst de lijst tonen, het register daarna. */
+      BOUWV=function(){BOUWV=null;
       d.forEach(function(b,bi){
         b.chapters.forEach(function(c,ci){
           c.v.forEach(function(t,vi){
             var n=norm(t);
             var tk=kjv[bi]&&kjv[bi].chapters[ci]&&kjv[bi].chapters[ci].v[vi]||'';
-            var nk=norm(tk);
             var tx=extra&&extra[bi]&&extra[bi].chapters[ci]&&extra[bi].chapters[ci].v[vi]||'';
-            var nx=norm(tx);
-            VERSEN.push({bi:bi,ci:ci+1,vi:vi+1,ref:b.name+' '+(ci+1)+':'+(vi+1),tekst:toon==='kjv'?tk:(extra&&tx?tx:t),tok:n?n.split(' '):[],tekstSv:t,tekstKjv:tk,tokKjv:nk?nk.split(' '):[],tokX:nx?nx.split(' '):[]});
+            /* de woordlijsten van KJV en de extra vertaling worden pas gemaakt als ze nodig zijn (scheelt de helft van het opbouwen) */
+            VERSEN.push(new VR(bi,ci+1,vi+1,b.name+' '+(ci+1)+':'+(vi+1),toon==='kjv'?tk:(extra&&tx?tx:t),n?n.split(' '):[],t,tk,tx));
           });
         });
       });
+      };
+      if(state.tab==='onderwerpen')setTimeout(function(){if(BOUWV)BOUWV();},600);else BOUWV();
     });
   }
 
@@ -276,17 +282,23 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   function zaligGered(toks){for(var j=0;j<toks.length;j++){if(/^zaligm|^zaligg/.test(toks[j]))return true;if(toks[j]==='zalig'&&/ (word|wordt|worden|werd|werden|geworden|maken|maakt|gemaakt) /.test(' '+toks.slice(Math.max(0,j-3),j+4).join(' ')+' '))return true;}return false;}
 
   function zoek(q){
+    if(BOUWV)BOUWV();
     var qn=norm(q); if(!qn)return {treffers:[],per:[],tot:0,w:[],laatstePrefix:false};
     var w=qn.split(' ');
+    /* 'en' tussen zoekwoorden is een voegwoord (ziek en onrein), geen woord dat in het vers moet staan */
+    var wz=w.filter(function(x){return x!=='en'&&x!=='and';});if(wz.length>=2&&wz.length<w.length)w=wz;
     var laatstePrefix=!/\s$/.test(q);
     var fase=[],rest=[],VM=w.map(vormen);
+    /* zelfde woord in een andere buigvorm telt mee (ziek: zieke, zieken, ziekte, ziekten; onrein: onreine, onreinen), maar geen ander woord (ziekbed, onreinigheid niet) */
+    var BUIG=/^(e|en|n|s|er|ere|eren|te|ten|t|de|den)$/;
+    function zelfde(tk,wi){return tk===wi||(wi.length>=4&&tk.indexOf(wi)===0&&BUIG.test(tk.slice(wi.length)));}
     var re_esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');};
     function past(toks){
       var ok=true;
       for(var i=0;i<w.length&&ok;i++){
         var wi=w[i], isL=(i===w.length-1)&&laatstePrefix, gev=false, vm=VM[i];
         for(var j=0;j<toks.length;j++){
-          if((vm&&vm[toks[j]])||(isL?toks[j].indexOf(wi)===0:toks[j]===wi)){gev=true;break;}
+          if((vm&&vm[toks[j]])||(isL?toks[j].indexOf(wi)===0:zelfde(toks[j],wi))){gev=true;break;}
         }
         if(!gev&&wi==='gered')gev=zaligGered(toks);
         if(!gev)ok=false;
@@ -481,7 +493,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
     });
   }
 
-  function render(){
+  function render(){if(BOUWV)BOUWV();
     var q=state.q, res=state.res;
     var sam=document.getElementById('samenvat');
     var topBlok=document.getElementById('topBlok');
@@ -752,7 +764,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261206m"></script>
-<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261206m1';document.body.appendChild(s);})();</script>
+<script src="/onk-tabs.js?v=20261206r"></script>
+<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261206p1';document.body.appendChild(s);})();</script>
 </body>
 </html>
