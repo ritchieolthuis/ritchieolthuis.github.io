@@ -13,19 +13,48 @@
 /* Laadscherm voor de app (HTML, per periode of het witte scherm). Vervangt de oude witte splash (#onk-splash, blijft in de pagina als reserve maar wordt verborgen).
    ?laadscherm=<auto|advent|kerst|pasen|hemel|pink|wit> forceert een scherm; &houd=1 laat het staan (om te bekijken); ?laadscherm=uit zet het uit (oude splash zichtbaar).
    Geen periode actief = het witte scherm met wolkjes en olijftakjes. Muziek: Inner Light (Kevin MacLeod, incompetech.com, CC BY 4.0), loop, standaard 50%. */
+/*LDS-DECIDE-START*/function onkLdsDecide(){var R={show:false,forced:false,key:"wit",bg:"#f4f6f7"};try{
+var q=new URLSearchParams(location.search),v=q.get("laadscherm");if(v==="uit")return R;
+var BG={advent:"#1a2150",kerst:"#5fa4d2",pasen:"#7fb8e6",hemel:"#3a86d8",pink:"#b92a2d",wit:"#f4f6f7"},F={advent:1,kerst:1,pasen:1,hemel:1,pink:1,wit:1};
+var key="wit";if(navigator.onLine!==false){try{var d=new Date(),y=d.getFullYear(),day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()},add=function(x,n){return new Date(x.getFullYear(),x.getMonth(),x.getDate()+n)};
+function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+done:for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=add(d24,-d24.getDay()-21),P=[["kerst",new Date(yy,11,25),new Date(yy+1,0,6)],["pasen",add(E,-2),add(E,38)],["hemel",add(E,39),add(E,48)],["pink",add(E,49),add(E,55)],["advent",first,d24]];
+for(var i=0;i<P.length;i++)if(day(d)>=day(P[i][1])&&day(d)<=day(P[i][2])){key=P[i][0];break done}}}catch(e){}}
+if(v&&v!=="auto"&&F[v])key=v;R.key=key;R.bg=BG[key];
+if(v){R.forced=true;R.show=true;return R}
+/* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
+var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
+if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
+var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=sessionStorage.getItem("onk-lds-first")!=="1"&&sessionStorage.getItem("onk-sp-s")!=="1";sessionStorage.setItem("onk-lds-first","1")}catch(e){var now=Date.now(),last=0;try{last=+localStorage.getItem("onk-lds-t")||0;first=now-last>1800000;if(first)localStorage.setItem("onk-lds-t",String(now))}catch(e){}}
+R.show=t==="navigate"&&first&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
+}catch(e){}return R}/*LDS-DECIDE-END*/
 (function(){
   var q=new URLSearchParams(location.search),v=q.get("laadscherm"); if(v==="uit") return;
+  var LDS=window.__onkLds||onkLdsDecide();
   var script=document.currentScript,dir=(script&&script.src||"").replace(/[^\/]*$/,"");
   var F={advent:"1-Advent",kerst:"2-Kerst",pasen:"3-Pasen",hemel:"4-Hemelvaart",pink:"5-Pinksteren",wit:"0-Wit"};
-  var forced=!!v,o=null,frame=null,t0=0,au=null,poll=null,closed=false,bootTimer=null,bootFallback=null;
+  var forced=!!v,o=null,frame=null,t0=0,au=null,poll=null,closed=false,bootTimer=null,bootFallback=null,swBlk=null;
   /* Oude splash meteen onzichtbaar (hij blijft wel draaien, zodat zijn eigen 'klaar'-signaal werkt). Zo zie je nooit eerst het oude scherm. */
   var st=document.createElement("style"); st.textContent="#onk-splash{visibility:hidden!important}"; (document.head||document.documentElement).appendChild(st);
+  /* Periode meteen bepalen (zelfde regels als periode.js, maar zonder extra bestand te laden): zo staat het themascherm er direct en komt er nooit eerst een ander scherm. */
+  var BG={advent:"#1a2150",kerst:"#5fa4d2",pasen:"#7fb8e6",hemel:"#3a86d8",pink:"#b92a2d",wit:"#f4f6f7"};
+  function periodeNu(){
+    try{var d=new Date(),y=d.getFullYear(),day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()},add=function(x,n){return new Date(x.getFullYear(),x.getMonth(),x.getDate()+n)};
+      function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+      for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=add(d24,-d24.getDay()-21),P=[["kerst",new Date(yy,11,25),new Date(yy+1,0,6)],["pasen",add(E,-2),add(E,38)],["hemel",add(E,39),add(E,48)],["pink",add(E,49),add(E,55)],["advent",first,d24]];
+        for(var i=0;i<P.length;i++)if(day(d)>=day(P[i][1])&&day(d)<=day(P[i][2]))return P[i][0]}}catch(e){}
+    return "wit";
+  }
+  var KEY0=LDS.key;
   function iconSize(){var w=innerWidth,h=innerHeight;return Math.max(72,w>h?120*h/900:96*h/844)}
   function shell(){
     if(o) return; t0=Date.now();
     o=document.createElement("div"); o.id="onk-lds";
-    o.style.cssText="position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:2147483600;background:#f4f6f7;opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)";
+    o.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:2147483600;background:"+BG[KEY0]+";opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)";
     (document.body||document.documentElement).appendChild(o);
+    /* Zolang het scherm open is: geen herlaad door een nieuwe service worker en geen stille login-omweg (die wacht op __onkLdsOpen). Anders start het scherm opnieuw. */
+    window.__onkLdsOpen=true;
+    try{if(navigator.serviceWorker){swBlk=function(e){e.stopImmediatePropagation()};navigator.serviceWorker.addEventListener("controllerchange",swBlk)}}catch(e){}
     /* Muziek: loop, 50%, geluid pas na klik/toets/aanraking (browserregel). Zelfde instellingen als de keuzepagina. */
     au=new Audio(dir+"inner-light.mp3"); var on=true,vol=50; au.loop=true;
     try{if(localStorage.getItem("onkMuziek")==="uit")on=false;var sv=localStorage.getItem("onkVolume");if(sv!==null&&!isNaN(+sv))vol=Math.max(0,Math.min(100,+sv))}catch(e){}
@@ -72,7 +101,7 @@
   }
   function setFrame(key){
     if(!o||frame) return; if(!F[key]) key="wit";
-    o.style.background=(key==="wit")?"#29546C":"#f4f6f7"; frame=document.createElement("iframe"); frame.src=dir+F[key]+"-animatie.html?v=20261128c"; frame.title=key; frame.setAttribute("aria-hidden","true");
+    o.style.background=(key==="wit")?"#29546C":BG[key]; frame=document.createElement("iframe"); frame.src=dir+F[key]+"-animatie.html?v=20261128c"; frame.title=key; frame.setAttribute("aria-hidden","true");
     frame.style.cssText="position:absolute;top:0;left:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s ease";
     /* Het scherm staat eerst effen wit (zelfde kleur als het nieuwe scherm) en komt zacht in beeld zodra het klaar is: geen icoon-tussenstap, geen flits. */
     frame.onload=function(){frame.__ok=1;
@@ -84,11 +113,11 @@
     };
     o.appendChild(frame);
     /* iPhone: de hoogte van het scherm klopt de eerste seconden soms niet (onderkant wit of blauw). Hoogte en breedte van het scherm en de animatie daarom steeds opnieuw vastzetten. */
-    function fit(){try{if(!o||!frame)return;var r=o.getBoundingClientRect(),vv=window.visualViewport,h=Math.max(r.height,innerHeight,document.documentElement.clientHeight,vv?vv.height:0),w=Math.max(r.width,innerWidth,document.documentElement.clientWidth);o.style.height=h+"px";frame.style.height=h+"px";frame.style.width=w+"px"}catch(e){}}
-    fit();[60,250,700,1500,3000,6000].forEach(function(ms){setTimeout(fit,ms)});
+    function fit(){try{if(!o||!frame)return;var r=o.getBoundingClientRect(),vv=window.visualViewport,h=Math.max(r.height,innerHeight,document.documentElement.clientHeight,vv?vv.height:0,(navigator.standalone||matchMedia("(display-mode:standalone)").matches)?screen.height:0),w=Math.max(r.width,innerWidth,document.documentElement.clientWidth);o.style.height=h+"px";frame.style.height=h+"px";frame.style.width=w+"px"}catch(e){}}
+    fit();[60,250,700,1500,3000,6000].forEach(function(ms){setTimeout(fit,ms)});var fitIv=setInterval(function(){if(closed||!o){clearInterval(fitIv);return}fit()},400);
     addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,200)});addEventListener("pageshow",fit);if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
     /* Komt het seizoensbestand niet binnen (slechte of wegvallende verbinding), dan na 4 s het witte scherm. */
-    var k=key,fr=frame; setTimeout(function(){if(!closed&&frame===fr&&k!=="wit"&&!fr.__ok){try{fr.remove()}catch(e){} frame=null; setFrame("wit")}},4000);
+    var k=key,fr=frame; setTimeout(function(){if(!closed&&frame===fr&&k!=="wit"&&!fr.__ok){try{fr.remove()}catch(e){} frame=null; setFrame("wit")}},15000);
   }
   function close(){
     if(closed||!o) return; closed=true; clearInterval(poll);
@@ -103,25 +132,16 @@
     var canFade=true; try{au.volume=v0*.5; canFade=Math.abs(au.volume-v0*.5)<.05; au.volume=v0}catch(e){canFade=false}
     if(!canFade){stopAudio()}
     var d=setInterval(function(){var k=Math.min(1,(Date.now()-t1)/T);try{au.volume=Math.max(0,v0*(1-k))}catch(e){}if(k>=1){clearInterval(d);stopAudio()}},50);
-    setTimeout(function(){clearInterval(d);stopAudio();o.remove()},T+50);
+    setTimeout(function(){clearInterval(d);stopAudio();o.remove();window.__onkLdsOpen=false;try{var ps=document.getElementById("onk-lds-pre-st");if(ps)ps.remove();if(swBlk)navigator.serviceWorker.removeEventListener("controllerchange",swBlk)}catch(e){}},T+50);
   }
   function pick(){
     shell();
     if(v&&v!=="auto"&&F[v]) return setFrame(v);
     /* Offline (gedownloade app): altijd het nieuwe witte scherm, nooit een seizoen. Een eenmalige download mag niet in het verkeerde seizoen blijven hangen. */
     if(navigator.onLine===false) return setFrame("wit");
-    var s=document.createElement("script"); s.src=dir+"periode.js";
-    s.onload=function(){var p=window.onkPeriode(new Date()); setFrame(p&&F[p.k]?p.k:"wit")};
-    s.onerror=function(){setFrame("wit")};
-    document.head.appendChild(s);
+    setFrame(KEY0);
   }
-  /* Alleen bij het openen van de app of de website (eerste pagina van de sessie: html heeft dan class onk-sp), of met ?laadscherm=.
-     Verversen of naar een andere pagina gaan toont het laadscherm niet opnieuw. */
-  /* Tonen bij het openen: nieuwe sessie, of de laatste keer was meer dan 30 min geleden (app opnieuw geopend). De homepage laadt zichzelf bij het openen
-     één keer opnieuw; binnen 5 s daarna tonen we het scherm nog steeds. Verversen of een andere pagina binnen die tijd toont het niet. */
-  var show=forced;
-  if(!show){try{var K="onk-lds-first",f=+sessionStorage.getItem(K)||0,now=Date.now(),last=+localStorage.getItem("onk-lds-t")||0,fresh=(!f||now-last>1800000);
-    show=fresh||(now-f<5000);
-    if(fresh){sessionStorage.setItem(K,String(now));localStorage.setItem("onk-lds-t",String(now))}}catch(e){show=document.documentElement.classList.contains("onk-sp")}}
+  /* Alleen bij het openen (zie onkLdsDecide). Verversen of een andere pagina bezoeken toont het laadscherm niet. */
+  var show=forced||LDS.show;
   if(show) pick();
 })();

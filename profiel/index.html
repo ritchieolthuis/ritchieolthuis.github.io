@@ -10,15 +10,11 @@ done:for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=ad
 for(var i=0;i<P.length;i++)if(day(d)>=day(P[i][1])&&day(d)<=day(P[i][2])){key=P[i][0];break done}}}catch(e){}}
 if(v&&v!=="auto"&&F[v])key=v;R.key=key;R.bg=BG[key];
 if(v){R.forced=true;R.show=true;return R}
-/* Alleen bij het openen: adres intikken, app van het beginscherm, of een link van een andere site (ook De Samenkomst).
-   Nooit bij verversen, terug/vooruit, een pagina binnen de site, of de terugkeer van de stille login. */
+/* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
-var ref=document.referrer,same=false;try{same=!!ref&&new URL(ref).origin===location.origin}catch(e){}
-var sso=false;try{sso=!!sessionStorage.getItem("onk-sso-back")}catch(e){}
-var now=Date.now(),last=0;try{last=+localStorage.getItem("onk-lds-t")||0}catch(e){}
-R.show=t==="navigate"&&!same&&!sso&&now-last>20000&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
-if(R.show){try{localStorage.setItem("onk-lds-t",String(now))}catch(e){}}
+var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=sessionStorage.getItem("onk-lds-first")!=="1"&&sessionStorage.getItem("onk-sp-s")!=="1";sessionStorage.setItem("onk-lds-first","1")}catch(e){var now=Date.now(),last=0;try{last=+localStorage.getItem("onk-lds-t")||0;first=now-last>1800000;if(first)localStorage.setItem("onk-lds-t",String(now))}catch(e){}}
+R.show=t==="navigate"&&first&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
 }catch(e){}return R}var R=window.__onkLds=onkLdsDecide();if(R.show){var s=document.createElement("style");s.id="onk-lds-pre-st";s.textContent="html:not(#a):not(#b){background:"+R.bg+"!important}#onk-splash{visibility:hidden!important}";(document.head||document.documentElement).appendChild(s)}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Profiel | De Samenkomst</title>
@@ -51,7 +47,7 @@ if(R.show){try{localStorage.setItem("onk-lds-t",String(now))}catch(e){}}
     />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Literata:ital,wght@0,400;0,600;1,400&family=Nunito:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Profiel","url":"https://deonlinebijbel.nl/profiel/","isPartOf":{"@type":"WebSite","name":"De Bijbel online","url":"https://deonlinebijbel.nl/"}}</script>
-<link rel="stylesheet" crossorigin href="../bible.css?v=20261206e">
+<link rel="stylesheet" crossorigin href="../bible.css?v=20261204g">
 <style>
   #seo-fallback{font-family:Georgia,"Times New Roman",serif;line-height:1.75;color:#28323a;background:#f4f6f7;max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem}
   #seo-fallback a{color:#29546C}
@@ -159,7 +155,7 @@ setTimeout(end,10000)}catch(e){try{document.documentElement.className=document.d
 <div id="seo-fallback">
 <nav class="crumbs"><a href="https://deonlinebijbel.nl/">De Bijbel online</a> &rsaquo; Profiel</nav><h1>Profiel</h1><p class="sub">De Samenkomst &middot; de Bijbel online</p><p class="lead">Je voortgang, bewaarde verzen en notities. Meld je aan om ze op al je apparaten terug te zien.</p><a class="cta" href="https://deonlinebijbel.nl/profiel/">Open de interactieve Bijbel &rarr;</a>
 </div>
-<script type="module" crossorigin src="../bible.js?v=20261206e"></script>
+<script type="module" crossorigin src="../bible.js?v=20261206g"></script>
 <script>
   (function () {
     var tries = 0;

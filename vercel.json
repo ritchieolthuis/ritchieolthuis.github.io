@@ -1,0 +1,723 @@
+{
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/onderwerpen/:slug/",
+      "destination": "/onderwerpen/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/artikelen/",
+      "destination": "/artikelen",
+      "permanent": true
+    },
+    {
+      "source": "/artikelen/:slug/",
+      "destination": "/artikelen/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/:v(herziene-statenvertaling|nbg-1951|king-james-nederlands)/:b([a-z0-9-]+)/",
+      "destination": "/:v/:b",
+      "permanent": true
+    },
+    {
+      "source": "/:v(herziene-statenvertaling|nbg-1951|king-james-nederlands)/:b([a-z0-9-]+)/:c([0-9]+)/",
+      "destination": "/:v/:b/:c",
+      "permanent": true
+    },
+    {
+      "source": "/:a([a-z0-9-]+)/:b([0-9]+)/:c([0-9]+(?:-[0-9]+)?)/",
+      "destination": "/:a/:b/:c",
+      "permanent": true
+    },
+    {
+      "source": "/statenvertaling/:b/:c/",
+      "destination": "/statenvertaling/:b/:c",
+      "permanent": true
+    },
+    {
+      "source": "/statenvertaling/:b/:c/:d/",
+      "destination": "/statenvertaling/:b/:c/:d",
+      "permanent": true
+    },
+    {
+      "source": "/numbers/",
+      "destination": "/numeri/",
+      "permanent": true
+    },
+    {
+      "source": "/numbers/:c/",
+      "destination": "/numeri/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/deuteronomy/",
+      "destination": "/deuteronomium/",
+      "permanent": true
+    },
+    {
+      "source": "/deuteronomy/:c/",
+      "destination": "/deuteronomium/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/joshua/",
+      "destination": "/jozua/",
+      "permanent": true
+    },
+    {
+      "source": "/joshua/:c/",
+      "destination": "/jozua/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/judges/",
+      "destination": "/rechters/",
+      "permanent": true
+    },
+    {
+      "source": "/judges/:c/",
+      "destination": "/rechters/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/1-kings/",
+      "destination": "/1-koningen/",
+      "permanent": true
+    },
+    {
+      "source": "/1-kings/:c/",
+      "destination": "/1-koningen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/2-kings/",
+      "destination": "/2-koningen/",
+      "permanent": true
+    },
+    {
+      "source": "/2-kings/:c/",
+      "destination": "/2-koningen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/1-chronicles/",
+      "destination": "/1-kronieken/",
+      "permanent": true
+    },
+    {
+      "source": "/1-chronicles/:c/",
+      "destination": "/1-kronieken/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/2-chronicles/",
+      "destination": "/2-kronieken/",
+      "permanent": true
+    },
+    {
+      "source": "/2-chronicles/:c/",
+      "destination": "/2-kronieken/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/nehemiah/",
+      "destination": "/nehemia/",
+      "permanent": true
+    },
+    {
+      "source": "/nehemiah/:c/",
+      "destination": "/nehemia/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/psalms/",
+      "destination": "/psalmen/",
+      "permanent": true
+    },
+    {
+      "source": "/psalms/:c/",
+      "destination": "/psalmen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/proverbs/",
+      "destination": "/spreuken/",
+      "permanent": true
+    },
+    {
+      "source": "/proverbs/:c/",
+      "destination": "/spreuken/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/ecclesiastes/",
+      "destination": "/prediker/",
+      "permanent": true
+    },
+    {
+      "source": "/ecclesiastes/:c/",
+      "destination": "/prediker/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/song-of-solomon/",
+      "destination": "/hooglied/",
+      "permanent": true
+    },
+    {
+      "source": "/song-of-solomon/:c/",
+      "destination": "/hooglied/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/isaiah/",
+      "destination": "/jesaja/",
+      "permanent": true
+    },
+    {
+      "source": "/isaiah/:c/",
+      "destination": "/jesaja/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/jeremiah/",
+      "destination": "/jeremia/",
+      "permanent": true
+    },
+    {
+      "source": "/jeremiah/:c/",
+      "destination": "/jeremia/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/lamentations/",
+      "destination": "/klaagliederen/",
+      "permanent": true
+    },
+    {
+      "source": "/lamentations/:c/",
+      "destination": "/klaagliederen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/ezekiel/",
+      "destination": "/ezechiel/",
+      "permanent": true
+    },
+    {
+      "source": "/ezekiel/:c/",
+      "destination": "/ezechiel/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/obadiah/",
+      "destination": "/obadja/",
+      "permanent": true
+    },
+    {
+      "source": "/obadiah/:c/",
+      "destination": "/obadja/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/jonah/",
+      "destination": "/jona/",
+      "permanent": true
+    },
+    {
+      "source": "/jonah/:c/",
+      "destination": "/jona/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/micah/",
+      "destination": "/micha/",
+      "permanent": true
+    },
+    {
+      "source": "/micah/:c/",
+      "destination": "/micha/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/habakkuk/",
+      "destination": "/habakuk/",
+      "permanent": true
+    },
+    {
+      "source": "/habakkuk/:c/",
+      "destination": "/habakuk/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/zephaniah/",
+      "destination": "/zefanja/",
+      "permanent": true
+    },
+    {
+      "source": "/zephaniah/:c/",
+      "destination": "/zefanja/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/zechariah/",
+      "destination": "/zacharia/",
+      "permanent": true
+    },
+    {
+      "source": "/zechariah/:c/",
+      "destination": "/zacharia/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/malachi/",
+      "destination": "/maleachi/",
+      "permanent": true
+    },
+    {
+      "source": "/malachi/:c/",
+      "destination": "/maleachi/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/matthew/",
+      "destination": "/mattheus/",
+      "permanent": true
+    },
+    {
+      "source": "/matthew/:c/",
+      "destination": "/mattheus/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/mark/",
+      "destination": "/marcus/",
+      "permanent": true
+    },
+    {
+      "source": "/mark/:c/",
+      "destination": "/marcus/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/luke/",
+      "destination": "/lucas/",
+      "permanent": true
+    },
+    {
+      "source": "/luke/:c/",
+      "destination": "/lucas/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/john/",
+      "destination": "/johannes/",
+      "permanent": true
+    },
+    {
+      "source": "/john/:c/",
+      "destination": "/johannes/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/acts/",
+      "destination": "/handelingen/",
+      "permanent": true
+    },
+    {
+      "source": "/acts/:c/",
+      "destination": "/handelingen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/romans/",
+      "destination": "/romeinen/",
+      "permanent": true
+    },
+    {
+      "source": "/romans/:c/",
+      "destination": "/romeinen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/1-corinthians/",
+      "destination": "/1-korintiers/",
+      "permanent": true
+    },
+    {
+      "source": "/1-corinthians/:c/",
+      "destination": "/1-korintiers/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/2-corinthians/",
+      "destination": "/2-korintiers/",
+      "permanent": true
+    },
+    {
+      "source": "/2-corinthians/:c/",
+      "destination": "/2-korintiers/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/galatians/",
+      "destination": "/galaten/",
+      "permanent": true
+    },
+    {
+      "source": "/galatians/:c/",
+      "destination": "/galaten/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/ephesians/",
+      "destination": "/efeziers/",
+      "permanent": true
+    },
+    {
+      "source": "/ephesians/:c/",
+      "destination": "/efeziers/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/philippians/",
+      "destination": "/filippenzen/",
+      "permanent": true
+    },
+    {
+      "source": "/philippians/:c/",
+      "destination": "/filippenzen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/colossians/",
+      "destination": "/kolossenzen/",
+      "permanent": true
+    },
+    {
+      "source": "/colossians/:c/",
+      "destination": "/kolossenzen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/1-thessalonians/",
+      "destination": "/1-tessalonicenzen/",
+      "permanent": true
+    },
+    {
+      "source": "/1-thessalonians/:c/",
+      "destination": "/1-tessalonicenzen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/2-thessalonians/",
+      "destination": "/2-tessalonicenzen/",
+      "permanent": true
+    },
+    {
+      "source": "/2-thessalonians/:c/",
+      "destination": "/2-tessalonicenzen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/1-timothy/",
+      "destination": "/1-timotheus/",
+      "permanent": true
+    },
+    {
+      "source": "/1-timothy/:c/",
+      "destination": "/1-timotheus/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/2-timothy/",
+      "destination": "/2-timotheus/",
+      "permanent": true
+    },
+    {
+      "source": "/2-timothy/:c/",
+      "destination": "/2-timotheus/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/philemon/",
+      "destination": "/filemon/",
+      "permanent": true
+    },
+    {
+      "source": "/philemon/:c/",
+      "destination": "/filemon/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/hebrews/",
+      "destination": "/hebreeen/",
+      "permanent": true
+    },
+    {
+      "source": "/hebrews/:c/",
+      "destination": "/hebreeen/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/james/",
+      "destination": "/jakobus/",
+      "permanent": true
+    },
+    {
+      "source": "/james/:c/",
+      "destination": "/jakobus/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/1-peter/",
+      "destination": "/1-petrus/",
+      "permanent": true
+    },
+    {
+      "source": "/1-peter/:c/",
+      "destination": "/1-petrus/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/2-peter/",
+      "destination": "/2-petrus/",
+      "permanent": true
+    },
+    {
+      "source": "/2-peter/:c/",
+      "destination": "/2-petrus/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/1-john/",
+      "destination": "/1-johannes/",
+      "permanent": true
+    },
+    {
+      "source": "/1-john/:c/",
+      "destination": "/1-johannes/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/2-john/",
+      "destination": "/2-johannes/",
+      "permanent": true
+    },
+    {
+      "source": "/2-john/:c/",
+      "destination": "/2-johannes/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/3-john/",
+      "destination": "/3-johannes/",
+      "permanent": true
+    },
+    {
+      "source": "/3-john/:c/",
+      "destination": "/3-johannes/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/jude/",
+      "destination": "/judas/",
+      "permanent": true
+    },
+    {
+      "source": "/jude/:c/",
+      "destination": "/judas/:c/",
+      "permanent": true
+    },
+    {
+      "source": "/revelation/",
+      "destination": "/openbaring/",
+      "permanent": true
+    },
+    {
+      "source": "/revelation/:c/",
+      "destination": "/openbaring/:c/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/design-share.php",
+      "destination": "/api/design-share"
+    },
+    {
+      "source": "/design-share",
+      "destination": "/api/design-share"
+    },
+    {
+      "source": "/statenvertaling/:b/:c",
+      "destination": "/api/bijbel-seo?seo_path=statenvertaling/:b/:c"
+    },
+    {
+      "source": "/statenvertaling/:b/:c/:d",
+      "destination": "/api/bijbel-seo?seo_path=statenvertaling/:b/:c/:d"
+    },
+    {
+      "source": "/forum-topics.php",
+      "destination": "/api/forum-topics"
+    },
+    {
+      "source": "/live-status.php",
+      "destination": "/api/live-status"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "o",
+          "value": "(?<o>[A-Za-z0-9-]{6,90})"
+        }
+      ],
+      "destination": "/api/design-share?o=:o"
+    },
+    {
+      "source": "/artikelen",
+      "destination": "/api/bijbel-seo?seo_path=artikelen"
+    },
+    {
+      "source": "/artikelen/:slug",
+      "destination": "/api/bijbel-seo?seo_path=artikelen/:slug"
+    },
+    {
+      "source": "/boeken",
+      "destination": "/api/bijbel-seo?seo_path=boeken"
+    },
+    {
+      "source": "/onderwerpen/:slug",
+      "destination": "/api/bijbel-seo?seo_path=onderwerpen/:slug"
+    },
+    {
+      "source": "/:a([a-z0-9-]+)/:b([a-z0-9-]*[a-z][a-z0-9-]*)",
+      "destination": "/api/bijbel-seo?seo_path=:a/:b"
+    },
+    {
+      "source": "/:a([a-z0-9-]+)/:b([a-z0-9-]*[a-z][a-z0-9-]*)/:c([0-9]+)",
+      "destination": "/api/bijbel-seo?seo_path=:a/:b/:c"
+    },
+    {
+      "source": "/:a([a-z0-9-]+)",
+      "destination": "/api/bijbel-seo?seo_path=:a"
+    },
+    {
+      "source": "/:a([a-z0-9-]+)/:b([0-9]+)",
+      "destination": "/api/bijbel-seo?seo_path=:a/:b"
+    },
+    {
+      "source": "/:a([a-z0-9-]+)/:b([0-9]+)/:c([0-9]+(?:-[0-9]+)?)",
+      "destination": "/api/bijbel-seo?seo_path=:a/:b/:c"
+    },
+    {
+      "source": "/((?!data/|img/|.*\\.[a-zA-Z0-9]+$).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/scan/scan.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/boektijdlijn/boektijdlijn.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/bible.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/bible.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/push.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/((?!.*\\.).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/community-nieuw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/community-namen.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    }
+  ]
+}

@@ -428,6 +428,7 @@ function boot(){
 }
 /* Rij "Rondleiding" in Profiel: een kopie van een bestaande rij (zelfde stijl), zodat je de rondleiding opnieuw kunt starten. */
 function injectRestart(){
+  return;
   if(!/^\/(profiel|profile)\//.test(location.pathname))return;
   /* Rondleiding voltooid: de rij hoeft er niet meer te staan. */
   if(get().d===1){var old=document.getElementById('otr-restart');if(old)old.remove();return}

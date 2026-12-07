@@ -2908,3 +2908,7 @@ html div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-color:var(--h
 .onk-sl-act{padding-bottom:2px}
 .onk-sl-pick~.onk-sl-act{position:sticky;bottom:12px;z-index:3;background:var(--surface,#fff);padding-top:8px}
 @media(max-width:767px){.onk-sl-pick~.onk-sl-act{bottom:92px}}
+
+/* Keep the iPhone safe-area strip above the reader header flat and the same blue as the header's top edge. */
+div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:none!important}
+html.onk-focus-tel div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"],html.onk-focus div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:none!important}

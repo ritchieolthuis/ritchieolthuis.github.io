@@ -32,6 +32,14 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .row[aria-checked="true"] .sw{background:var(--accent)}
 .row[aria-checked="true"] .sw::after{left:21px}
+.persona{margin-top:24px}
+.persona-switch{display:flex;align-items:center;gap:14px;width:100%;padding:18px 22px;border:0;border-radius:28px;background:#dfe6ea;color:#29546c;font:inherit;text-align:left;cursor:pointer}
+.persona-switch img{width:64px;height:64px;flex:none;border-radius:50%;background:#fff;padding:6px;object-fit:contain;box-shadow:0 2px 6px rgba(29,43,51,.12)}
+.persona-switch span{flex:1;font-size:22px;font-weight:600;line-height:1.15}
+.persona-switch strong{flex:none;padding:8px 14px;border-radius:14px;background:#c9d5dc;color:#29546c;font-size:16px;letter-spacing:.08em}
+.logout{display:flex;align-items:center;gap:18px;width:100%;padding:24px 8px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:22px;font-weight:600;text-align:left;cursor:pointer}
+.logout svg{width:30px;height:30px;flex:none;color:#91a1ab}
+@media (max-width:480px){.persona-switch{padding:16px 18px;border-radius:24px}.persona-switch img{width:56px;height:56px}.persona-switch span{font-size:20px}.persona-switch strong{font-size:14px;padding:7px 10px}.logout{font-size:21px}}
 @media (min-width:760px){main{max-width:680px}}
 </style>
 <style>html.embed header{display:none}html.embed main{padding-top:8px}</style>
@@ -71,6 +79,18 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
   <div class="card">
     <h2 id="h-lees">Leesinstellingen</h2>
     <div id="lees"></div>
+  </div>
+
+  <div class="persona" id="persona" hidden>
+    <button class="persona-switch" id="persona-switch" type="button">
+      <img src="../img/brand/de-samenkomst-profiel-2.png" alt="">
+      <span id="persona-label">Wissel naar De Samenkomst</span>
+      <strong>ADMIN</strong>
+    </button>
+    <button class="logout" id="logout" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      <span id="logout-label">Uitloggen</span>
+    </button>
   </div>
 
 </main>
@@ -133,8 +153,32 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
         fetch(SB+'/rest/v1/bible_forum_profile?user_id=eq.'+uid,{method:'PATCH',headers:Object.assign({Prefer:'return=minimal'},hdr(tok)),body:JSON.stringify({display_name:nw})})
       ]).then(function(rs){if(rs[0].ok&&rs[1].ok){document.getElementById('p-naam').textContent=nw;try{localStorage.setItem('onk-account-name',nw);window.dispatchEvent(new Event('onk-name-changed'))}catch(e){}try{if(window.parent!==window)window.parent.postMessage({onkName:nw},location.origin)}catch(e){}m.textContent=L.opg}else{m.textContent=L.nietal}}).catch(function(){m.textContent=L.mis})};
   }
+  function ouder(){try{return window.parent&&window.parent!==window?window.parent:window}catch(e){return window}}
+  function sbClient(){try{return ouder().__onkSb||null}catch(e){return null}}
+  function persona(){
+    var box=document.getElementById('persona'),sw=document.getElementById('persona-switch'),lab=document.getElementById('persona-label'),lo=document.getElementById('logout');
+    if(!box||!SESS||!SESS.user||!SESS.access_token)return;
+    var org=String(SESS.user.email||'').toLowerCase()==='info@desamenkomst.nl';
+    var admin=org;
+    if(!org){fetch(SB+'/rest/v1/bible_profiles?select=is_admin&user_id=eq.'+SESS.user.id,{headers:hdr(SESS.access_token)}).then(function(r){return r.json()}).then(function(a){admin=!!(a&&a[0]&&a[0].is_admin);if(admin)box.hidden=false}).catch(function(){})}
+    if(org){lab.textContent=locale==='en'?'Switch back to Ritchie':'Wissel terug naar Ritchie';box.hidden=!localStorage.getItem('bible-admin-session')}
+    else if(admin)box.hidden=false;
+    sw.onclick=async function(){
+      sw.disabled=true;var c=sbClient();
+      try{
+        if(org){var back=JSON.parse(localStorage.getItem('bible-admin-session')||'null');if(back&&back.refresh_token&&c){var br=await c.auth.setSession({access_token:back.access_token,refresh_token:back.refresh_token});localStorage.removeItem('bible-admin-session');if(br.error)await c.auth.signOut();ouder().location.reload()}return}
+        if(!c)throw new Error('auth');
+        localStorage.setItem('bible-admin-session',JSON.stringify({access_token:SESS.access_token,refresh_token:SESS.refresh_token}));
+        var inv=await c.functions.invoke('switch-samenkomst');if(inv.error||!inv.data||!inv.data.token_hash)throw new Error('switch');
+        var ver=await c.auth.verifyOtp({token_hash:inv.data.token_hash,type:'email'});if(ver.error)throw ver.error;
+        localStorage.removeItem('bible-active-persona');ouder().location.reload();
+      }catch(e){localStorage.removeItem('bible-admin-session');sw.disabled=false}
+    };
+    lo.onclick=async function(){lo.disabled=true;var c=sbClient();try{if(c&&c.auth)await c.auth.signOut()}catch(e){}finally{try{localStorage.removeItem('bible-auth-v1');localStorage.removeItem('sb-vodswfyhlwvhhkqewtap-auth-token');localStorage.removeItem('bible-admin-session');localStorage.removeItem('bible-active-persona')}catch(e){}ouder().location.replace('/')}};
+  }
   profiel();
   t();
+  persona();
 })();
 </script>
 </body>

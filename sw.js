@@ -83,12 +83,9 @@ function shellUrl() { return new URL('./', self.registration.scope).href; }
 
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
-  // Oude opslag (ook het oude offline-pakket) weghalen, zodat de app nooit een oude versie toont.
-  e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.map(function (k) { return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); })
-    .then(function () { return self.clients.matchAll({ type: 'window' }); })
-    .then(function (cs) { cs.forEach(function (c) { if (c.navigate) c.navigate(c.url); }); }));
+  // Claim open pages without navigating them. Online requests use the network, and
+  // the offline package is replaced only after its background update is complete.
+  e.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', function (e) {
