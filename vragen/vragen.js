@@ -1743,12 +1743,12 @@ function afstand(a,b,max){
 }
 function lijkt(w,idx){
   eigennaam(w,idx);
-  var max=w.length<=4?(w.length<4?0:1):w.length<=8?1:2,uit=[];
+  var max=w.length<4?0:w.length<=8?2:3,uit=[];
   idx.vocab.forEach(function(v){
     if(v.length<3||v.indexOf(' ')>=0)return;
     var s=0,d;
     if(v.indexOf(w)===0)s=100-(v.length-w.length);
-    else if(v.charAt(0)===w.charAt(0)){
+    else if(v.charAt(0)===w.charAt(0)||(w.length>=6&&Math.abs(v.length-w.length)<=2)){
       d=afstand(w,v,max);
       if(d<=max)s=95-d*14;
       else{
@@ -1767,6 +1767,15 @@ function lijkt(w,idx){
 }
 /* gewone woorden (geen typfout, geen naam): nooit voorstellen of vervangen, bijvoorbeeld "echter" is niet "Esther" */
 var GEWOON={};('echter evenwel toch daarom dus namelijk immers tevens overigens trouwens bovendien derhalve hierom daarvoor daarna terwijl doordat omdat zodat hoewel indien tenzij nochtans slechts alleen eveneens bijvoorbeeld misschien waarschijnlijk meestal soms altijd nooit vaak zelfs reeds inmiddels ondertussen sinds ondanks tijdens tegenover zonder binnen buiten tussen vanwege wegens volgens betreffende want maar nog ook echt eigenlijk gewoon even toen dan nu hier daar erg veel weinig meer minder best beter goed slecht werkt werken werkte hem haar hen hun ons onze uw jouw mijn zijn however therefore moreover although whereas nevertheless thus hence indeed perhaps maybe always never often sometimes already meanwhile despite during without within between because since while though unless only also even just then than very much little more less better works worked work').split(' ').forEach(function(k){GEWOON[k]=1;});
+["echt","echte","echten"].forEach(function(x){GEWOON[x]=1;});
+/* een voorstel ("Bedoel je") moet kloppen: de vervangen zin moet bestaan, dus het voorgestelde woord moet samen met de overige woorden van de vraag in minstens een vers staan. Anders stellen we het niet voor. */
+function passend(x,i,woorden,idx){
+  var rest=[];
+  woorden.forEach(function(o,j){if(j===i||o.length<3||STOP[o]||RAND[o]||GEWOON[o]||/\d/.test(o))return;var g=groep(o,idx);if(g.length)rest.push(g);});
+  if(!rest.length)return true;
+  var gx=groep(x,idx);if(!gx.length)gx=[x];
+  return metAlle([gx].concat(rest),idx).length>0;
+}
 function verbeter(q,idx){
   var woorden=norm(q).split(' ');
   for(var i=woorden.length-1;i>=0;i--){
@@ -1775,11 +1784,11 @@ function verbeter(q,idx){
     if(idx.df[w]||vormenVan(w,idx).length){
       /* zeldzaam woord dat ook het begin van een veel vaker woord is ("nebu"): alleen voorstellen, niet vervangen */
       if(w.length<4||!(idx.df[w]<=2))continue;
-      var meer=lijkt(w,idx).filter(function(x){return x!==w&&x.indexOf(w)===0&&idx.df[x]>idx.df[w]*5;});
+      var meer=lijkt(w,idx).filter(function(x){return x!==w&&x.indexOf(w)===0&&idx.df[x]>idx.df[w]*5&&passend(x,i,woorden,idx);});
       if(!meer.length)continue;
       return {q:q,keuzes:meer.map(function(x){var c=woorden.slice();c[i]=x;return {w:x,q:c.join(' ')};})};
     }
-    var k=lijkt(w,idx);if(!k.length)continue;
+    var k=lijkt(w,idx).filter(function(x){return passend(x,i,woorden,idx);});if(!k.length)continue;
     var met=function(x){var c=woorden.slice();c[i]=x;return c.join(' ')+(/\?\s*$/.test(q)?'?':'');};
     return {q:met(k[0]),was:w,naar:k[0],keuzes:k.map(function(x){return {w:x,q:met(x)};})};
   }
@@ -1817,7 +1826,7 @@ function bedoel(v,en){
 Q.forEach(function(it){if(!it[3]&&SECTIES[it[0]])it[3]=SECTIES[it[0]].map(function(x){return x[2];}).join(' ');});
 /* Gevoelige vragen blijven beantwoordbaar als iemand ze zelf typt, maar worden nooit als voorbeeld of suggestie getoond (startpagina, lege zoekbalk). */
 var GEVOELIG=/homo|seks|zelfmoord|pedofiel|abortus|prostitu|hoer|incest|verkracht|suicid|gay|sexual|rape|abortion|masturbat|erotisch|naakt|ontucht|overspel|adultery|porno|lesbi|transgender|moord|murder|self.?harm/i;
-var API={antwoord:antwoord,onderwerpVan:onderwerp,context:context,combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q.filter(function(it){return !GEVOELIG.test(it[0]+' '+it[1]);})};
+var API={vrij:vrij,load:load,loadDelen:loadDelen,loadTopics:loadTopics,lees:lees,bedoel:bedoel,antwoord:antwoord,onderwerpVan:onderwerp,context:context,combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q.filter(function(it){return !GEVOELIG.test(it[0]+' '+it[1]);})};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return;}
 if(!G||G.__onkVragen)return;G.__onkVragen=API;
 
@@ -2087,9 +2096,12 @@ function aiSort(delen,D){
   var sc=delen.map(function(d,i){var m=-1e9;d[1].forEach(function(v){for(var n=v.a;n<=(v.z||v.a);n++){var x=D.idx.at[v.code+'.'+v.c+'.'+n];if(x!==undefined&&AISC.verzen[x]>m)m=AISC.verzen[x];}});var tt=norm(d[0]).split(' ');tw.forEach(function(w){if(tt.some(function(t){return t.slice(0,5)===w;}))m+=60;});return [m,i];});
   return sc.sort(function(a,b){return b[0]-a[0]||a[1]-b[1];}).map(function(x){return delen[x[1]];});
 }
+/* Psalmen en Spreuken hebben als kop hun beginwoorden ("Psalm 77: “Mijn stem is tot God…”"): in een antwoord alleen "Psalm 77" */
+function schoonKop(t){return typeof t==='string'?t.replace(/^((?:Psalm|Spreuken|Psalms|Proverbs) \d+)\s*:\s*[“"„‘'].*$/,'$1'):t;}
 function bundel(delen){
   var op=Object.create(null),uit=[];
   delen.forEach(function(d){
+    d=[schoonKop(d[0])].concat(d.slice(1));
     var k=norm(d[0]);
     if(!op[k]){op[k]=[d[0],[]];uit.push(op[k]);}
     d[1].forEach(function(v){if(!op[k][1].some(function(x){return x.code===v.code&&x.c===v.c&&x.a===v.a&&x.z===v.z;}))op[k][1].push(v);});
@@ -2098,6 +2110,9 @@ function bundel(delen){
 }
 function antwoord(q,fixed,list,D,src,ver,dos){
   var geel=zoekwoorden(q,fixed,dos);  var codes=D.sv.map(function(b){return b.code;});
+  /* ook de vormen van de getypte woorden (verwerpen: verworpen, verwerpelijk) worden geel */
+  try{if(D.idx&&!(dos&&dos.naam)&&!fixed)woordGroepen(q,D.idx).forEach(function(gr){Object.keys(gr.o).forEach(function(x){if(x.length>2&&!STOP[x])geel[x]=1;});});content(q).forEach(function(w){((D.idx.lad&&D.idx.lad[w])||[]).forEach(function(x){forms(D.idx,x).concat([x]).forEach(function(f){if(f&&f.length>2&&!STOP[f]&&D.idx.df[f])geel[f]=1;});});});}catch(e){}
+  try{if(D.idx&&!(dos&&dos.naam))Object.keys(geel).slice().forEach(function(w){if(w.length<4)return;(eigennaam(w,D.idx)?groep(w,D.idx):vormenVan(w,D.idx,true)).forEach(function(x){if(x&&x.length>2&&!STOP[x])geel[x]=1;});});}catch(e){}
   var kop=fixed?fixed[D.en?1:0]:q.charAt(0).toUpperCase()+q.slice(1).replace(/\??$/,VRAAGWOORD.test(norm(q))?'?':'');
   if(!fixed)kop=kop.split(' ').map(function(w,i){return i&&eigennaam(w,D.idx)?w.charAt(0).toUpperCase()+w.slice(1):w;}).join(' ');
   function vers(v){
@@ -2107,7 +2122,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
     return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((D.en?D.data:D.sv)[i].name+' '+at)+'</b><span>'+(v.run&&v.run.length>1?markeerRun(t,gl,v.run):markeer(t,gl))+'</span></a>';
   }
   /* Onder elk deelonderwerp: eerst de verzen die bij de vraag passen, daarachter alle verzen van dat gedeelte. */
-  function heel(l){
+  function heel(l,filt){
     if(list&&list.lit)return '';
     if(!D.delen||!D.idx)return '';
     var uit=[],had=Object.create(null),getoond=0;
@@ -2115,12 +2130,14 @@ function antwoord(q,fixed,list,D,src,ver,dos){
       if(!d[2].some(function(r){return r[0]===v.c&&v.a<=r[2]&&(v.z||v.a)>=r[1];}))return;
       d[2].forEach(function(r){for(var n=r[1];n<=r[2];n++){var k=v.code+'.'+r[0]+'.'+n,i=D.idx.at[k];if(i!==undefined&&!had[k]){had[k]=1;uit.push(D.idx.ver[i]);}}});
     });});
+    /* bij een vrije vraag staan onder "Bekijk alle verzen" alleen de verzen die de term echt noemen */
+    if(filt)uit=uit.filter(function(v){return (v.k||[]).some(function(w){return geel[w]||(w.charAt(w.length-1)==='s'&&geel[w.slice(0,-1)]);});});
     return uit.length>getoond?blokje(D.en?'View all verses':'Bekijk alle verzen',uit.length,function(){return uit.map(vers).join('');}):'';
   }
   var sec=fixed&&SECTIES[fixed[0]];
   var i18=D.en?1:0,delen=sec?sec.map(function(x){return [x[i18],parseRefs(x[2],D.data)];}):list[0]&&list[0].kop?list.map(function(v){return [D.en?v.kopEn:v.kop,[v]];}):perDeel(list,D.data).map(function(g){return [g[i18],g[2]];});
   delen=bundel(delen);if(!sec)delen=aiSort(delen,D);
-  var rows=delen.map(function(d){var lang=d[1].length>8,meer=lang?d[1].slice(5):[];return '<h4>'+h(d[0])+'</h4>'+(lang?d[1].slice(0,5):d[1]).map(vers).join('')+(lang?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(d[1]);}).join('');
+  var rows=delen.map(function(d){var lang=false,meer=lang?d[1].slice(5):[];return '<h4>'+h(d[0])+'</h4>'+(lang?d[1].slice(0,5):d[1]).map(vers).join('')+(lang?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(d[1],!fixed);}).join('');
   var koppen=delen.map(function(d){return d[0];});
   if(!sec&&!(list[0]&&list[0].kop))koppen=koppen.map(function(t){return /^(Oude|Old)/.test(t)?(D.en?'the ':'het ')+t:t.charAt(0).toLowerCase()+t.slice(1);});
   var extra=dos?dossierHtml(dos,D,vers):'';
@@ -2166,23 +2183,33 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   if(km)extra='<h4>'+(D.en?'Names and characteristics':'Benamingen en eigenschappen')+'</h4>'+km.map(function(k){var l=parseRefs(k[2],D.data);return blokje(D.en?k[1]:k[0],l.length,function(){return l.map(vers).join('');});}).join('')+extra;
   if(!sec&&dos&&dos.naam&&!list.length){
     var kopjes=[],zeldzaam=dos.noemt.length<=40;
-    D.data.forEach(function(b){((dos.delen||{})[b.code]||[]).forEach(function(d){
-      var uit=[];
+    var SCK=Object.create(null);
+    D.data.forEach(function(b,bi){((dos.delen||{})[b.code]||[]).forEach(function(d){
+      var uit=[],len=0,hits=0,bon=0;
       d[2].forEach(function(r){
         var l=dos.noemt.filter(function(v){return v.code===b.code&&v.c===r[0]&&v.a>=r[1]&&v.a<=r[2];});
+        len+=r[2]-r[1]+1;hits+=l.length;
+        /* verzen die zeggen wie of wat de term is ("hij is niet een Jood die het in het openbaar is") wegen zwaarder */
+        l.forEach(function(v){if(/\b(niet|geen|ware|waarlijk|inwendig|uitwendig|vlees|geest|geestelijk)\b/i.test(v.text||''))bon+=1.5;});
         l.forEach(function(v){
           var a=zeldzaam?Math.max(r[1],v.a-1):v.a,z=zeldzaam?Math.min(r[2],v.a+1):v.a,vorige=uit[uit.length-1];
           if(zeldzaam&&vorige&&vorige.c===v.c&&a<=vorige.z+1)vorige.z=Math.max(vorige.z,z);
           else uit.push({code:b.code,c:v.c,a:a,z:z,text:v.text});
         });
       });
-      if(uit.length)kopjes.push([D.en?d[1]:d[0],uit]);
+      if(uit.length){kopjes.push([D.en?d[1]:d[0],uit]);var kk=norm(schoonKop(D.en?d[1]:d[0]));SCK[kk]={sc:(hits+bon)/Math.sqrt(Math.max(len,4))+(norm(d[0]).indexOf(norm(dos.zoek&&dos.zoek[0]||'zzzz'))>=0?3:0),nt:bi>=39};}
     });});
     kopjes=aiSort(bundel(kopjes),D);
+    /* zonder AI: niet de eerste gedeelten van de Bijbel, maar de gedeelten waar de term het meest en het duidelijkst staat, uit Oude en Nieuwe Testament allebei */
+    if(!AISC&&kopjes.length>10){
+      var rk=function(x){return (SCK[norm(x[0])]||{sc:0}).sc;},ot=kopjes.filter(function(x){return !(SCK[norm(x[0])]||{}).nt;}),nt=kopjes.filter(function(x){return (SCK[norm(x[0])]||{}).nt;});
+      var keus=ot.slice().sort(function(a,b){return rk(b)-rk(a);}).slice(0,6).concat(nt.slice().sort(function(a,b){return rk(b)-rk(a);}).slice(0,6));
+      kopjes=kopjes.filter(function(x){return keus.indexOf(x)>=0;}).concat(kopjes.filter(function(x){return keus.indexOf(x)<0;}));
+    }
     if(kopjes.length){
-      var eerste=kopjes.slice(0,10),nm=eerste.slice(0,8).map(function(x){return x[0];});
-      return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+springbaar(samenZin(q,D)+nm.join(', ')+(kopjes.length>8?(D.en?' and more.':' en meer.'):'.'),nm)+'</p>'+
-        eerste.map(function(x){var meer=zeldzaam?[]:x[1].slice(3);return '<h4>'+h(x[0])+'</h4>'+(zeldzaam?x[1]:x[1].slice(0,3)).map(vers).join('')+(meer.length?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(x[1]);}).join('')+extra+'</div>';
+      var eerste=kopjes.slice(0,12),nm=eerste.slice(0,10).map(function(x){return x[0];});
+      return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+springbaar(samenZin(q,D)+nm.join(', ')+(kopjes.length>10?(D.en?' and more.':' en meer.'):'.'),nm)+'</p>'+
+        eerste.map(function(x){var meer=zeldzaam?[]:x[1].slice(3);return '<h4>'+h(x[0])+'</h4>'+(zeldzaam?x[1]:x[1].slice(0,3)).map(vers).join('')+(meer.length?blokje(D.en?'View all verses':'Bekijk alle verzen',x[1].length,function(){return x[1].map(vers).join('');}):'');}).join('')+extra+'</div>';
     }
   }
   /* Boven het antwoord staat de vraag zoals hij getypt is; de thema's blijven die van de vaste vraag. */
@@ -2236,10 +2263,18 @@ function aiTop(q){
 /* Vrije vraag: de drie gedeeltes die het best passen. Titel van het gedeelte (gewoon Nederlands) weegt 0,6, het beste vers erin 0,4.
    Lukt de AI niet (geen WebGPU), dan zoeken op woorden. */
 /* hedendaagse woorden -> woorden uit de Statenvertaling */
+function enkelvoud(w){
+  var r=[];if(w.length<5)return r;
+  if(/en$/.test(w)){var b=w.slice(0,-2);r.push(b);var m=/^(.*[^aeiou])([aeiou])([^aeiou])$/.exec(b);if(m)r.push(m[1]+m[2]+m[2]+m[3]);if(/([^aeiou])\1$/.test(b))r.push(b.slice(0,-1));}
+  else if(/s$/.test(w))r.push(w.slice(0,-1));
+  return r;
+}
 function woordGroepen(q,idx){
   return content(q).map(function(w){
     var o=Object.create(null),n=0;
     [w].concat(OUD[w]?OUD[w].split(' '):[]).forEach(function(x){forms(idx,x).forEach(function(f){o[f]=1;});if(idx.df[x])o[x]=1;});
+    /* een meervoud (joden) hoort bij zijn enkelvoud (Jood), en omgekeerd: ook die verzen noemen de term */
+    enkelvoud(w).forEach(function(x){if(idx.df[x]){o[x]=1;forms(idx,x).forEach(function(f){o[f]=1;});}});
     var l=Object.keys(o);l.forEach(function(f){n+=idx.df[f]||0;});
     var e=null;if(idx.syn&&idx.enw&&idx.syn[w])idx.syn[w].en.forEach(function(x){(e||(e=Object.create(null)))[x]=1;});if(idx.n2e&&idx.enw&&(idx.df[w]||0)<=120){var ks=[w].concat(idx.lad&&idx.lad[w]||[]);ks.forEach(function(k){(idx.n2e[k]||[]).slice(0,2).forEach(function(x){(e||(e=Object.create(null)))[x]=1;});});}
     /* Een Engels woord (reprobate) dat niet in de Nederlandse tekst staat maar wel in de KJV: zoek het woord zelf in de KJV-verzen. */
@@ -2260,30 +2295,45 @@ function dekking(groepen,woorden,idx,eng){
 }
 function kiesDelen(D,delen,sc,max,q,gewicht,spreid){
   var groepen=q&&D.idx?woordGroepen(q,D.idx):[],W=gewicht===undefined?0.05:gewicht;
-  var vi=0,di=0,alle=[];
+  var vi=0,di=0,alle=[],ntStart=D.idx.at&&D.idx.at['MAT.1.1']!==undefined?D.idx.at['MAT.1.1']:1e9;
   D.sv.forEach(function(b){
     var start=b.chapters.map(function(c){var s=vi;vi+=c.v.length;return s;});
     (delen[b.code]||[]).forEach(function(x){
-      var top=-1,beste=null,lex=0,titel=groepen.length?norm(x[0]).split(' '):[];
+      var top=-1,beste=null,lex=0,titel=groepen.length?norm(x[0]).split(' '):[],kand=[];
       x[2].forEach(function(r){for(var v=r[1];v<=r[2];v++){
-        var i=start[r[0]-1]+v-1,p=sc.verzen[i];
+        var i=start[r[0]-1]+v-1,p=sc.verzen[i],d=0;
         if(groepen.length){
           /* het vers met zijn buren: daar staan de woorden van de vraag vaak verdeeld */
           var woorden=titel.slice();for(var j=Math.max(i-1,start[r[0]-1]+r[1]-1);j<=Math.min(i+1,start[r[0]-1]+r[2]-1);j++)woorden=woorden.concat(D.idx.ver[j].k);
-          var d=dekking(groepen,woorden,D.idx,D.idx.enw?[D.idx.enw[i]]:null);if(d>lex)lex=d;p+=0.15*d;
+          d=dekking(groepen,woorden,D.idx,D.idx.enw?[D.idx.enw[i]]:null);if(d>lex)lex=d;p+=0.15*d;
         }
+        var eigen=groepen.length?dekking(groepen,D.idx.ver[i].k,D.idx,D.idx.enw?[D.idx.enw[i]]:null):0;
+        if(eigen>0){var kw=0,kt=' '+D.idx.ver[i].k.join(' ')+' ';['niet','geen','ware','waarlijk','inwendig','uitwendig','vlees','geest','geestelijk','verborgen','harten','openbaar'].forEach(function(z){if(kt.indexOf(' '+z+' ')>=0)kw++;});p+=0.05*Math.min(kw,3);}
+        kand.push({r:r,v:v,p:p,d:d,own:eigen});
         if(p>top){top=p;beste=[r,v];}
       }});
-      if(beste)alle.push({code:b.code,x:x,beste:beste,s:0.6*sc.delen[di]+0.4*(top)+W*lex});
+      var tr=0,bn=0,ln=0;x[2].forEach(function(r){ln+=r[2]-r[1]+1;});
+      kand.forEach(function(k){if(k.own>0){tr++;var tt=D.idx.ver[start[k.r[0]-1]+k.v-1];if(tt&&/(^| )(niet|geen|ware|waarlijk|inwendig|uitwendig|vlees|geest|geestelijk)( |$)/.test(tt.k.join(' ')))bn+=1.5;}});
+      /* bij gelijke dekking wint het gedeelte waar de term het meest en het duidelijkst staat */
+      var dens=groepen.length?Math.min(3,(tr+bn)/Math.sqrt(Math.max(ln,4))):0;
+      if(beste)alle.push({code:b.code,x:x,beste:beste,kand:kand,top:top,nt:vi>=ntStart,s:0.6*sc.delen[di]+0.4*(top)+W*lex+0.1*dens+(groepen.some(function(g){return titel.some(function(w){return g.o[w];});})||(q&&content(q).some(function(c){return c.length>=4&&!STOP[c]&&titel.some(function(w){return w.length>=4&&w.charAt(0)===c.charAt(0)&&afstand(c,w,2)<=2;});}))?0.25:0)});
       di++;
     });
   });
   alle.sort(function(a,b){return b.s-a.s;});
-  return alle.slice(0,max).filter(function(d){return d.s>alle[0].s-(spreid||0.04);}).map(function(d){
-    var r=d.beste[0],a=r[1],z=r[2];
-    if(z-a>14){a=Math.max(r[1],d.beste[1]-5);z=Math.min(r[2],a+11);}
-    return {code:d.code,c:r[0],a:a,z:z,text:'',kop:d.x[0],kopEn:d.x[1]};
+  /* alleen woorden (geen betekenis-score): uit Oude en Nieuwe Testament allebei de beste gedeelten, niet alleen het begin van de Bijbel */
+  if(groepen.length&&!sc.verzen.some(function(x){return x!==0;})&&alle.length){
+    var half=Math.ceil(max/2),oud=alle.filter(function(d){return !d.nt;}).slice(0,half),nieuw=alle.filter(function(d){return d.nt;}).slice(0,half);
+    alle=oud.concat(nieuw).sort(function(a,b){return b.s-a.s;});
+  }
+  /* per gedeelte de verzen die echt passen (hoogstens drie, in tekstvolgorde), niet het hele gedeelte */
+  var uit=[];
+  alle.slice(0,max).filter(function(d){return d.s>alle[0].s-(spreid||0.04);}).forEach(function(d){
+    var gek=d.kand.filter(function(k){return groepen.length?k.own>0&&k.p>=d.top-0.15:k.p>=d.top-0.03;}).sort(function(a,b){return b.p-a.p;}).slice(0,3);
+    if(!gek.length)gek=[{r:d.beste[0],v:d.beste[1]}];
+    gek.sort(function(a,b){return a.r[0]-b.r[0]||a.v-b.v;}).forEach(function(k){uit.push({code:d.code,c:k.r[0],a:k.v,z:k.v,text:'',kop:d.x[0],kopEn:d.x[1]});});
   });
+  return uit;
 }
 var BEGIN='PSA.119.105 MAT.7.7-8 JHN.3.16 MAT.11.28 2TI.3.16-17';
 function altijd(D){
@@ -2507,7 +2557,7 @@ function render(box){
       return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,8)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
         dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(view.getAttribute('data-stamp')!==stamp||!view.isConnected)return;
-        put(list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'',tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.'));
+        put((list.length||dos)&&!(fout&&list.begin&&!dos)?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):fout&&list.begin?bedoel(fout,D.en):'',tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.'));
       });
       });
     });
@@ -2581,7 +2631,7 @@ function zoekpagina(){
             return (th?vrij(D,th.rest.join(' '),10).then(function(rl){rl=(rl&&!rl.begin)?rl.filter(function(v){return v.kop;}):[];fixed=bouwThema(th,rl,q,D);return parseRefs(fixed[3],D.data);}):samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
         dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(key!==last)return;
-        blok.innerHTML=list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'<p class="kop">'+tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.')+'</p>';
+        blok.innerHTML=(list.length||dos)&&!(fout&&list.begin&&!dos)?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):fout&&list.begin?bedoel(fout,D.en):'<p class="kop">'+tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.')+'</p>';
       });
       });
     });
