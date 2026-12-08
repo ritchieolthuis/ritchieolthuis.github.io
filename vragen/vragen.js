@@ -1575,7 +1575,7 @@ function compleet(d,fixed,list,delen,data,idx){
   d.delen=koppel(bron,delen,vast);d.alle=delen;
   return d;
 }
-var OUD={liep:'wandelde wandelende wandelen',lopen:'wandelen wandelde',boot:'schip scheepje ark',schip:'schip scheepje',storm:'storm onweder',slaapt:'sliep slapende',sliep:'sliep slapende',
+var OUD={duivel:'satan duivel verzoeker boze',satan:'satan duivel verzoeker boze',duivels:'satan duivelen',verzoeker:'satan duivel',messias:'christus gezalfde',christus:'messias gezalfde',heilige:'heilige heiligen',liep:'wandelde wandelende wandelen',lopen:'wandelen wandelde',boot:'schip scheepje ark',schip:'schip scheepje',storm:'storm onweder',slaapt:'sliep slapende',sliep:'sliep slapende',
 reus:'goliath reus reuzen',ezel:'ezel ezelin',sprak:'sprak zeide spreken',talen:'taal spraak talen tongen',verschillende:'verwarde verwarren',vis:'vis walvis ingewand',buik:'buik ingewand',
 muren:'muur muren',vielen:'viel vielen',kind:'kind kindeken knechtje',tweeen:'delen doorsnijdt',sneed:'zwaard delen doorsnijdt',oven:'oven ovens',geworpen:'geworpen wierpen',
 heuvel:'berg',klom:'klom opgeklommen',veranderde:'geworden veranderd',veranderd:'geworden werd',sterk:'kracht sterk',haar:'haar haarlokken',blind:'blind niet zag',weg:'weg',
