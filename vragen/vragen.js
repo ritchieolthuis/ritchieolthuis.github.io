@@ -573,7 +573,8 @@ function tweeNamen(q,D,delen,src,ver){
   var naam=namen.map(function(x){return x.charAt(0).toUpperCase()+x.slice(1);}),en=D.en;
   var rij=naam.slice(0,-1).join(', ')+(en?' and ':' en ')+naam[naam.length-1];
   var codes=D.sv.map(function(b){return b.code;});
-  function vers(v){
+  function vers(v,ex){
+    if(!(ex&&typeof ex==='object'&&!Array.isArray(ex)))ex=null;
     var i=codes.indexOf(v.code),c=src[i]&&src[i].chapters[v.c-1],t=c&&c.v.slice(v.a-1,v.z).join(' ')||v.text;
     return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((en?D.data:D.sv)[i].name+' '+v.c+':'+v.a+(v.z>v.a?'-'+v.z:''))+'</b><span>'+markeer(t,namen)+'</span></a>';
   }
@@ -2115,14 +2116,17 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   try{if(D.idx&&!(dos&&dos.naam))Object.keys(geel).slice().forEach(function(w){if(w.length<4)return;(eigennaam(w,D.idx)?groep(w,D.idx):vormenVan(w,D.idx,true)).forEach(function(x){if(x&&x.length>2&&!STOP[x])geel[x]=1;});});}catch(e){}
   var kop=fixed?fixed[D.en?1:0]:q.charAt(0).toUpperCase()+q.slice(1).replace(/\??$/,VRAAGWOORD.test(norm(q))?'?':'');
   if(!fixed)kop=kop.split(' ').map(function(w,i){return i&&eigennaam(w,D.idx)?w.charAt(0).toUpperCase()+w.slice(1):w;}).join(' ');
-  function vers(v){
+  function vers(v,ex){
+    if(!(ex&&typeof ex==='object'&&!Array.isArray(ex)))ex=null;
     var i=codes.indexOf(v.code),c=src[i]&&src[i].chapters[v.c-1],t=c&&c.v.slice(v.a-1,v.z).join(' ')||v.text;
     var at=v.c+':'+v.a+(v.z>v.a?'-'+v.z:'');
-    var gl=geel;if(v.hl&&v.hl.length){gl=Object.create(null);Object.keys(geel).forEach(function(x){gl[x]=1;});v.hl.forEach(function(x){gl[x]=1;});}
+    var gl=geel;if((v.hl&&v.hl.length)||ex){gl=Object.create(null);Object.keys(geel).forEach(function(x){gl[x]=1;});(v.hl||[]).forEach(function(x){gl[x]=1;});if(ex)Object.keys(ex).forEach(function(x){gl[x]=1;});}
     return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((D.en?D.data:D.sv)[i].name+' '+at)+'</b><span>'+(v.run&&v.run.length>1?markeerRun(t,gl,v.run):markeer(t,gl))+'</span></a>';
   }
   /* Onder elk deelonderwerp: eerst de verzen die bij de vraag passen, daarachter alle verzen van dat gedeelte. */
-  function heel(l,filt){
+  /* bij een vaste vraag worden ook de woorden van de kop geel in de verzen eronder (Als de Zoon van God: Zoon, God) */
+  function kopw(t){if(!fixed)return null;var o=Object.create(null),n=0;content(t).forEach(function(w){if(w.length>2&&!STOP[w]){o[w]=1;n++;}});return n?o:null;}
+  function heel(l,filt,hk){
     if(list&&list.lit)return '';
     if(!D.delen||!D.idx)return '';
     var uit=[],had=Object.create(null),getoond=0;
@@ -2132,12 +2136,12 @@ function antwoord(q,fixed,list,D,src,ver,dos){
     });});
     /* bij een vrije vraag staan onder "Bekijk alle verzen" alleen de verzen die de term echt noemen */
     if(filt)uit=uit.filter(function(v){return (v.k||[]).some(function(w){return geel[w]||(w.charAt(w.length-1)==='s'&&geel[w.slice(0,-1)]);});});
-    return uit.length>getoond?blokje(D.en?'View all verses':'Bekijk alle verzen',uit.length,function(){return uit.map(vers).join('');}):'';
+    return uit.length>getoond?blokje(D.en?'View all verses':'Bekijk alle verzen',uit.length,function(){return uit.map(function(v){return vers(v,hk);}).join('');}):'';
   }
   var sec=fixed&&SECTIES[fixed[0]];
   var i18=D.en?1:0,delen=sec?sec.map(function(x){return [x[i18],parseRefs(x[2],D.data)];}):list[0]&&list[0].kop?list.map(function(v){return [D.en?v.kopEn:v.kop,[v]];}):perDeel(list,D.data).map(function(g){return [g[i18],g[2]];});
   delen=bundel(delen);if(!sec)delen=aiSort(delen,D);
-  var rows=delen.map(function(d){var lang=false,meer=lang?d[1].slice(5):[];return '<h4>'+h(d[0])+'</h4>'+(lang?d[1].slice(0,5):d[1]).map(vers).join('')+(lang?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(d[1],!fixed);}).join('');
+  var rows=delen.map(function(d){var lang=false,meer=lang?d[1].slice(5):[];var hk=kopw(d[0]);return '<h4>'+h(d[0])+'</h4>'+(lang?d[1].slice(0,5):d[1]).map(function(v){return vers(v,hk);}).join('')+(lang?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(d[1],!fixed,hk);}).join('');
   var koppen=delen.map(function(d){return d[0];});
   if(!sec&&!(list[0]&&list[0].kop))koppen=koppen.map(function(t){return /^(Oude|Old)/.test(t)?(D.en?'the ':'het ')+t:t.charAt(0).toLowerCase()+t.slice(1);});
   var extra=dos?dossierHtml(dos,D,vers):'';
