@@ -138,7 +138,7 @@ var Q=[
 ['Wat is de opstanding?','What is the resurrection?','opstanding|resurrection',''],
 ['Wat is de hemelvaart?','What is the ascension?','hemelvaart|ascension',''],
 ['Wat is Pinksteren?','What is Pentecost?','pinksteren|pentecost',''],
-['Wat zegt de Bijbel over homoseksualiteit?','What does the Bible say about homosexuality?','homoseksualiteit|homoseksueel|homofilie|homo|homosexuality|gay',''],
+['Wat zegt de Bijbel over homoseksualiteit?','What does the Bible say about homosexuality?','homoseksualiteit|homoseksueel|homoseksuelen|homofilie|homofiel|homofielen|homo|homos|lesbisch|lesbienne|lesbian|homosexuality|homosexual|gay',''],
 ['Mag ik varkensvlees eten?','May I eat pork?','varkensvlees|varken|zwijn|pork',''],
 ['Wat zegt de Bijbel over zelfmoord?','What does the Bible say about suicide?','zelfmoord|zelfdoding|suicide',''],
 ['Wat als ik depressief ben?','What if I am depressed?','depressief|depressie|somber|depressed|depression',''],
@@ -240,7 +240,7 @@ var STERK=[
 [/\b(geestesgaven|gaven)\b/,'Wat zijn de gaven van de Geest?'],
 [/\b(roken|drugs|smoking)\b/,'Wat zegt de Bijbel over roken en drugs?'],
 [/\b(opname|rapture)\b/,'Wat is de opname?'],
-[/\b(homoseksualiteit|homoseksueel|homo|gay)\b/,'Wat zegt de Bijbel over homoseksualiteit?'],
+[/\b(homoseksualiteit|homoseksueel|homoseksuelen|homofiel|homofielen|homo|homos|lesbisch|lesbienne|lesbian|gay)\b/,'Wat zegt de Bijbel over homoseksualiteit?'],
 [/\b(zelfmoord|zelfdoding|suicide)\b/,'Wat zegt de Bijbel over zelfmoord?'],
 [/\b(depressief|depressie)\b/,'Wat als ik depressief ben?'],
 [/\b(varkensvlees|pork)\b/,'Mag ik varkensvlees eten?'],
@@ -1790,7 +1790,9 @@ function bedoel(v,en){
   return '<div class="onk-antw onk-bedoel"><p>'+(en?'Did you mean: ':'Bedoel je: ')+v.keuzes.map(function(k){return '<button type="button" class="onk-bedoelk" data-bedoel="'+h(k.q)+'">'+h(hoofd(k.w))+'</button>';}).join(' ')+'</p></div>';
 }
 Q.forEach(function(it){if(!it[3]&&SECTIES[it[0]])it[3]=SECTIES[it[0]].map(function(x){return x[2];}).join(' ');});
-var API={antwoord:antwoord,onderwerpVan:onderwerp,context:context,combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q};
+/* Gevoelige vragen blijven beantwoordbaar als iemand ze zelf typt, maar worden nooit als voorbeeld of suggestie getoond (startpagina, lege zoekbalk). */
+var GEVOELIG=/homo|seks|zelfmoord|pedofiel|abortus|prostitu|hoer|incest|verkracht|suicid|gay|sexual|rape|abortion|masturbat|erotisch|naakt|ontucht|overspel|adultery|porno|lesbi|transgender|moord|murder|self.?harm/i;
+var API={antwoord:antwoord,onderwerpVan:onderwerp,context:context,combinatie:combinatie,verbeter:function(q,i){return verbeter(q,i);},kiesDelen:function(D,delen,sc,max,q,w){return kiesDelen(D,delen,sc,max,q,w);},aiTop:function(q){return aiTop(q);},volledig:volledig,compleet:compleet,onderwerp:onderwerp,koppel:koppel,naamUit:naamUit,dossier:dossier,SECTIES:SECTIES,related:related,norm:norm,content:content,curated:curated,suggest:suggest,parseRefs:parseRefs,buildIndex:buildIndex,search:search,Q:Q.filter(function(it){return !GEVOELIG.test(it[0]+' '+it[1]);})};
 if(typeof module!=='undefined'&&module.exports){module.exports=API;return;}
 if(!G||G.__onkVragen)return;G.__onkVragen=API;
 
@@ -2411,7 +2413,7 @@ function render(box){
       var tv0=telVraag(inp.value.trim(),D,src,ver);if(tv0){if(view.getAttribute('data-stamp')===stamp)put(tv0);return;}
       if(onz){var tw0=termWoorden(q,D.idx);if(!tw0.length||!metAlle(tw0.map(function(x){return groep(x,D.idx);}),D.idx).length){if(view.getAttribute('data-stamp')===stamp)put('',tx('Welke vraag bedoel je? Kies hieronder, of typ je hele vraag.','Which question do you mean? Pick one below, or type your full question.'));return;}fixed=null;}
       var bvs=boekVoorstel(inp.value.trim(),D);if(bvs){if(view.getAttribute('data-stamp')===stamp)view.innerHTML='<div class="onk-vq-kop">'+tx('Welk boek bedoel je?','Which book do you mean?')+'</div>'+bvs.map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');return;}
-      var ov=onvolledig(inp.value.trim(),D,O);if(ov){if(view.getAttribute('data-stamp')===stamp)view.innerHTML='<div class="onk-vq-kop">'+tx('Wie bedoel je?','Who do you mean?')+'</div>'+ov.map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');return;}
+      var ov=fixed&&dekt(inp.value.trim(),fixed)?null:onvolledig(inp.value.trim(),D,O);if(ov){if(view.getAttribute('data-stamp')===stamp)view.innerHTML='<div class="onk-vq-kop">'+tx('Wie bedoel je?','Who do you mean?')+'</div>'+ov.map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');return;}
       var l=lees(inp.value.trim(),D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
       return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(inp.value.trim(),D,src,ver);if(tv){if(view.getAttribute('data-stamp')===stamp)put(tv);return;}var bv=boekVraag(inp.value.trim(),D,delen,src,ver);if(bv){if(view.getAttribute('data-stamp')===stamp)put(bv);return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(view.getAttribute('data-stamp')===stamp)put(tw);return;}var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
@@ -2481,7 +2483,7 @@ function zoekpagina(){
     return Promise.all([load(),bron(ver),loadOnd(),loadDelen()]).then(function(r){
       var D=r[0],src=r[1],O=r[2];D.delen=r[3];
       var bvs=boekVoorstel(q,D);if(bvs){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Welk boek bedoel je?','Which book do you mean?')+'</p><div class="ondlijst">'+bvs.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
-      var ov=onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
+      var ov=fixed&&dekt(q,fixed)?null:onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
       var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
       return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=fixed&&/^(wie|who) (is|was) /.test(norm(q))?null:boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var th=(!fixed||!dekt(q,fixed))?deelThema(q):null;if(th)fixed=null;var samen=th?[]:context(q,D,delen);if(samen.length)fixed=null;var dos=th?null:samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
