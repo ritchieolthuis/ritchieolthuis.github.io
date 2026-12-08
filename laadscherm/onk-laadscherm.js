@@ -55,7 +55,7 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
   function iconSize(){var w=innerWidth,h=innerHeight;return Math.max(72,w>h?120*h/900:96*h/844)}
   function shell(){
     if(o) return; t0=Date.now();
-    o=document.createElement("div"); o.id="onk-lds";
+    o=document.getElementById("onk-lds")||document.createElement("div"); o.id="onk-lds";
     o.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:2147483600;background:"+BG[KEY0]+";opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)";
     (document.body||document.documentElement).appendChild(o);
     /* Zolang het scherm open is: geen herlaad door een nieuwe service worker en geen stille login-omweg (die wacht op __onkLdsOpen). Anders start het scherm opnieuw. */

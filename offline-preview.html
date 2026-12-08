@@ -25,7 +25,7 @@ var seen=0,nw=Date.now();try{seen=+localStorage.getItem("onk-lds-seen")||0;local
 if(seen&&nw-seen<20000)first=false;
 try{var ms=function(){try{localStorage.setItem("onk-lds-seen",String(Date.now()))}catch(e){}};addEventListener("pagehide",ms);document.addEventListener("visibilitychange",function(){if(document.hidden)ms()});setInterval(ms,10000)}catch(e){}
 R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
-}catch(e){}return R}var R=window.__onkLds=onkLdsDecide();if(R.show){var s=document.createElement("style");s.id="onk-lds-pre-st";s.textContent="html:not(#a):not(#b){background:"+R.bg+"!important}#onk-splash{visibility:hidden!important}";(document.head||document.documentElement).appendChild(s)}})();</script>
+}catch(e){}return R}var R=window.__onkLds=onkLdsDecide();if(R.show){var s=document.createElement("style");s.id="onk-lds-pre-st";s.textContent="html:not(#a):not(#b){background:"+R.bg+"!important}#onk-splash{visibility:hidden!important}";(document.head||document.documentElement).appendChild(s);var ov=document.createElement("div");ov.id="onk-lds";ov.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:2147483600;background:"+(R.key==="wit"?"#29546C":R.bg)+";opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)";document.documentElement.appendChild(ov)}})();</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Bijbel online lezen — 100% gratis, Statenvertaling, HSV, NBG &amp; KJV | De Samenkomst</title>
     <meta name="application-name" content="De Bijbel Online" />
@@ -149,8 +149,8 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="./bible.js?v=20261208s1"></script>
-    <link rel="stylesheet" crossorigin href="./bible.css?v=20261208s1">
+    <script type="module" crossorigin src="./bible.js?v=20261208s2"></script>
+    <link rel="stylesheet" crossorigin href="./bible.css?v=20261208s2">
   <style id="onk-splash-css">
 #onk-splash{--ic:clamp(60px,17.7vmin,120px);--lg:clamp(96px,30vmin,170px);--fl:clamp(7px,2.2vmin,14px);display:none;position:fixed;top:0;left:0;right:0;bottom:0;inset:0;z-index:2147483000;background:#f4f6f7;color-scheme:light;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;-webkit-text-size-adjust:100%;animation:onk-sp-out .3s ease-in 12s forwards}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){#onk-splash{--ic:96px;--lg:150px;--fl:12px}}
@@ -188,7 +188,7 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
 @media (prefers-reduced-motion:reduce){#onk-splash .tip{animation-duration:.01s}}
 </style>
 <script>try{var _ss=sessionStorage.getItem('onk-sp-s');sessionStorage.setItem('onk-sp-s','1');if(!_ss||/[?&]tip=/.test(location.search)){document.documentElement.className+=' onk-sp'}}catch(e){document.documentElement.className+=' onk-sp'}</script>
-<script src="/laadscherm/onk-laadscherm.js?v=20261208s1"></script>
+<script src="/laadscherm/onk-laadscherm.js?v=20261208s2"></script>
 </head>
   <body>
 <div id="onk-splash" aria-hidden="true"><img class="i" alt=""><div class="f"><small></small><img class="s" alt=""></div></div>
