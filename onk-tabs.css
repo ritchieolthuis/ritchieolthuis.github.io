@@ -180,4 +180,4 @@ nav.onk-tabbar{view-transition-name:onk-tabbar}
 ::view-transition-group(onk-tabbar){animation:none}
 
 /*onk-statusbalk-dim*/
-@media (display-mode:standalone){html:has(.onk-more-bg)::before,html:has(.fixed.inset-0[class*="bg-black"])::before{background:color-mix(in srgb,var(--header,#29546C) 72%,#000)!important}}
+@media (display-mode:standalone) and (pointer:coarse){html:has(.onk-more-bg)::before,html:has(.fixed.inset-0[class*="bg-black"])::before{background:color-mix(in srgb,var(--header,#29546C) 72%,#000)!important}}

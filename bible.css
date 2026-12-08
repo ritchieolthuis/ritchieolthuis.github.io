@@ -2914,7 +2914,7 @@ div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:none!importa
 html.onk-focus-tel div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"],html.onk-focus div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:none!important}
 
 /*onk-statusbalk*/
-@media (display-mode:standalone){html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--header,#29546C);z-index:25;pointer-events:none}}
+@media (display-mode:standalone) and (pointer:coarse){html::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--header,#29546C);z-index:25;pointer-events:none}}
 
 /*onk-paginawissel*/
 @view-transition{navigation:auto}
@@ -2927,4 +2927,4 @@ nav.onk-tabbar{view-transition-name:onk-tabbar}
 .bible-verse-flow sup.bible-selection{padding-bottom:calc(var(--onk-f,17px) * .34 + 6px)!important;padding-top:max(0px,calc(var(--onk-f,17px) * 1.06 - 21.3px))!important}
 
 /*onk-statusbalk-dim*/
-@media (display-mode:standalone){html:has(.onk-more-bg)::before,html:has(.fixed.inset-0[class*="bg-black"])::before{background:color-mix(in srgb,var(--header,#29546C) 72%,#000)!important}}
+@media (display-mode:standalone) and (pointer:coarse){html:has(.onk-more-bg)::before,html:has(.fixed.inset-0[class*="bg-black"])::before{background:color-mix(in srgb,var(--header,#29546C) 72%,#000)!important}}
