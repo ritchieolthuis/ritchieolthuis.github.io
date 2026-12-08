@@ -70,6 +70,7 @@ var Q=[
 ['Wat als ik verdrietig ben?','What if I am sad?','verdriet|verdrietig|rouw|troost|somber|sad|grief|comfort','PSA.34.19 MAT.5.4 MAT.11.28-30 2CO.1.3-4 REV.21.4 PSA.147.3'],
 ['Wat gebeurt er na de dood?','What happens after death?','dood|sterven|sterf|death|die','JHN.11.25-26 LUK.23.43 PHP.1.21-23 1TH.4.13-17 HEB.9.27 REV.20.12'],
 ['Wat is de hemel?','What is heaven?','hemel|heaven','JHN.14.2-3 PHP.3.20 REV.21.1-4 MAT.6.19-20 2CO.5.1'],
+['Is de hel eeuwig?','Is hell eternal?','hel|hell|poel|gehenna;eeuwig|eeuwige|eeuwigheid|eternal|everlasting|forever|duren|duurt','MAT.25.41 MAT.25.46 MRK.9.43-48 2TH.1.9 JUD.1.6-7 REV.14.10-11 REV.20.10 REV.20.14-15 DAN.12.2'],
 ['Wat is de hel?','What is hell?','hel|hell|bestaat|exist','MAT.10.28 MRK.9.43-48 MAT.25.41 LUK.16.22-24 REV.20.14-15'],
 ['Wanneer komt Jezus terug?','When will Jesus return?','terug|wederkomst|wederkomen|return|coming;jezus|jesus|christus|christ|hij|wederkomst','MAT.24.36 MAT.24.42-44 ACT.1.11 1TH.4.16-17 1TH.5.2 REV.22.12'],
 ['Wat is de doop?','What is baptism?','doop|dopen|gedoopt|baptism|baptized','MAT.28.19 MRK.16.16 ACT.2.38 ACT.8.36-38 ROM.6.3-4 1PE.3.21'],
@@ -344,7 +345,8 @@ function opTerm(q){
   }
   return null;
 }
-function curated(q){if(/\b(engel|aartsengel|angel|archangel) michael\b/.test(norm(q)))return vast('Wie is Michaël?');return intentVraag(q)||bredePersoonsVraag(q)||gescoord(q)||verhaal(q)||sterk(q)||opTerm(q);}
+function curated(q){var r=curated0(q);if(!r&&/\b(echter|toch|eigenlijk|gewoon|dan|dus|maar)\b/i.test(q)){var q2=q.replace(/\b(echter|toch|eigenlijk|gewoon|dan|dus|maar)\b/gi,' ').replace(/\s+/g,' ').replace(/\s+\?/,'?').trim();if(q2&&q2!==q)r=curated0(q2);}return r;}
+function curated0(q){if(/\b(engel|aartsengel|angel|archangel) michael\b/.test(norm(q)))return vast('Wie is Michaël?');return intentVraag(q)||bredePersoonsVraag(q)||gescoord(q)||verhaal(q)||sterk(q)||opTerm(q);}
 function gescoord(q){
   var best=null,s=0;
   Q.forEach(function(it){var c=curatedScore(it,q);if(c>s){s=c;best=it;}});
@@ -413,7 +415,7 @@ var ENB='genesis|exodus|leviticus|numbers|deuteronomy|joshua|judges|ruth|1 samue
 /* Een vraag met twee thema's ("is elke homo verworpen?"): voor elk thema de verzen van de Bijbel zelf, zonder ja of nee.
    Het thema dat een vaste vraag kent (homoseksualiteit) komt met zijn eigen kopjes; wat overblijft (verworpen) wordt gewoon gezocht, met de lading van het woord. */
 var LOS=/^(elke|elk|elkeen|iedere|ieder|iedereen|alle|alles|een|het|de|dat|dit|die|deze|ook|zijn|zijn|is|zijn|wordt|worden|word|ben|bent|er|je|jij|ik|wij|we|kan|kun|mag|moet|zal|zou|each|every|everyone|all|any|is|are|be|can|a|an|the|does|do|will|would|should)$/;
-function deelThema(q){
+function deelThema(q,D){
   if(VRAAGWOORD.test(norm(q))&&/^(wie|who|waar|where|wanneer|when)\b/.test(norm(q)))return null;
   var w=content(q),best=null,bs=0;
   Q.forEach(function(it){
@@ -421,8 +423,10 @@ function deelThema(q){
     var groups=it[2].split(';');if(groups.length!==1)return;
     var alts=groups[0].split('|'),hit=w.filter(function(x){return alts.indexOf(x)>=0;});
     if(!hit.length)return;
-    var rest=w.filter(function(x){return alts.indexOf(x)<0&&!LOS.test(x)&&!STOP[x];});
+    var rest=w.filter(function(x){return alts.indexOf(x)<0&&!LOS.test(x)&&!STOP[x]&&(!D||!D.idx||(D.idx.df[x]||0)<=150);});
     if(!rest.length)return;
+    /* Is het woord van de vaste vraag algemeen (geest) en het andere woord zeldzaam (verworpen), dan is het zeldzame het thema: vrij zoeken met beide woorden. */
+    if(D&&D.idx){var hd=Math.min.apply(null,hit.map(function(x){return D.idx.df[x]||0;})),rd=Math.min.apply(null,rest.map(function(x){return D.idx.df[x]||0;}));if(hd>150&&rd<hd)return;}
     var sc=hit.length*10+(it[0].indexOf('Wat zegt de Bijbel over')===0?1:0);
     if(sc>bs){bs=sc;best={it:it,rest:rest};}
   });
@@ -1086,6 +1090,13 @@ De satan voer in hem~Satan entered him~LUK.22.3-4 JHN.13.2 JHN.13.27
 Het verraad~The betrayal~MAT.26.14-16
 De zoon des verderfs~The son of perdition~JHN.17.12
 Zijn einde~His end~MAT.27.3-5 ACT.1.16-20
+#Is de hel eeuwig?
+Het eeuwige vuur~The eternal fire~MAT.25.41 MAT.25.46
+Het vuur dat niet uitgeblust wordt~The fire that is not quenched~MRK.9.43-48
+Eeuwig verderf~Everlasting destruction~2TH.1.9 JUD.1.6-7
+De rook van hun pijniging~The smoke of their torment~REV.14.10-11
+De poel des vuurs~The lake of fire~REV.20.10 REV.20.14-15
+De opstanding ten eeuwigen smaad~Awake to everlasting contempt~DAN.12.2
 #Heeft Judas Jezus verraden?
 De afspraak~The agreement~MAT.26.14-16
 In Gethsémané~In Gethsemane~MAT.26.47-50 LUK.22.47-48 JHN.18.2-5
@@ -2301,7 +2312,7 @@ function json(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);re
 var TALEN={nl:'/data/sv.json',en:'/data/kjv.json'};
 function load(){
   var en=isEn(),key=en?'en':'nl';
-  if(!cache[key])cache[key]=Promise.all([json(TALEN[key]),json('/data/sv.json'),json('/vragen/lading.json?v=3').catch(function(){return {};}),en?Promise.resolve(null):json('/data/kjv.json').catch(function(){return null;})]).then(function(r){var ix=buildIndex(r[0]);ix.lad=r[2][key]||null;ix.n2e=en?null:(r[2].n2e||null);
+  if(!cache[key])cache[key]=Promise.all([json(TALEN[key]),json('/data/sv.json'),json('/vragen/lading.json?v=5').catch(function(){return {};}),en?Promise.resolve(null):json('/data/kjv.json').catch(function(){return null;})]).then(function(r){var ix=buildIndex(r[0]);ix.lad=r[2][key]||null;ix.n2e=en?null:(r[2].n2e||null);
     /* De Engelse woorden per vers (KJV) naast de Nederlandse: de lading van een woord loopt ook via de andere taal (verworpen = reprobate, Rom 1:28 in de KJV). */
     if(r[3]){ix.enw=new Array(ix.ver.length);r[3].forEach(function(b){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){var i=ix.at[b.code+'.'+(ci+1)+'.'+(vi+1)];if(i!==undefined){var o=Object.create(null);norm(t).split(' ').forEach(function(w){o[w]=1;});ix.enw[i]=o;}});});});}
     return {en:en,data:r[0],sv:r[1],idx:ix};}).catch(function(e){delete cache[key];throw e;});
@@ -2456,6 +2467,7 @@ function decorate(box){
 }
 /* ---------- zoekpagina /zoeken/: is de invoer een vraag, dan de verzen bij de vraag tonen ---------- */
 function zoekpagina(){
+  var FQ={},PR={};
   var inp=document.getElementById('q'),sam=document.getElementById('samenvat'),anker=document.getElementById('boekenBlok');
   if(!inp||!sam||!anker)return;
   var blok=document.createElement('div');blok.id='onkVraag';blok.className='lijst';blok.hidden=true;
@@ -2470,8 +2482,10 @@ function zoekpagina(){
     var fixed=curated(q);
     /* Een herkende intentie mag ook een natuurlijk zoekfragment activeren ("God werd mens"),
        ook als de gebruiker geen vraagwoord of vraagteken typt. */
-    var vraag=!!q&&!(tab&&tab.classList.contains('on'))&&(!!fixed||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)));
+    var vraag=!!q&&!(tab&&tab.classList.contains('on'))&&(!!fixed||FQ[q]||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)));
     var key=vraag?q+'|'+versie()+'|'+isEn():'';
+    /* Een aangehaalde tekst zonder vraagwoord ("Tot hem echter die niet werkt"): kijken of de woorden samen in een vers staan; zo ja, dan is het een vraag naar dat vers. */
+    if(!vraag&&q&&!PR[q]&&q.split(/\s+/).length>=4){PR[q]=1;load().then(function(D){if(citaat(D,q)){FQ[q]=1;last=null;toon();}}).catch(function(){});}
     if(key===last)return;last=key;
     document.documentElement.classList.toggle('onk-vraag',vraag);blok.hidden=!vraag;
     if(!vraag)return;
@@ -2486,7 +2500,7 @@ function zoekpagina(){
       var ov=fixed&&dekt(q,fixed)?null:onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
       var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=fixed&&/^(wie|who) (is|was) /.test(norm(q))?null:boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var th=(!fixed||!dekt(q,fixed))?deelThema(q):null;if(th)fixed=null;var samen=th?[]:context(q,D,delen);if(samen.length)fixed=null;var dos=th?null:samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=fixed&&/^(wie|who) (is|was) /.test(norm(q))?null:boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var th=(!fixed||!dekt(q,fixed))?deelThema(q,D):null;if(th)fixed=null;var samen=th?[]:context(q,D,delen);if(samen.length)fixed=null;var dos=th?null:samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
             return (th?vrij(D,th.rest.join(' '),10).then(function(rl){rl=(rl&&!rl.begin)?rl.filter(function(v){return v.kop;}):[];fixed=bouwThema(th,rl,q,D);return parseRefs(fixed[3],D.data);}):samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
         dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(key!==last)return;
