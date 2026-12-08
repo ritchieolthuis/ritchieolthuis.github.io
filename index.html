@@ -13,8 +13,13 @@ if(v){R.forced=true;R.show=true;return R}
 /* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
-var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=sessionStorage.getItem("onk-lds-first")!=="1"&&sessionStorage.getItem("onk-sp-s")!=="1";sessionStorage.setItem("onk-lds-first","1")}catch(e){var now=Date.now(),last=0;try{last=+localStorage.getItem("onk-lds-t")||0;first=now-last>1800000;if(first)localStorage.setItem("onk-lds-t",String(now))}catch(e){}}
-R.show=t==="navigate"&&first&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
+var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=sessionStorage.getItem("onk-lds-first")!=="1"&&sessionStorage.getItem("onk-sp-s")!=="1";sessionStorage.setItem("onk-lds-first","1")}catch(e){first=false}
+/* Een andere pagina van de site (zelfde herkomst) of net nog bezig (minder dan 20 s geleden): nooit opnieuw tonen, ook niet als de sessie leeg is. */
+var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+var seen=0,nw=Date.now();try{seen=+localStorage.getItem("onk-lds-seen")||0;localStorage.setItem("onk-lds-seen",String(nw))}catch(e){}
+if(seen&&nw-seen<20000)first=false;
+try{var ms=function(){try{localStorage.setItem("onk-lds-seen",String(Date.now()))}catch(e){}};addEventListener("pagehide",ms);document.addEventListener("visibilitychange",function(){if(document.hidden)ms()});setInterval(ms,10000)}catch(e){}
+R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
 }catch(e){}return R}var R=window.__onkLds=onkLdsDecide();if(R.show){var s=document.createElement("style");s.id="onk-lds-pre-st";s.textContent="html:not(#a):not(#b){background:"+R.bg+"!important}#onk-splash{visibility:hidden!important}";(document.head||document.documentElement).appendChild(s)}})();</script>
     <script>/* onk-tijdlijn-redirect: de tijdlijn en artikelen hebben één adres, /tijdlijn/#feed/... */
     (function(){try{var h=location.hash;if(!/^#feed(\/|$)/.test(h))return;var p=location.pathname;
@@ -181,9 +186,9 @@ R.show=t==="navigate"&&first&&!sso&&!/[?#&](code|access_token|error)=/.test(loca
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="./bible.js?v=20261204g"></script>
+    <script type="module" crossorigin src="./bible.js?v=20261208q7"></script>
     <script src="./push.js?v=3" defer></script>
-    <link rel="stylesheet" crossorigin href="./bible.css?v=20261204g">
+    <link rel="stylesheet" crossorigin href="./bible.css?v=20261208q7">
   <style id="onk-splash-css">
 #onk-splash{--ic:clamp(60px,17.7vmin,120px);--lg:clamp(96px,30vmin,170px);--fl:clamp(7px,2.2vmin,14px);display:none;position:fixed;top:0;left:0;right:0;bottom:0;inset:0;z-index:2147483000;background:#f4f6f7;color-scheme:light;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;-webkit-text-size-adjust:100%;animation:onk-sp-out .3s ease-in 12s forwards}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){#onk-splash{--ic:96px;--lg:150px;--fl:12px}}

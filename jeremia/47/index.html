@@ -13,8 +13,13 @@ if(v){R.forced=true;R.show=true;return R}
 /* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
-var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=sessionStorage.getItem("onk-lds-first")!=="1"&&sessionStorage.getItem("onk-sp-s")!=="1";sessionStorage.setItem("onk-lds-first","1")}catch(e){var now=Date.now(),last=0;try{last=+localStorage.getItem("onk-lds-t")||0;first=now-last>1800000;if(first)localStorage.setItem("onk-lds-t",String(now))}catch(e){}}
-R.show=t==="navigate"&&first&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
+var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=sessionStorage.getItem("onk-lds-first")!=="1"&&sessionStorage.getItem("onk-sp-s")!=="1";sessionStorage.setItem("onk-lds-first","1")}catch(e){first=false}
+/* Een andere pagina van de site (zelfde herkomst) of net nog bezig (minder dan 20 s geleden): nooit opnieuw tonen, ook niet als de sessie leeg is. */
+var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+var seen=0,nw=Date.now();try{seen=+localStorage.getItem("onk-lds-seen")||0;localStorage.setItem("onk-lds-seen",String(nw))}catch(e){}
+if(seen&&nw-seen<20000)first=false;
+try{var ms=function(){try{localStorage.setItem("onk-lds-seen",String(Date.now()))}catch(e){}};addEventListener("pagehide",ms);document.addEventListener("visibilitychange",function(){if(document.hidden)ms()});setInterval(ms,10000)}catch(e){}
+R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
 }catch(e){}return R}var R=window.__onkLds=onkLdsDecide();if(R.show){var s=document.createElement("style");s.id="onk-lds-pre-st";s.textContent="html:not(#a):not(#b){background:"+R.bg+"!important}#onk-splash{visibility:hidden!important}";(document.head||document.documentElement).appendChild(s)}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Jeremia 47 — Over de Filistijnen (Statenvertaling online lezen)</title>
@@ -49,7 +54,7 @@ R.show=t==="navigate"&&first&&!sso&&!/[?#&](code|access_token|error)=/.test(loca
     />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Literata:ital,wght@0,400;0,600;1,400&family=Nunito:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Jeremia 47 — Over de Filistijnen","articleSection":"Jeremia","inLanguage":"nl","isPartOf":{"@type":"Book","name":"Jeremia","url":"https://deonlinebijbel.nl/jeremia/"},"mainEntityOfPage":"https://deonlinebijbel.nl/jeremia/47/","about":{"@type":"Thing","name":"Jeremia 47"},"publisher":{"@type":"Organization","name":"De Samenkomst","url":"https://desamenkomst.nl/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"De Bijbel online","item":"https://deonlinebijbel.nl/"},{"@type":"ListItem","position":2,"name":"Boeken","item":"https://deonlinebijbel.nl/boeken/"},{"@type":"ListItem","position":3,"name":"Jeremia","item":"https://deonlinebijbel.nl/jeremia/"},{"@type":"ListItem","position":4,"name":"Hoofdstuk 47","item":"https://deonlinebijbel.nl/jeremia/47/"}]}]}</script>
-<link rel="stylesheet" crossorigin href="../../bible.css?v=20261204g">
+<link rel="stylesheet" crossorigin href="../../bible.css?v=20261208q7">
 <style>
   #seo-fallback{font-family:Georgia,"Times New Roman",serif;line-height:1.75;color:#28323a;background:#f4f6f7;max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem}
   #seo-fallback a{color:#29546C}
@@ -164,7 +169,7 @@ setTimeout(end,10000)}catch(e){try{document.documentElement.className=document.d
 <p class="verse"><span class="vn">7</span>Hoe zoudt gij stil houden? De HEERE heeft toch aan het zwaard bevel gegeven; tegen Askelon en tegen de zeehaven, aldaar heeft Hij het besteld.</p>
 <!--versies--><h2>Jeremia 47 in andere vertalingen</h2><ul class="cols"><li><a href="https://deonlinebijbel.nl/herziene-statenvertaling/jeremia/47">Jeremia 47 in de Herziene Statenvertaling (HSV)</a></li><li><a href="https://deonlinebijbel.nl/nbg-1951/jeremia/47">Jeremia 47 in de NBG 1951 (NBG51)</a></li><li><a href="https://deonlinebijbel.nl/king-james-nederlands/jeremia/47">Jeremia 47 in de King James Version (KJV)</a></li></ul><div class="related"><strong>Verwante hoofdstukken:</strong> <a href="https://deonlinebijbel.nl/jeremia/46/">Jeremia 46</a><a href="https://deonlinebijbel.nl/jeremia/48/">Jeremia 48</a><a href="https://deonlinebijbel.nl/jeremia/45/">Jeremia 45</a><a href="https://deonlinebijbel.nl/jeremia/49/">Jeremia 49</a></div><a class="cta" href="https://deonlinebijbel.nl/jeremia/47/">Lees Jeremia 47 in de interactieve Bijbel &rarr;</a><nav class="pager"><a href="https://deonlinebijbel.nl/jeremia/46/">&larr; Vorige</a><a href="https://deonlinebijbel.nl/jeremia/48/">Volgende &rarr;</a></nav>
 </div>
-<script type="module" crossorigin src="../../bible.js?v=20261204g"></script>
+<script type="module" crossorigin src="../../bible.js?v=20261208q7"></script>
 <script>
   (function () {
     var tries = 0;

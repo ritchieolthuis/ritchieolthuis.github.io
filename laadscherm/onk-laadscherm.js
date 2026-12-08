@@ -25,8 +25,13 @@ if(v){R.forced=true;R.show=true;return R}
 /* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
-var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=sessionStorage.getItem("onk-lds-first")!=="1"&&sessionStorage.getItem("onk-sp-s")!=="1";sessionStorage.setItem("onk-lds-first","1")}catch(e){var now=Date.now(),last=0;try{last=+localStorage.getItem("onk-lds-t")||0;first=now-last>1800000;if(first)localStorage.setItem("onk-lds-t",String(now))}catch(e){}}
-R.show=t==="navigate"&&first&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
+var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=sessionStorage.getItem("onk-lds-first")!=="1"&&sessionStorage.getItem("onk-sp-s")!=="1";sessionStorage.setItem("onk-lds-first","1")}catch(e){first=false}
+/* Een andere pagina van de site (zelfde herkomst) of net nog bezig (minder dan 20 s geleden): nooit opnieuw tonen, ook niet als de sessie leeg is. */
+var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
+var seen=0,nw=Date.now();try{seen=+localStorage.getItem("onk-lds-seen")||0;localStorage.setItem("onk-lds-seen",String(nw))}catch(e){}
+if(seen&&nw-seen<20000)first=false;
+try{var ms=function(){try{localStorage.setItem("onk-lds-seen",String(Date.now()))}catch(e){}};addEventListener("pagehide",ms);document.addEventListener("visibilitychange",function(){if(document.hidden)ms()});setInterval(ms,10000)}catch(e){}
+R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
 }catch(e){}return R}/*LDS-DECIDE-END*/
 (function(){
   var q=new URLSearchParams(location.search),v=q.get("laadscherm"); if(v==="uit") return;
@@ -113,7 +118,7 @@ R.show=t==="navigate"&&first&&!sso&&!/[?#&](code|access_token|error)=/.test(loca
     };
     o.appendChild(frame);
     /* iPhone: de hoogte van het scherm klopt de eerste seconden soms niet (onderkant wit of blauw). Hoogte en breedte van het scherm en de animatie daarom steeds opnieuw vastzetten. */
-    function fit(){try{if(!o||!frame)return;var r=o.getBoundingClientRect(),vv=window.visualViewport,h=Math.max(r.height,innerHeight,document.documentElement.clientHeight,vv?vv.height:0,(navigator.standalone||matchMedia("(display-mode:standalone)").matches)?screen.height:0),w=Math.max(r.width,innerWidth,document.documentElement.clientWidth);o.style.height=h+"px";frame.style.height=h+"px";frame.style.width=w+"px"}catch(e){}}
+    function fit(){try{if(!o||!frame)return;if(navigator.standalone!==true){o.style.height="";frame.style.height="100%";frame.style.width="100%";return}var r=o.getBoundingClientRect(),vv=window.visualViewport,h=Math.max(r.height,innerHeight,document.documentElement.clientHeight,vv?vv.height:0,screen.height),w=Math.max(r.width,innerWidth,document.documentElement.clientWidth);o.style.height=h+"px";frame.style.height=h+"px";frame.style.width=w+"px"}catch(e){}}
     fit();[60,250,700,1500,3000,6000].forEach(function(ms){setTimeout(fit,ms)});var fitIv=setInterval(function(){if(closed||!o){clearInterval(fitIv);return}fit()},400);
     addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,200)});addEventListener("pageshow",fit);if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
     /* Komt het seizoensbestand niet binnen (slechte of wegvallende verbinding), dan na 4 s het witte scherm. */

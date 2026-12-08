@@ -1686,7 +1686,7 @@ function afstand(a,b,max){
 }
 function lijkt(w,idx){
   eigennaam(w,idx);
-  var max=w.length<=4?(w.length<4?0:1):w.length<=8?2:3,uit=[];
+  var max=w.length<=4?(w.length<4?0:1):w.length<=8?1:2,uit=[];
   idx.vocab.forEach(function(v){
     if(v.length<3||v.indexOf(' ')>=0)return;
     var s=0,d;
@@ -1708,11 +1708,13 @@ function lijkt(w,idx){
   uit.sort(function(a,b){return b.s-a.s;});
   return uit.slice(0,4).map(function(x){return x.w;});
 }
+/* gewone woorden (geen typfout, geen naam): nooit voorstellen of vervangen, bijvoorbeeld "echter" is niet "Esther" */
+var GEWOON={};('echter evenwel toch daarom dus namelijk immers tevens overigens trouwens bovendien derhalve hierom daarvoor daarna terwijl doordat omdat zodat hoewel indien tenzij nochtans slechts alleen eveneens bijvoorbeeld misschien waarschijnlijk meestal soms altijd nooit vaak zelfs reeds inmiddels ondertussen sinds ondanks tijdens tegenover zonder binnen buiten tussen vanwege wegens volgens betreffende want maar nog ook echt eigenlijk gewoon even toen dan nu hier daar erg veel weinig meer minder best beter goed slecht werkt werken werkte hem haar hen hun ons onze uw jouw mijn zijn however therefore moreover although whereas nevertheless thus hence indeed perhaps maybe always never often sometimes already meanwhile despite during without within between because since while though unless only also even just then than very much little more less better works worked work').split(' ').forEach(function(k){GEWOON[k]=1;});
 function verbeter(q,idx){
   var woorden=norm(q).split(' ');
   for(var i=woorden.length-1;i>=0;i--){
     var w=woorden[i];
-    if(w.length<3||STOP[w]||RAND[w]||OUD[w]||SYN[w]||/\d/.test(w)||TITEL.test(w+' x'))continue;
+    if(w.length<3||STOP[w]||RAND[w]||GEWOON[w]||OUD[w]||SYN[w]||/\d/.test(w)||TITEL.test(w+' x'))continue;
     if(idx.df[w]||vormenVan(w,idx).length){
       /* zeldzaam woord dat ook het begin van een veel vaker woord is ("nebu"): alleen voorstellen, niet vervangen */
       if(w.length<4||!(idx.df[w]<=2))continue;
@@ -1747,7 +1749,8 @@ function lees(q,idx){
   /* een verwijzing (genesis 1 vers 1, joh 3:16) of een boeknaam is nooit een typfout */
   if(/\d/.test(q)||(idx.boek&&norm(q).split(' ').some(function(w){return idx.boek[w];})))return {q:q,v:null};
   var v=curated(q)?null:verbeter(q,idx);
-  return v?{q:v.q,v:v}:{q:q,v:null};
+  /* nooit stilzwijgend de vraag veranderen: het antwoord hoort bij wat er staat; een mogelijke typfout wordt alleen voorgesteld (Bedoel je) */
+  return v?{q:q,v:v}:{q:q,v:null};
 }
 function bedoel(v,en){
   if(!v)return '';
@@ -1852,6 +1855,24 @@ function markeer(t,woorden){
     if(!(i%2))return d;
     var k=norm(d);
     return woorden[k]||(k.charAt(k.length-1)==='s'&&woorden[k.slice(0,-1)])?'<mark>'+d+'</mark>':d;
+  }).join('');
+}
+/* de aangehaalde woorden achter elkaar (bijv. "die niet werkt") als een geel blok, de rest zoals gewoonlijk */
+function markeerRun(t,woorden,run){
+  var parts=h(t).split(/([A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)*)/),n=run.length,s=-1,i,j;
+  for(i=1;i<parts.length&&s<0;i+=2){
+    var ok=true,at=i;
+    for(j=0;j<n;j++){if(at>=parts.length||norm(parts[at])!==run[j]){ok=false;break;}at+=2;}
+    if(ok)s=i;
+  }
+  if(s<0)return markeer(t,woorden);
+  var e=s+2*(n-1);
+  return parts.map(function(d,i){
+    if(i<s||i>e){
+      if(!(i%2))return d;var k=norm(d);
+      return woorden[k]||(k.charAt(k.length-1)==='s'&&woorden[k.slice(0,-1)])?'<mark>'+d+'</mark>':d;
+    }
+    return i===s?'<mark>'+parts.slice(s,e+1).join('')+'</mark>':'';
   }).join('');
 }
 function zoekwoorden(q,fixed,dos){
@@ -2023,7 +2044,7 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   function vers(v){
     var i=codes.indexOf(v.code),c=src[i]&&src[i].chapters[v.c-1],t=c&&c.v.slice(v.a-1,v.z).join(' ')||v.text;
     var at=v.c+':'+v.a+(v.z>v.a?'-'+v.z:'');
-    return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((D.en?D.data:D.sv)[i].name+' '+at)+'</b><span>'+markeer(t,geel)+'</span></a>';
+    return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((D.en?D.data:D.sv)[i].name+' '+at)+'</b><span>'+(v.run&&v.run.length>1?markeerRun(t,geel,v.run):markeer(t,geel))+'</span></a>';
   }
   /* Onder elk deelonderwerp: eerst de verzen die bij de vraag passen, daarachter alle verzen van dat gedeelte. */
   function heel(l){
@@ -2197,7 +2218,27 @@ var BEGIN='PSA.119.105 MAT.7.7-8 JHN.3.16 MAT.11.28 2TI.3.16-17';
 function altijd(D){
   return parseRefs(BEGIN,D.data);
 }
+/* Een aangehaalde tekst ("Tot hem echter die niet werkt"): de verzen met de langste reeks woorden achter elkaar die ook in de vraag staan.
+   Woorden die niet in deze vertaling staan (echter) tellen niet mee. Alleen bij een sterke treffer; anders blijft het gewone zoeken. */
+function citaat(D,q){
+  if(/\?\s*$/.test(q)||QWORD.test(q))return null;
+  var t=norm(q).split(' ').filter(Boolean);if(t.length<3)return null;
+  var bekend=t.filter(function(w){return D.idx.df[w];}).length;if(bekend<3)return null;
+  var best=0,uit=[],runs={};
+  D.idx.ver.forEach(function(v,vi){
+    var k=v.k,m=0,i,j,run,bi=0;
+    for(i=0;i<t.length;i++){for(j=0;j<k.length;j++){
+      if(t[i]!==k[j])continue;run=0;var inh=false;
+      while(i+run<t.length&&j+run<k.length&&t[i+run]===k[j+run]){if(!STOP[t[i+run]])inh=true;run++;}
+      if(inh&&run>m){m=run;bi=i;}
+    }}
+    if(m>best){best=m;uit=[vi];runs[vi]=t.slice(bi,bi+m);}else if(m===best&&m>0){uit.push(vi);runs[vi]=t.slice(bi,bi+m);}
+  });
+  if(best<3||best<Math.ceil(bekend/2)||uit.length>4)return null;
+  return uit.map(function(vi){var v=D.idx.ver[vi];return {code:v.code,c:v.c,a:v.a,z:v.z,text:v.text,run:runs[vi]};});
+}
 function vrij(D,q,max){
+  var cit=citaat(D,q);if(cit)return Promise.resolve(cit);
   return Promise.all([loadTopics(),loadDelen()]).then(function(x){
     var vraag=q.replace(/\breus\b/i,'reus Goliath').replace(/\b(grote )?boot\b/i,'ark');
     return aiTop(vraag).then(function(sc){return kiesDelen(D,x[1],sc,3,q);},function(){aiKapot=true;var n=D.sv.reduce(function(t,b){return t+b.chapters.reduce(function(u,c){return u+c.v.length;},0);},0);return kiesDelen(D,x[1],{verzen:new Float32Array(n),delen:new Float32Array(n)},3,vraag,0.6).filter(function(){return woordGroepen(vraag,D.idx).length>0;});}).then(function(l){
