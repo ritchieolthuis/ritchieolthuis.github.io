@@ -2561,7 +2561,7 @@ html.onk-lees-pijlen .onk-pijl-l{left:max(12px,env(safe-area-inset-left,0px))}
 html.onk-lees-pijlen .onk-pijl-r{right:max(12px,env(safe-area-inset-right,0px))}
 html.onk-lees-pijlen.onk-scrolling .onk-pijl{opacity:0;transform:translateY(160px);pointer-events:none}
 html.onk-lees-pijlen .onk-pijl.is-off{opacity:0;pointer-events:none}
-html.onk-lees-pijlen.onk-scrolling:not(.onk-has-side) nav.onk-tabbar{transform:translateY(150%)!important;pointer-events:none}
+html.onk-lees-pijlen.onk-scrolling:not(.onk-has-side) nav.onk-tabbar{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom,0px) + 12px))!important;pointer-events:none}
 html.onk-lees-pijlen:not(.onk-has-side) nav.onk-tabbar{transition:transform .35s cubic-bezier(.4,0,.2,1)}
 html.onk-lees-pijlen.onk-scrolling .onk-ftel{opacity:0;transform:translateY(160px);pointer-events:none}
 .onk-ftel{transition:opacity .35s cubic-bezier(.4,0,.2,1),transform .35s cubic-bezier(.4,0,.2,1)}

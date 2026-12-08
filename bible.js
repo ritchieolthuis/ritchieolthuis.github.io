@@ -4559,11 +4559,11 @@ setInterval(ensure,400);ensure();
     if(!H.classList.contains('onk-lees-pijlen'))return;
     /* onderaan het hoofdstuk blijven pijlen en onderbalk gewoon staan, ook als je nog scrolt (geen wachten op stilstand) */
     try{if(lastSeen()){clearTimeout(timer);H.classList.remove('onk-scrolling');return}}catch(e){}
-    H.classList.add('onk-scrolling');clearTimeout(timer);timer=setTimeout(function(){H.classList.remove('onk-scrolling');refresh()},1e4);
+    H.classList.add('onk-scrolling');clearTimeout(timer);timer=setTimeout(function(){H.classList.remove('onk-scrolling');refresh()},3e3);
   }
-  /* vinger op het scherm = blijft weg; terug 10 s na de laatste scroll of loslaten; elke nieuwe scroll zet de teller opnieuw */
+  /* vinger op het scherm = blijft weg; terug 3 s na de laatste scroll of loslaten; elke nieuwe scroll zet de teller opnieuw */
   document.addEventListener('touchstart',function(){if(H.classList.contains('onk-scrolling'))clearTimeout(timer)},{passive:true,capture:true});
-  document.addEventListener('touchend',function(){if(H.classList.contains('onk-scrolling')){clearTimeout(timer);timer=setTimeout(function(){H.classList.remove('onk-scrolling');refresh()},1e4)}},{passive:true,capture:true});
+  document.addEventListener('touchend',function(){if(H.classList.contains('onk-scrolling')){clearTimeout(timer);timer=setTimeout(function(){H.classList.remove('onk-scrolling');refresh()},3e3)}},{passive:true,capture:true});
   document.addEventListener('scroll',function(e){var t=e.target;if(t===document||t===document.documentElement||(t&&t.classList&&t.classList.contains('onk-read-top'))||(t&&t.contains&&t.nodeType===1&&t.contains(document.querySelector('.onk-nav'))))scrolling(t)},true);
   window.addEventListener('wheel',function(){scrolling()},{passive:true});
   setInterval(refresh,400);refresh();

@@ -22,7 +22,7 @@ done:for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=ad
 for(var i=0;i<P.length;i++)if(day(d)>=day(P[i][1])&&day(d)<=day(P[i][2])){key=P[i][0];break done}}}catch(e){}}
 if(v&&v!=="auto"&&F[v])key=v;R.key=key;R.bg=BG[key];
 if(v){R.forced=true;R.show=true;return R}
-try{if(sessionStorage.getItem("onk-lds-force")==="1"){sessionStorage.removeItem("onk-lds-force");R.show=true;return R}}catch(e){}
+try{if(sessionStorage.getItem("onk-lds-force")==="1"){sessionStorage.removeItem("onk-lds-force");R.show=true;return R}}catch(e){}if(key==="wit")return R;
 /* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
@@ -30,7 +30,7 @@ var sso=false,first=true;try{sso=!!sessionStorage.getItem("onk-sso-back");first=
 /* Een andere pagina van de site (zelfde herkomst) of net nog bezig (minder dan 20 s geleden): nooit opnieuw tonen, ook niet als de sessie leeg is. */
 var same=false;try{same=!!document.referrer&&new URL(document.referrer).origin===location.origin}catch(e){}
 var seen=0,nw=Date.now();try{seen=+localStorage.getItem("onk-lds-seen")||0;localStorage.setItem("onk-lds-seen",String(nw))}catch(e){}
-if(seen&&nw-seen<20000)first=false;
+var sa=false;try{sa=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches}catch(e){}if(sa)first=true;if(seen&&nw-seen<20000)first=false;
 try{var ms=function(){try{localStorage.setItem("onk-lds-seen",String(Date.now()))}catch(e){}};addEventListener("pagehide",ms);document.addEventListener("visibilitychange",function(){if(document.hidden)ms()});setInterval(ms,10000)}catch(e){}
 R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
 }catch(e){}return R}/*LDS-DECIDE-END*/
