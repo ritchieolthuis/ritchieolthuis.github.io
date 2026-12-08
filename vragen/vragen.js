@@ -409,6 +409,33 @@ function onvolledig(q,D,O){
 }
 /* "wat staat er in" (half getypt): alle boeken die erbij passen als vraag, tot het boek af is. */
 var ENB='genesis|exodus|leviticus|numbers|deuteronomy|joshua|judges|ruth|1 samuel|2 samuel|1 kings|2 kings|1 chronicles|2 chronicles|ezra|nehemiah|esther|job|psalms|proverbs|ecclesiastes|song of solomon|isaiah|jeremiah|lamentations|ezekiel|daniel|hosea|joel|amos|obadiah|jonah|micah|nahum|habakkuk|zephaniah|haggai|zechariah|malachi|matthew|mark|luke|john|acts|romans|1 corinthians|2 corinthians|galatians|ephesians|philippians|colossians|1 thessalonians|2 thessalonians|1 timothy|2 timothy|titus|philemon|hebrews|james|1 peter|2 peter|1 john|2 john|3 john|jude|revelation'.split('|');
+
+/* Een vraag met twee thema's ("is elke homo verworpen?"): voor elk thema de verzen van de Bijbel zelf, zonder ja of nee.
+   Het thema dat een vaste vraag kent (homoseksualiteit) komt met zijn eigen kopjes; wat overblijft (verworpen) wordt gewoon gezocht, met de lading van het woord. */
+var LOS=/^(elke|elk|elkeen|iedere|ieder|iedereen|alle|alles|een|het|de|dat|dit|die|deze|ook|zijn|zijn|is|zijn|wordt|worden|word|ben|bent|er|je|jij|ik|wij|we|kan|kun|mag|moet|zal|zou|each|every|everyone|all|any|is|are|be|can|a|an|the|does|do|will|would|should)$/;
+function deelThema(q){
+  if(VRAAGWOORD.test(norm(q))&&/^(wie|who|waar|where|wanneer|when)\b/.test(norm(q)))return null;
+  var w=content(q),best=null,bs=0;
+  Q.forEach(function(it){
+    if(!it[3]||!SECTIES[it[0]])return;
+    var groups=it[2].split(';');if(groups.length!==1)return;
+    var alts=groups[0].split('|'),hit=w.filter(function(x){return alts.indexOf(x)>=0;});
+    if(!hit.length)return;
+    var rest=w.filter(function(x){return alts.indexOf(x)<0&&!LOS.test(x)&&!STOP[x];});
+    if(!rest.length)return;
+    var sc=hit.length*10+(it[0].indexOf('Wat zegt de Bijbel over')===0?1:0);
+    if(sc>bs){bs=sc;best={it:it,rest:rest};}
+  });
+  return best;
+}
+function bouwThema(th,restList,q,D){
+  var i18=D.en?1:0,secs=(SECTIES[th.it[0]]||[]).slice();
+  var codes=D.sv.map(function(b){return b.code;});
+  function ref(v){return v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'');}
+  (restList||[]).slice(0,5).forEach(function(v){secs.push([v.kop||('Over '+th.rest.join(' '))+'',v.kopEn||('About '+th.rest.join(' ')),ref(v)]);});
+  var key=q.charAt(0).toUpperCase()+q.slice(1)+'\u200b';SECTIES[key]=secs;
+  return [key,key,'',secs.map(function(x){return x[2];}).join(' ')];
+}
 function boekIndex(n,D){var bi=-1;D.data.forEach(function(b,i){if(norm(b.name)===n)bi=i;});if(bi<0)D.sv.forEach(function(b,i){if(norm(b.name)===n)bi=i;});if(bi<0&&ENB.length===D.sv.length)bi=ENB.indexOf(n);if(bi<0&&n==='psalm')bi=D.sv.findIndex(function(b){return norm(b.name)==='psalmen';});return bi;}
 var INBOEK=/^(wat staat er in|wat staat in|what is in)\b/;
 function boekVoorstel(q,D){
@@ -485,7 +512,7 @@ function boekVraag(q,D,delen,src,ver){
 /* Dekt de vaste vraag alles wat getypt is? "Jezus zeide" is niet "Wie is Jezus?". */
 function dekt(q,fixed){
   var k=norm(fixed[0]+' '+fixed[1]+' '+fixed[2]).split(' ');
-  return content(q).every(function(w){return k.indexOf(w)>=0||w==='engel'||w==='angel';});
+  return content(q).every(function(w){return k.indexOf(w)>=0||w==='engel'||w==='angel'||/^(echter|toch|dan|maar|nu|eigenlijk|dus|nog|wel|even|gewoon)$/.test(w);});
 }
 function onzeker(q,fixed){
   if(!fixed||dekt(q,fixed))return false;
@@ -2457,8 +2484,8 @@ function zoekpagina(){
       var ov=onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
       var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=fixed&&/^(wie|who) (is|was) /.test(norm(q))?null:boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
-      return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=fixed&&/^(wie|who) (is|was) /.test(norm(q))?null:boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var th=(!fixed||!dekt(q,fixed))?deelThema(q):null;if(th)fixed=null;var samen=th?[]:context(q,D,delen);if(samen.length)fixed=null;var dos=th?null:samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
+            return (th?vrij(D,th.rest.join(' '),10).then(function(rl){rl=(rl&&!rl.begin)?rl.filter(function(v){return v.kop;}):[];fixed=bouwThema(th,rl,q,D);return parseRefs(fixed[3],D.data);}):samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
         dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(key!==last)return;
         blok.innerHTML=list.length||dos?bedoel(fout,D.en)+antwoord(q,fixed,list,D,src,ver,dos):'<p class="kop">'+tx('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.')+'</p>';
