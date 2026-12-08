@@ -71,6 +71,7 @@ var Q=[
 ['Wat gebeurt er na de dood?','What happens after death?','dood|sterven|sterf|death|die','JHN.11.25-26 LUK.23.43 PHP.1.21-23 1TH.4.13-17 HEB.9.27 REV.20.12'],
 ['Wat is de hemel?','What is heaven?','hemel|heaven','JHN.14.2-3 PHP.3.20 REV.21.1-4 MAT.6.19-20 2CO.5.1'],
 ['Is de hel eeuwig?','Is hell eternal?','hel|hell|poel|gehenna;eeuwig|eeuwige|eeuwigheid|eternal|everlasting|forever|duren|duurt','MAT.25.41 MAT.25.46 MRK.9.43-48 2TH.1.9 JUD.1.6-7 REV.14.10-11 REV.20.10 REV.20.14-15 DAN.12.2'],
+['Wat zegt de Bijbel over transgender?','What does the Bible say about transgender?','transgender|transseksueel|transvrouw|transman|transgenders|transseksuelen','GEN.1.27 GEN.5.2 MRK.10.6 MAT.19.4 DEU.22.5 MAT.19.12'],
 ['Wat is de hel?','What is hell?','hel|hell|bestaat|exist','MAT.10.28 MRK.9.43-48 MAT.25.41 LUK.16.22-24 REV.20.14-15'],
 ['Wanneer komt Jezus terug?','When will Jesus return?','terug|wederkomst|wederkomen|return|coming;jezus|jesus|christus|christ|hij|wederkomst','MAT.24.36 MAT.24.42-44 ACT.1.11 1TH.4.16-17 1TH.5.2 REV.22.12'],
 ['Wat is de doop?','What is baptism?','doop|dopen|gedoopt|baptism|baptized','MAT.28.19 MRK.16.16 ACT.2.38 ACT.8.36-38 ROM.6.3-4 1PE.3.21'],
@@ -219,7 +220,7 @@ function curatedScore(item,q){
   }
   /* inhoudswoorden die de vaste vraag niet kent, maken hem minder passend */
   var known=(item[0]+' '+item[1]+' '+item[2]).split(/[;|]/).join(' '),k=norm(known).split(' ');
-  var extra=content(q).filter(function(x){return k.indexOf(x)<0&&!/^(heeft|hebben|gedaan|doet|doen|deed|did|does|done|have|has|alle|all|bijbel|bible|zijn|waren|were|are|koning|king|profeet|prophet|apostel|apostle)$/.test(x);}).length;
+  var extra=content(q).filter(function(x){return k.indexOf(x)<0&&!/^(heeft|hebben|gedaan|doet|doen|deed|did|does|done|have|has|alle|all|bijbel|bible|zijn|waren|were|are|koning|king|profeet|prophet|apostel|apostle|wanneer|waar|waarom|hoe|wat|welke|wie|ben|bent|wordt|worden|word|iemand|mensen|je|jij|elke|elk|iedere|when|why|how|what|which|who|someone|people)$/.test(x);}).length;
   if(extra>0)return 0;
   var first=w[0],t0=norm(item[0]).split(' ')[0],t1=norm(item[1]).split(' ')[0];
   return hit*10+((first===t0||first===t1)?2:0);
@@ -414,7 +415,7 @@ var ENB='genesis|exodus|leviticus|numbers|deuteronomy|joshua|judges|ruth|1 samue
 
 /* Een vraag met twee thema's ("is elke homo verworpen?"): voor elk thema de verzen van de Bijbel zelf, zonder ja of nee.
    Het thema dat een vaste vraag kent (homoseksualiteit) komt met zijn eigen kopjes; wat overblijft (verworpen) wordt gewoon gezocht, met de lading van het woord. */
-var LOS=/^(elke|elk|elkeen|iedere|ieder|iedereen|alle|alles|een|het|de|dat|dit|die|deze|ook|zijn|zijn|is|zijn|wordt|worden|word|ben|bent|er|je|jij|ik|wij|we|kan|kun|mag|moet|zal|zou|each|every|everyone|all|any|is|are|be|can|a|an|the|does|do|will|would|should)$/;
+var LOS=/^(wanneer|waar|waarom|hoe|wat|welke|wie|iemand|mensen|when|why|how|what|which|who|someone|people|elke|elk|elkeen|iedere|ieder|iedereen|alle|alles|een|het|de|dat|dit|die|deze|ook|zijn|zijn|is|zijn|wordt|worden|word|ben|bent|er|je|jij|ik|wij|we|kan|kun|mag|moet|zal|zou|each|every|everyone|all|any|is|are|be|can|a|an|the|does|do|will|would|should)$/;
 function deelThema(q,D){
   if(VRAAGWOORD.test(norm(q))&&/^(wie|who|waar|where|wanneer|when)\b/.test(norm(q)))return null;
   var w=content(q),best=null,bs=0;
@@ -646,6 +647,12 @@ function buildIndex(data){
   var boek=Object.create(null);data.forEach(function(b){norm(b.name).split(' ').forEach(function(w){if(w.length>2)boek[w]=1;});});
   return {ver:ver,df:df,at:at,vocab:Object.keys(df),boek:boek};
 }
+/* Synoniemen en woorden met dezelfde betekenis (vragen/synoniemen.json): een woord uit de vraag (homofiel, gerechtigheid, hebzucht) zoekt ook zijn gelijke woorden in de Bijbel, in SV en KJV. */
+function maakSyn(lijst){
+  var m=Object.create(null);
+  (lijst||[]).forEach(function(c){c.nl.concat(c.en).forEach(function(w){var o=m[w]||(m[w]={nl:[],en:[]});c.nl.forEach(function(x){if(x!==w&&o.nl.indexOf(x)<0)o.nl.push(x);});c.en.forEach(function(x){if(x!==w&&o.en.indexOf(x)<0)o.en.push(x);});});});
+  return m;
+}
 function forms(idx,w){
   var base=SYN[w]||[w],out=Object.create(null);
   base.forEach(function(b){
@@ -654,6 +661,8 @@ function forms(idx,w){
     if(stem.length>=4)idx.vocab.forEach(function(v){if(v.indexOf(stem)===0&&v.length<=stem.length+4)out[v]=1;});
   });
   /* De lading van het woord: woorden die in de Bijbel in dezelfde verzen voorkomen (via SV en KJV, zie lading.json), bv. verworpen, verwerpelijk, verachten. */
+  var sy=idx.syn&&idx.syn[w];
+  if(sy)(idx.enw?sy.nl:sy.en.concat(sy.nl)).forEach(function(x){if((idx.df[x]||0)>0&&(idx.df[x]||0)<=500)out[x]=1;});
   var lad=idx.lad&&idx.lad[w];
   if(lad&&(idx.df[w]||0)<=300)lad.forEach(function(x){if(idx.df[x])out[x]=1;});
   return Object.keys(out);
@@ -1097,6 +1106,11 @@ Eeuwig verderf~Everlasting destruction~2TH.1.9 JUD.1.6-7
 De rook van hun pijniging~The smoke of their torment~REV.14.10-11
 De poel des vuurs~The lake of fire~REV.20.10 REV.20.14-15
 De opstanding ten eeuwigen smaad~Awake to everlasting contempt~DAN.12.2
+#Wat zegt de Bijbel over transgender?
+Schepping van man en vrouw~Creation of male and female~GEN.1.27 GEN.5.2
+Van den beginne~From the beginning~MRK.10.6 MAT.19.4
+Kleding~Clothing~DEU.22.5
+Verminkten en gesnedenen~Eunuchs~MAT.19.12
 #Heeft Judas Jezus verraden?
 De afspraak~The agreement~MAT.26.14-16
 In Gethsémané~In Gethsemane~MAT.26.47-50 LUK.22.47-48 JHN.18.2-5
@@ -2223,7 +2237,7 @@ function woordGroepen(q,idx){
     var o=Object.create(null),n=0;
     [w].concat(OUD[w]?OUD[w].split(' '):[]).forEach(function(x){forms(idx,x).forEach(function(f){o[f]=1;});if(idx.df[x])o[x]=1;});
     var l=Object.keys(o);l.forEach(function(f){n+=idx.df[f]||0;});
-    var e=null;if(idx.n2e&&idx.enw&&(idx.df[w]||0)<=120){var ks=[w].concat(idx.lad&&idx.lad[w]||[]);ks.forEach(function(k){(idx.n2e[k]||[]).slice(0,2).forEach(function(x){(e||(e=Object.create(null)))[x]=1;});});}
+    var e=null;if(idx.syn&&idx.enw&&idx.syn[w])idx.syn[w].en.forEach(function(x){(e||(e=Object.create(null)))[x]=1;});if(idx.n2e&&idx.enw&&(idx.df[w]||0)<=120){var ks=[w].concat(idx.lad&&idx.lad[w]||[]);ks.forEach(function(k){(idx.n2e[k]||[]).slice(0,2).forEach(function(x){(e||(e=Object.create(null)))[x]=1;});});}
     var dd=idx.df[w]||n;return {e:e,o:o,l:l,g:n?Math.pow(Math.log(1+idx.ver.length/Math.max(1,Math.min(n,dd))),3):0};
   }).filter(function(x){return x.g>0;});
 }
@@ -2312,7 +2326,7 @@ function json(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);re
 var TALEN={nl:'/data/sv.json',en:'/data/kjv.json'};
 function load(){
   var en=isEn(),key=en?'en':'nl';
-  if(!cache[key])cache[key]=Promise.all([json(TALEN[key]),json('/data/sv.json'),json('/vragen/lading.json?v=5').catch(function(){return {};}),en?Promise.resolve(null):json('/data/kjv.json').catch(function(){return null;})]).then(function(r){var ix=buildIndex(r[0]);ix.lad=r[2][key]||null;ix.n2e=en?null:(r[2].n2e||null);
+  if(!cache[key])cache[key]=Promise.all([json(TALEN[key]),json('/data/sv.json'),json('/vragen/lading.json?v=5').catch(function(){return {};}),json('/vragen/synoniemen.json?v=4').catch(function(){return [];}),en?Promise.resolve(null):json('/data/kjv.json').catch(function(){return null;})]).then(function(r){var ix=buildIndex(r[0]);ix.syn=maakSyn(r[3]);r[3]=r[4];ix.lad=r[2][key]||null;ix.n2e=en?null:(r[2].n2e||null);
     /* De Engelse woorden per vers (KJV) naast de Nederlandse: de lading van een woord loopt ook via de andere taal (verworpen = reprobate, Rom 1:28 in de KJV). */
     if(r[3]){ix.enw=new Array(ix.ver.length);r[3].forEach(function(b){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){var i=ix.at[b.code+'.'+(ci+1)+'.'+(vi+1)];if(i!==undefined){var o=Object.create(null);norm(t).split(' ').forEach(function(w){o[w]=1;});ix.enw[i]=o;}});});});}
     return {en:en,data:r[0],sv:r[1],idx:ix};}).catch(function(e){delete cache[key];throw e;});
