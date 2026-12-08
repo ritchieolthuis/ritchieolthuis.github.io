@@ -169,7 +169,7 @@ var Q=[
 ['Wat zegt de Bijbel over aanbidding?','What does the Bible say about worship?','aanbidding|aanbidden|worship',''],
 ['Wat zijn de gaven van de Geest?','What are the spiritual gifts?','geestesgaven|gaven',''],
 ['Wat zegt de Bijbel over roken en drugs?','What does the Bible say about smoking and drugs?','roken|drugs|smoking',''],
-['Wie is Judas?','Who is Judas?','judas|iskariot|iscariot','MAT.10.4 JHN.12.4-6 LUK.22.3-4 MAT.26.14-16 MAT.27.3-5 ACT.1.16-20'],
+['Wie is Judas?','Who is Judas?','judas|iskariot|iscariot','MAT.10.4 JHN.6.70-71 JHN.12.4-6 LUK.22.3-4 JHN.13.2 JHN.13.27 MAT.26.14-16 JHN.17.12 MAT.27.3-5 ACT.1.16-20'],
 ['Heeft Judas Jezus verraden?','Did Judas betray Jesus?','judas|iskariot|iscariot;verraden|verraad|verraadde|verried|verrader|betray|betrayed|betrayal','MAT.26.14-16 MAT.26.47-50 LUK.22.47-48 JHN.18.2-5 MAT.27.3-4 ACT.1.16'],
 ['Wat zei Jezus over Judas?','What did Jesus say about Judas?','judas|iskariot|iscariot;zei|zegt|zeide|said|say','JHN.6.70-71 MAT.26.21-25 JHN.13.18-27 JHN.17.12 LUK.22.48'],
 ['Wanneer voer de satan in Judas?','When did Satan enter Judas?','judas|iskariot|iscariot;duivel|satan|devil','LUK.22.3-4 JHN.13.2 JHN.13.27 JHN.6.70-71'],
@@ -622,6 +622,9 @@ function forms(idx,w){
     var stem=b.length>4?b.replace(/(en|e|s|t)$/,''):b;
     if(stem.length>=4)idx.vocab.forEach(function(v){if(v.indexOf(stem)===0&&v.length<=stem.length+4)out[v]=1;});
   });
+  /* De lading van het woord: woorden die in de Bijbel in dezelfde verzen voorkomen (via SV en KJV, zie lading.json), bv. verworpen, verwerpelijk, verachten. */
+  var lad=idx.lad&&idx.lad[w];
+  if(lad&&(idx.df[w]||0)<=300)lad.forEach(function(x){if(idx.df[x])out[x]=1;});
   return Object.keys(out);
 }
 function search(idx,topics,q,max){
@@ -1050,9 +1053,11 @@ De opdracht~The instruction~HEB.13.2 ROM.12.13 1PE.4.9 1TI.3.2
 Wat Jezus zei~What Jesus said~MAT.25.35 LUK.14.12-14
 #Wie is Judas?
 Een van de twaalven~One of the twelve~MAT.10.4
+Een duivel van den beginne~A devil from the beginning~JHN.6.70-71
 Een dief~A thief~JHN.12.4-6
-De satan voer in hem~Satan entered him~LUK.22.3-4
+De satan voer in hem~Satan entered him~LUK.22.3-4 JHN.13.2 JHN.13.27
 Het verraad~The betrayal~MAT.26.14-16
+De zoon des verderfs~The son of perdition~JHN.17.12
 Zijn einde~His end~MAT.27.3-5 ACT.1.16-20
 #Heeft Judas Jezus verraden?
 De afspraak~The agreement~MAT.26.14-16
@@ -2178,16 +2183,18 @@ function woordGroepen(q,idx){
     var o=Object.create(null),n=0;
     [w].concat(OUD[w]?OUD[w].split(' '):[]).forEach(function(x){forms(idx,x).forEach(function(f){o[f]=1;});if(idx.df[x])o[x]=1;});
     var l=Object.keys(o);l.forEach(function(f){n+=idx.df[f]||0;});
-    return {o:o,l:l,g:n?Math.log(1+idx.ver.length/n):0};
+    var e=null;if(idx.n2e&&idx.enw&&(idx.df[w]||0)<=120){var ks=[w].concat(idx.lad&&idx.lad[w]||[]);ks.forEach(function(k){(idx.n2e[k]||[]).slice(0,2).forEach(function(x){(e||(e=Object.create(null)))[x]=1;});});}
+    var dd=idx.df[w]||n;return {e:e,o:o,l:l,g:n?Math.pow(Math.log(1+idx.ver.length/Math.max(1,Math.min(n,dd))),3):0};
   }).filter(function(x){return x.g>0;});
 }
 /* welk deel van de vraagwoorden (zeldzame wegen zwaarder) staat in deze woorden */
-function dekking(groepen,woorden){
-  var raak=0,tot=0;
-  groepen.forEach(function(g){tot+=g.g;if(woorden.some(function(w){return g.o[w];}))raak+=g.g;});
-  return tot?raak/tot:0;
+function dekking(groepen,woorden,idx,eng){
+  var raak=0,tot=0,zeldz=0;
+  groepen.forEach(function(g){tot+=g.g;var m=woorden.filter(function(w){return g.o[w];});var em=g.e&&eng&&eng.some(function(o){return o&&Object.keys(g.e).some(function(x){return o[x];});});if(m.length||em){if(!m.length){zeldz=Math.max(zeldz,2);raak+=g.g;return;}raak+=g.g;if(idx)m.forEach(function(w){var z=Math.log(1+idx.ver.length/Math.max(1,idx.df[w]||1))/10;if(z>zeldz)zeldz=z;});}});
+  /* bij gelijke dekking wint het vers met het zeldzaamste woord (verwerpelijken boven verwerpt) */
+  return tot?raak/tot+0.04*zeldz:0;
 }
-function kiesDelen(D,delen,sc,max,q,gewicht){
+function kiesDelen(D,delen,sc,max,q,gewicht,spreid){
   var groepen=q&&D.idx?woordGroepen(q,D.idx):[],W=gewicht===undefined?0.05:gewicht;
   var vi=0,di=0,alle=[];
   D.sv.forEach(function(b){
@@ -2199,7 +2206,7 @@ function kiesDelen(D,delen,sc,max,q,gewicht){
         if(groepen.length){
           /* het vers met zijn buren: daar staan de woorden van de vraag vaak verdeeld */
           var woorden=titel.slice();for(var j=Math.max(i-1,start[r[0]-1]+r[1]-1);j<=Math.min(i+1,start[r[0]-1]+r[2]-1);j++)woorden=woorden.concat(D.idx.ver[j].k);
-          var d=dekking(groepen,woorden);if(d>lex)lex=d;p+=0.15*d;
+          var d=dekking(groepen,woorden,D.idx,D.idx.enw?[D.idx.enw[i]]:null);if(d>lex)lex=d;p+=0.15*d;
         }
         if(p>top){top=p;beste=[r,v];}
       }});
@@ -2208,7 +2215,7 @@ function kiesDelen(D,delen,sc,max,q,gewicht){
     });
   });
   alle.sort(function(a,b){return b.s-a.s;});
-  return alle.slice(0,max).filter(function(d){return d.s>alle[0].s-0.04;}).map(function(d){
+  return alle.slice(0,max).filter(function(d){return d.s>alle[0].s-(spreid||0.04);}).map(function(d){
     var r=d.beste[0],a=r[1],z=r[2];
     if(z-a>14){a=Math.max(r[1],d.beste[1]-5);z=Math.min(r[2],a+11);}
     return {code:d.code,c:r[0],a:a,z:z,text:'',kop:d.x[0],kopEn:d.x[1]};
@@ -2241,7 +2248,11 @@ function vrij(D,q,max){
   var cit=citaat(D,q);if(cit)return Promise.resolve(cit);
   return Promise.all([loadTopics(),loadDelen()]).then(function(x){
     var vraag=q.replace(/\breus\b/i,'reus Goliath').replace(/\b(grote )?boot\b/i,'ark');
-    return aiTop(vraag).then(function(sc){return kiesDelen(D,x[1],sc,3,q);},function(){aiKapot=true;var n=D.sv.reduce(function(t,b){return t+b.chapters.reduce(function(u,c){return u+c.v.length;},0);},0);return kiesDelen(D,x[1],{verzen:new Float32Array(n),delen:new Float32Array(n)},3,vraag,0.6).filter(function(){return woordGroepen(vraag,D.idx).length>0;});}).then(function(l){
+    var nul=function(){var n=D.sv.reduce(function(t,b){return t+b.chapters.reduce(function(u,c){return u+c.v.length;},0);},0);return {verzen:new Float32Array(n),delen:new Float32Array(n)};};
+    /* Naast de betekenis-zoektocht altijd ook de woorden met hun lading (zie lading.json): zo komen verzen die het woord zelf niet noemen maar er wel over gaan (verworpen: verwerpelijk, verachten...) er ook bij. */
+    var lex=function(){return woordGroepen(vraag,D.idx).length?kiesDelen(D,x[1],nul(),14,vraag,0.6,0.4):[];};
+    var voeg=function(l){var u=(l||[]).slice(),had={};u.forEach(function(d){had[d.code+d.c+'.'+d.a]=1;});lex().forEach(function(d){var k=d.code+d.c+'.'+d.a;if(!had[k]&&u.length<12){had[k]=1;u.push(d);}});return u;};
+    return aiTop(vraag).then(function(sc){return voeg(kiesDelen(D,x[1],sc,3,q));},function(){aiKapot=true;return lex();}).then(function(l){
       if(l&&l.length)return l;
       var w=search(D.idx,x[0],vraag,max);
       if(w&&w.length)return w;
@@ -2261,7 +2272,10 @@ function json(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);re
 var TALEN={nl:'/data/sv.json',en:'/data/kjv.json'};
 function load(){
   var en=isEn(),key=en?'en':'nl';
-  if(!cache[key])cache[key]=Promise.all([json(TALEN[key]),json('/data/sv.json')]).then(function(r){return {en:en,data:r[0],sv:r[1],idx:buildIndex(r[0])};}).catch(function(e){delete cache[key];throw e;});
+  if(!cache[key])cache[key]=Promise.all([json(TALEN[key]),json('/data/sv.json'),json('/vragen/lading.json?v=3').catch(function(){return {};}),en?Promise.resolve(null):json('/data/kjv.json').catch(function(){return null;})]).then(function(r){var ix=buildIndex(r[0]);ix.lad=r[2][key]||null;ix.n2e=en?null:(r[2].n2e||null);
+    /* De Engelse woorden per vers (KJV) naast de Nederlandse: de lading van een woord loopt ook via de andere taal (verworpen = reprobate, Rom 1:28 in de KJV). */
+    if(r[3]){ix.enw=new Array(ix.ver.length);r[3].forEach(function(b){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){var i=ix.at[b.code+'.'+(ci+1)+'.'+(vi+1)];if(i!==undefined){var o=Object.create(null);norm(t).split(' ').forEach(function(w){o[w]=1;});ix.enw[i]=o;}});});});}
+    return {en:en,data:r[0],sv:r[1],idx:ix};}).catch(function(e){delete cache[key];throw e;});
   return cache[key];
 }
 var topicsP=null,delenP=null;
@@ -2443,7 +2457,7 @@ function zoekpagina(){
       var ov=onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
       var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
-      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
+      return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=fixed&&/^(wie|who) (is|was) /.test(norm(q))?null:boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
       return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
         dos=samen.length?null:compleet(dos,fixed,list,delen,D.data,D.idx);
         if(key!==last)return;
