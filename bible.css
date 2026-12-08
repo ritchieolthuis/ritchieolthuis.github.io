@@ -2854,7 +2854,7 @@ html.onk-home h2[data-ico="vraag"]::before{background-color:#fdf0c4;background-i
 
 /* Mobiele statusbalk: dezelfde kleurlaag als de blauwe header, zodat de kop bovenaan niet in twee tinten splitst. */
 @media (max-width:767px){
-html div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-color:var(--header,#29546c)!important;background-image:var(--onk-gloed)!important}
+html div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-color:var(--onk-sb,var(--header,#29546c))!important;background-image:none!important}
 }
 
 /*onk-standalone-hoogte: iOS-app met doorzichtige statusbalk rekent height:100% zonder die balk, met een lege strook onderaan*/
@@ -2925,3 +2925,54 @@ nav.onk-tabbar{view-transition-name:onk-tabbar}
 
 /*onk-versnummer-markering*/
 .bible-verse-flow sup.bible-selection{padding-bottom:calc(var(--onk-f,17px) * .34 + 6px)!important;padding-top:max(0px,calc(var(--onk-f,17px) * 1.06 - 21.3px))!important}
+
+/*onk-foto-origineel*/
+.onk-avw{position:relative;flex:none;display:inline-flex}
+.onk-avx{position:absolute;display:grid;place-items:center;padding:0;border-radius:50%;background:var(--surface,#fff);color:var(--ink-soft,#29546C);border:1px solid rgba(29,43,51,.15);box-shadow:0 2px 8px rgba(29,43,51,.18);cursor:pointer;z-index:2}
+.onk-avx::after{content:"";position:absolute;inset:-8px}
+.onk-avx:hover{background:var(--paper-deep,#eaeef0)}
+.onk-avx-b{width:34px;height:34px;right:8px;bottom:8px}
+.onk-avx-s{width:20px;height:20px;right:-5px;bottom:-5px}
+.onk-avx-b svg{width:14px;height:14px}
+/*onk-foto-rand*/
+.bible-avatar-btn{box-sizing:border-box!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;overflow:hidden}
+.bible-avatar-btn img{border-radius:999px}
+
+/*onk-kop-statusbalk-een*/
+/* Kop en statusbalk zijn een vlak. De gloed van de kop begint pas onder de statusbalk-ruimte (safe area), dus bovenaan de kop staat precies dezelfde vlakke kleur als in de statusbalk. De statusbalk gebruikt een kleur, --onk-sb: gewoon de kopkleur, donker leesthema = kleur van dat thema, en zolang een dekvlak open staat (Meer, bevestiging, venster) dezelfde verdonkering als de kop eronder. Op de computer is de safe area 0, daar verandert niets. */
+:root{--onk-sb:var(--header,#29546C)}
+html.onk-dark{--onk-sb:var(--onk-hdr-bg,#29546C)}
+.onk-page-hdr,[class*="bible-hdr"],div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html.onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-repeat:no-repeat!important;background-position:0 env(safe-area-inset-top,0px)!important;background-size:100% calc(100% - env(safe-area-inset-top,0px))!important}
+html:has(.onk-more-bg){--onk-sb:#1E3C4E}
+html:has(.onk-ri-scrim),html:has(.fixed.inset-0[class*="bg-black"]){--onk-sb:#1A3445}
+html.onk-dark:has(.onk-more-bg){--onk-sb:color-mix(in srgb,var(--onk-hdr-bg,#29546C) 72%,#000)}
+html.onk-dark:has(.onk-ri-scrim),html.onk-dark:has(.fixed.inset-0[class*="bg-black"]){--onk-sb:color-mix(in srgb,var(--onk-hdr-bg,#29546C) 60%,#000)}
+@media (display-mode:standalone) and (pointer:coarse){
+html::before{background:var(--onk-sb)!important}
+html:has(.onk-more-bg)::before,html:has(.onk-ri-scrim)::before,html:has(.fixed.inset-0[class*="bg-black"])::before{z-index:2147483000}
+}
+
+/*onk-leesplan-mooi*/
+/* Oorzaak van de lijst links: de zoekresultaten-regel h2+ul{max-width:680px} gold ook voor de plannenlijst. Nu loopt de lijst over de hele breedte van de pagina (twee of drie kolommen op de computer, een kolom op de telefoon), met een gecentreerde kop. */
+.onk-lp-list ul.onk-lp-actlist,.onk-lp-list ul.onk-lp-grid{max-width:none!important;width:100%}
+.onk-lp-list .onk-lp-title{text-align:center;margin:.4rem 0 1.1rem!important}
+.onk-lp-list .onk-lp-tabs{max-width:480px;margin-left:auto!important;margin-right:auto!important}
+.onk-lp-list .onk-lp-h2{margin:2.2rem 0 1rem!important;font-size:1.2rem!important;font-weight:700!important}
+.onk-lp-list .onk-lp-actlist .onk-lp-act{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important;padding:14px!important;background:#fff!important;border:1px solid #e6ebee!important;border-radius:20px!important;box-shadow:0 2px 12px rgba(29,43,51,.05);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.onk-lp-list .onk-lp-actlist .onk-lp-act:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(29,43,51,.10);border-color:#d2d9dd!important}
+.onk-lp-list .onk-lp-actlist .onk-lp-act .onk-plan-photo{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:16/9;flex:none;border-radius:14px!important;overflow:hidden;box-shadow:none!important;border:0!important}
+.onk-lp-list .onk-lp-actlist .onk-lp-act .onk-plan-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.onk-lp-list .onk-lp-actlist .onk-lp-act>div{padding:0 4px 2px}
+.onk-lp-list .onk-lp-actlist .onk-lp-act .font-serif{font-size:1.05rem!important}
+.onk-lp-list .onk-lp-actlist .onk-lp-act [class*="h-1.5"]{height:8px!important}
+.onk-lp-list ul.onk-lp-actlist{display:flex!important;flex-wrap:wrap;justify-content:center;gap:20px!important}
+.onk-lp-list ul.onk-lp-actlist>li{flex:0 1 min(100%,26rem);min-width:0}
+.onk-lp-list .onk-lp-h2{text-align:center}
+@media (max-width:899px){.onk-lp-list ul.onk-lp-actlist>li{flex-basis:100%}}
+@media (min-width:900px){.onk-lp-list ul.onk-lp-actlist>li{flex-basis:calc(50% - 10px)}.onk-lp-list ul.onk-lp-actlist{gap:20px!important}.onk-lp-list .onk-lp-actlist .onk-lp-act{padding:16px!important;gap:16px!important;border-radius:22px!important}.onk-lp-list .onk-lp-actlist .onk-lp-act .font-serif{font-size:1.2rem!important}.onk-lp-list .onk-lp-actlist .onk-lp-act [class*="h-1.5"]{height:10px!important}.onk-lp-list .onk-lp-actlist .onk-lp-act .text-\[0\.78rem\]{font-size:.9rem!important}.onk-lp-list .onk-lp-title{font-size:3rem!important;margin-bottom:1.4rem!important}.onk-lp-list .onk-lp-h2{font-size:1.4rem!important;margin:2.8rem 0 1.2rem!important}}
+.onk-lp-list>button.rounded-full.mt-2{display:block;margin-left:auto;margin-right:auto}
+/* Nieuw plan staat bovenaan, even breed als een plankaart (een kolom op de telefoon, de helft op de computer), gecentreerd. */
+.onk-lp-list .onk-lp-own{width:100%!important;max-width:26rem;margin-left:auto!important;margin-right:auto!important;margin-bottom:0!important}
+@media (min-width:900px){.onk-lp-list .onk-lp-own{max-width:none;width:calc(50% - 10px)!important}}
+.onk-pf2-av0>svg{width:100%;height:100%;display:block}
+.bible-avatar-btn>svg[role="img"]{width:100%!important;height:100%!important;display:block;transform:scale(1.06)}

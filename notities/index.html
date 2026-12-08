@@ -19,7 +19,7 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,sy
 body.ed{background:#fff}
 html:has(body.ed){background:#fff}
 [hidden]{display:none!important}
-header{background:radial-gradient(ellipse 60% 115% at 50% 140%,rgba(31,66,86,.92) 0%,rgba(31,66,86,.6) 38%,rgba(31,66,86,0) 100%),#29546c;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+header{background:radial-gradient(ellipse 60% 115% at 50% 140%,rgba(31,66,86,.92) 0%,rgba(31,66,86,.6) 38%,rgba(31,66,86,0) 100%),#29546c;background-repeat:no-repeat;background-position:0 env(safe-area-inset-top,0px);background-size:100% calc(100% - env(safe-area-inset-top,0px));position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
 .top{max-width:900px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;min-height:64px}
 .top .mid{flex:1;min-width:0;text-align:center;color:#fff}
 .top .mid b{display:block;font-size:17px;font-weight:700;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;word-break:break-word}

@@ -880,7 +880,11 @@
       window.dispatchEvent(new CustomEvent("openBibleVerse", {
         detail: { code: r.code, chapter: sg.chapter, verseStart: sg.vs, verseEnd: sg.ve, version: r.version }
       }));
-      try { window.dispatchEvent(new CustomEvent("onk-scan-done", { detail: { code: r.code, chapter: sg.chapter, vs: sg.vs, ve: sg.ve } })); } catch (e) {}
+      if (!me.logged) logScan(r.code, sg.chapter, sg.vs, sg.ve);
+    }
+    /* Een scan telt zodra er een resultaat is (camera of foto), eenmaal per beeld. */
+    function logScan(code, chapter, vs, ve) {
+      try { window.dispatchEvent(new CustomEvent("onk-scan-done", { detail: { code: code, chapter: chapter, vs: vs, ve: ve } })); } catch (e) {}
     }
     function openVerse(r) { openSeg(segments(r)[0], r); }
     function segLabel(x) {
@@ -1002,6 +1006,7 @@
 
     /* Tekst -> resultaat. */
     function process(text, manual, steady) {
+      if (manual) me.logged = false; /* elke nieuwe foto telt als een scan */
       return loadAll().then(function () {
         var all = decideMany(text, loaded, me.prefer), r = all[0] || null;
         W.__onkScan._last = { text: text, result: r, all: all };
@@ -1015,10 +1020,12 @@
         /* Meerdere losse verzen gevonden: eerst voorstellen, nooit er zelf een openen. */
         if (all.length > 1 && !me.editing) {
           showMulti(all);
+          if (manual && !me.logged && r) { try { var sg1 = segments(r)[0]; me.logged = true; logScan(r.code, sg1.chapter, sg1.vs, sg1.ve); } catch (e) {} }
           if (manual || me.stable >= 2) { me.frozen = true; clearTimeout(me.timer); retry.hidden = false; status(L("Kies een vers om te openen", "Choose a verse to open")); }
           return r;
         }
         showResult(r);
+        if (r && manual && !me.logged) { try { var sg0 = segments(r)[0]; me.logged = true; logScan(r.code, sg0.chapter, sg0.vs, sg0.ve); } catch (e) {} }
         /* Meerdere hoofdstukken: stop met doorlezen, de gebruiker kiest een deel (of leest opnieuw). */
         if (r && isMulti(r) && me.stable >= 2 && !me.editing) {
           me.frozen = true; clearTimeout(me.timer); retry.hidden = false;

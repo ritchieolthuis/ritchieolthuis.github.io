@@ -72,7 +72,7 @@ function rowOf(b){var p=b;while(p.parentElement&&p.parentElement.getBoundingClie
 
 /* ---------- pagina-herkenning ---------- */
 var P={
- home:{url:'/',is:function(){return document.documentElement.classList.contains('onk-home')||!!heading(/^(Lees de Bijbel online|Read the Bible online)/i)}},
+ home:{url:'/',is:function(){return document.documentElement.classList.contains('onk-home')||!!heading(/^(Online de Bijbel lezen|Lees de Bijbel online|Read the Bible online)/i)}},
  read:{url:function(){return en()?'/john/3/?ref=JHN.3.16':'/johannes/3/?ref=JHN.3.16&v=sv'},is:function(){return !!document.querySelector('.onk-read-top')}},
  plans:{url:'/leesplan/',is:function(){return !!heading(/^(Leesplannen|Reading plans)$/i)},
   /* de leesplannen openen alleen vanuit de app zelf (een directe link valt terug op Home): klik op het echte tabblad */

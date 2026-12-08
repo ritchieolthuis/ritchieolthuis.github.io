@@ -11,7 +11,7 @@
 :root[data-mode="dark"]{--bg:#111315;--card:#1c1f22;--ink:#eef2f4;--muted:#9aa5ad;--line:#2b3035;--accent:#8fb3c4;--hdr:#1c2a32;--chip:#262b30;--sel:#33393f;--on:#111315}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
-header{background:radial-gradient(ellipse 60% 115% at 50% 140%,rgba(31,66,86,.92) 0%,rgba(31,66,86,.6) 38%,rgba(31,66,86,0) 100%),var(--hdr);color:#fff;padding-top:env(safe-area-inset-top)}
+header{background:radial-gradient(ellipse 60% 115% at 50% 140%,rgba(31,66,86,.92) 0%,rgba(31,66,86,.6) 38%,rgba(31,66,86,0) 100%),var(--hdr);background-repeat:no-repeat;background-position:0 env(safe-area-inset-top,0px);background-size:100% calc(100% - env(safe-area-inset-top,0px));color:#fff;padding-top:env(safe-area-inset-top)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 16px}
 .bar img{height:28px;width:auto;display:block}
 .bar a{color:#fff;text-decoration:none;font-size:14px;font-weight:500;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px}
@@ -44,7 +44,7 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
 </style>
 <style>html.embed header{display:none}html.embed main{padding-top:8px}</style>
 <script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed");</script>
-<style id="onk-paginawissel">@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}html{background-color:#f4f6f7}</style></head>
+<style id="onk-paginawissel">@view-transition{navigation:auto}::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}html{background-color:#f4f6f7}</style><link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
 <body>
 <header>
   <div class="bar">

@@ -2103,10 +2103,12 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   function vers(v){
     var i=codes.indexOf(v.code),c=src[i]&&src[i].chapters[v.c-1],t=c&&c.v.slice(v.a-1,v.z).join(' ')||v.text;
     var at=v.c+':'+v.a+(v.z>v.a?'-'+v.z:'');
-    return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((D.en?D.data:D.sv)[i].name+' '+at)+'</b><span>'+(v.run&&v.run.length>1?markeerRun(t,geel,v.run):markeer(t,geel))+'</span></a>';
+    var gl=geel;if(v.hl&&v.hl.length){gl=Object.create(null);Object.keys(geel).forEach(function(x){gl[x]=1;});v.hl.forEach(function(x){gl[x]=1;});}
+    return '<a class="onk-antw-v" href="/'+norm(D.sv[i].name).replace(/ /g,'-')+'/'+v.c+'/?ref='+v.code+'.'+v.c+'.'+v.a+(v.z>v.a?'-'+v.z:'')+'&v='+ver+'"><b>'+h((D.en?D.data:D.sv)[i].name+' '+at)+'</b><span>'+(v.run&&v.run.length>1?markeerRun(t,gl,v.run):markeer(t,gl))+'</span></a>';
   }
   /* Onder elk deelonderwerp: eerst de verzen die bij de vraag passen, daarachter alle verzen van dat gedeelte. */
   function heel(l){
+    if(list&&list.lit)return '';
     if(!D.delen||!D.idx)return '';
     var uit=[],had=Object.create(null),getoond=0;
     l.forEach(function(v){getoond+=(v.z||v.a)-v.a+1;(D.delen[v.code]||[]).forEach(function(d){
@@ -2194,6 +2196,8 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   if(!rows){return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+h(D.en?'Open a Bible book and then a heading to read the verses.':'Open een bijbelboek en daarna een deelonderwerp om de verzen te lezen.')+'</p>'+extra+'</div>';}
   if(list.begin&&!sec)return '<div class="onk-antw"><h3>'+h(kop)+'</h3><p>'+h(D.en?'No verse with these words was found. These are verses to start with; you can also pick a question below.':'Bij deze woorden is geen vers gevonden. Dit zijn verzen om mee te beginnen; je kunt ook hieronder een vraag kiezen.')+'</p>'+list.map(vers).join('')+extra+'</div>';
   var vooraf='';
+  if(list&&list.lit){var ph=[];list.forEach(function(v){(v.phr||[]).forEach(function(x){if(ph.indexOf(x)<0)ph.push(x);});});
+    if(ph.length)vooraf+='<p>'+h(D.en?'In the Statenvertaling this word stands, in the King James we read here: ':'In de King James staat dit woord, in de Statenvertaling lezen we hier: ')+'<b>'+h(ph.join(', '))+'</b>.</p>';}
   if(!fixed){var weg=content(q).filter(function(w){return !RAND[w]&&!/^\d+$/.test(w)&&!(D.idx.boek&&D.idx.boek[w])&&!woordGroepen(w,D.idx).length;});if(weg.length)vooraf='<p>'+h(D.en?'Not found as a word in this translation: '+weg.join(', ')+'.':'Niet als woord gevonden in deze vertaling: '+weg.join(', ')+'.')+'</p>';}
   if(/zelfmoord|zelfdoding|suicide|dood willen|depress|depri/i.test(q+' '+(fixed?fixed[0]:'')))vooraf+='<p>'+h(D.en?'Thinking about suicide? In the Netherlands call 113 or 0800-0113 (113 Zelfmoordpreventie). In immediate danger call 112.':'Denk je aan zelfmoord? Bel 113 of 0800-0113 (113 Zelfmoordpreventie). Bij direct gevaar: 112.')+'</p>';
   return '<div class="onk-antw"><h3>'+h(kop)+'</h3>'+vooraf+'<p>'+springbaar(intro,koppen)+'</p>'+rows+extra+'</div>';
@@ -2238,6 +2242,12 @@ function woordGroepen(q,idx){
     [w].concat(OUD[w]?OUD[w].split(' '):[]).forEach(function(x){forms(idx,x).forEach(function(f){o[f]=1;});if(idx.df[x])o[x]=1;});
     var l=Object.keys(o);l.forEach(function(f){n+=idx.df[f]||0;});
     var e=null;if(idx.syn&&idx.enw&&idx.syn[w])idx.syn[w].en.forEach(function(x){(e||(e=Object.create(null)))[x]=1;});if(idx.n2e&&idx.enw&&(idx.df[w]||0)<=120){var ks=[w].concat(idx.lad&&idx.lad[w]||[]);ks.forEach(function(k){(idx.n2e[k]||[]).slice(0,2).forEach(function(x){(e||(e=Object.create(null)))[x]=1;});});}
+    /* Een Engels woord (reprobate) dat niet in de Nederlandse tekst staat maar wel in de KJV: zoek het woord zelf in de KJV-verzen. */
+    if(!n&&idx.enw){
+      if(!idx.enDf){idx.enDf=Object.create(null);idx.enw.forEach(function(o2){if(o2)Object.keys(o2).forEach(function(k){idx.enDf[k]=(idx.enDf[k]||0)+1;});});}
+      var ef=[w,w+'s',w+'es',w+'d',w+'ed',w+'ly'],hits=0,e2=null;ef.forEach(function(x){if(idx.enDf[x]){hits+=idx.enDf[x];(e2||(e2=Object.create(null)))[x]=1;}});
+      if(hits)return {e:e2,o:o,l:l,g:Math.pow(Math.log(1+idx.ver.length/Math.max(1,hits)),3)};
+    }
     var dd=idx.df[w]||n;return {e:e,o:o,l:l,g:n?Math.pow(Math.log(1+idx.ver.length/Math.max(1,Math.min(n,dd))),3):0};
   }).filter(function(x){return x.g>0;});
 }
@@ -2298,8 +2308,59 @@ function citaat(D,q){
   if(best<3||best<Math.ceil(bekend/2)||uit.length>4)return null;
   return uit.map(function(vi){var v=D.idx.ver[vi];return {code:v.code,c:v.c,a:v.a,z:v.z,text:v.text,run:runs[vi]};});
 }
+var ENSTOP={};('through that this with from they them their have shall unto which were been will thou thee thy thine into upon also even when then than said hath doth every these those there where what your ourselves himself herself themselves because before after against among between concerning according should would could might must come came made make saith the and for but not all any one his her him our you who whom whose had are was has did does being such much many more most other some').split(' ').forEach(function(w){ENSTOP[w]=1;});
+function runsVan(k,hl){var uit=[],cur=[];k.forEach(function(w){if(hl.indexOf(w)>=0)cur.push(w);else{if(cur.length)uit.push(cur.join(' '));cur=[];}});if(cur.length)uit.push(cur.join(' '));return uit;}
+function kjvLetterlijk(D,q){
+  var idx=D.idx;if(!idx||!idx.enw||D.en)return null;
+  var ws=content(q);if(!ws.length)return null;
+  if(!idx.enDf){idx.enDf=Object.create(null);idx.enw.forEach(function(o2){if(o2)Object.keys(o2).forEach(function(k){idx.enDf[k]=(idx.enDf[k]||0)+1;});});}
+  var vormen=[];
+  for(var i=0;i<ws.length;i++){var w=ws[i];
+    if(idx.df[w])return null;
+    var f=[w,w+'s',w+'es',w+'d',w+'ed',w+'ly'].filter(function(x){return idx.enDf[x];});
+    if(!f.length)return null;vormen.push(f);}
+  var uit=[];
+  var alle=[];vormen.forEach(function(f){f.forEach(function(x){alle.push(x);});});
+  var synNl={};ws.forEach(function(w){var sy=idx.syn&&idx.syn[w];if(sy&&sy.nl)sy.nl.forEach(function(x){synNl[x]=1;});});
+  idx.ver.forEach(function(v,j){var o2=idx.enw[j];if(!o2)return;if(vormen.every(function(f){return f.some(function(x){return o2[x];});})){
+    var hl=v.k.filter(function(w){var L=idx.lad&&idx.lad[w];return (L&&L.some(function(e){return alle.indexOf(e)>=0;}))||synNl[w];});
+    /* context: het woord dat in de KJV achter de term staat (reprobate mind) zoeken we in de Nederlandse tekst van hetzelfde vers (zin); het woord ervoor hoort er dan bij (verkeerden zin). */
+    var sq=idx.enSeq&&idx.enSeq[j],pp=sq?sq.findIndex(function(x){return alle.indexOf(x)>=0;}):-1;
+    if(!hl.length&&pp>=0&&sq[pp+1]&&sq[pp+1].length>3&&!ENSTOP[sq[pp+1]]){var nb=sq[pp+1];
+      var J=idx.enJ&&idx.enJ[nb];if(!J){J=[];idx.enw.forEach(function(o3,j3){if(o3&&o3[nb])J.push(j3);});(idx.enJ||(idx.enJ={}))[nb]=J;}
+      var best=0,bq=-1;
+      for(var q2=1;q2<v.k.length;q2++){var w2=v.k[q2];if(w2.length<3||!idx.df[w2])continue;
+        var co=0;J.forEach(function(j3){if(idx.ver[j3].k.indexOf(w2)>=0)co++;});
+        var dice=2*co/(idx.df[w2]+J.length);if(dice>best){best=dice;bq=q2;}}
+      if(bq>0&&best>=0.05){hl.push(v.k[bq]);if(v.k[bq-1].length>3&&!STOP[v.k[bq-1]])hl.push(v.k[bq-1]);}}
+    uit.push({code:v.code,c:v.c,a:v.a,z:v.z,text:v.text,hl:hl,k:v.k});}});
+  /* het Nederlandse woord dat bij de term hoort: wat in de meeste van deze verzen voorkomt en elders weinig (verzoening bij propitiation) */
+  if(uit.length){var co={};uit.forEach(function(u){var sn={};u.k.forEach(function(w){if(w.length>3&&!STOP[w]&&!sn[w]){sn[w]=1;co[w]=(co[w]||0)+1;}});});
+    var tw={};Object.keys(co).filter(function(w){return co[w]>=Math.min(2,uit.length)&&co[w]/uit.length>=0.5&&(idx.df[w]||0)<=150;}).sort(function(a,b){return co[b]/uit.length-co[a]/uit.length||(idx.df[a]||0)-(idx.df[b]||0);}).slice(0,3).forEach(function(w){tw[w]=1;});
+    uit.forEach(function(u){u.k.forEach(function(w){if(tw[w]&&u.hl.indexOf(w)<0)u.hl.push(w);});u.phr=runsVan(u.k,u.hl);delete u.k;});}
+  if(uit.length&&uit.length<=80){uit.lit=true;return uit;}return null;
+}
+/* Omgekeerd: Engelse site, Nederlands woord (verworpen) dat niet in de KJV staat maar wel in de Statenvertaling: de verzen met dat woord, getoond in de KJV. */
+function svLetterlijk(D,q){
+  var idx=D.idx;if(!idx||!D.en||!D.sv)return null;
+  var ws=content(q);if(!ws.length)return null;
+  for(var a=0;a<ws.length;a++){if(idx.df[ws[a]]||ws[a].length<5)return null;}
+  if(!idx.nlw){idx.nlw=new Array(idx.ver.length);idx.nlAll=Object.create(null);
+    D.sv.forEach(function(b){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){var j=idx.at[b.code+'.'+(ci+1)+'.'+(vi+1)];if(j===undefined)return;var k=norm(t).split(' ');idx.nlw[j]=k;k.forEach(function(w){idx.nlAll[w]=1;});});});});}
+  var hit=ws.map(function(w){return Object.keys(idx.nlAll).filter(function(x){return x===w||x.indexOf(w)===0;});});
+  if(hit.some(function(h){return !h.length;}))return null;
+  var uit=[];
+  var nlh={};hit.forEach(function(h){h.forEach(function(x){nlh[x]=1;});});
+  var synEn={};ws.forEach(function(w){var sy=idx.syn&&idx.syn[w];if(sy&&sy.en)sy.en.forEach(function(x){synEn[x]=1;});});
+  idx.ver.forEach(function(v,j){var k=idx.nlw[j];if(!k)return;if(hit.every(function(h){return h.some(function(x){return k.indexOf(x)>=0;});})){
+    var hl=v.k.filter(function(w){var L=idx.lad&&idx.lad[w];return (L&&L.some(function(d){return nlh[d];}))||synEn[w];});
+    uit.push({code:v.code,c:v.c,a:v.a,z:v.z,text:v.text,hl:hl,phr:runsVan(v.k,hl)});}});
+  if(uit.length&&uit.length<=80){uit.lit=true;return uit;}return null;
+}
 function vrij(D,q,max){
   var cit=citaat(D,q);if(cit)return Promise.resolve(cit);
+  /* Staat het getypte (Engelse) woord zelf in de KJV maar niet in de Nederlandse tekst, dan zijn de verzen met dat woord het antwoord (reprobate: Rom 1:28, Jer 6:30, 2 Kor 13:5-7, 2 Tim 3:8, Tit 1:16), geen verwante gedachten. */
+  var lit=kjvLetterlijk(D,q)||svLetterlijk(D,q);if(lit)return Promise.resolve(lit);
   return Promise.all([loadTopics(),loadDelen()]).then(function(x){
     var vraag=q.replace(/\breus\b/i,'reus Goliath').replace(/\b(grote )?boot\b/i,'ark');
     var nul=function(){var n=D.sv.reduce(function(t,b){return t+b.chapters.reduce(function(u,c){return u+c.v.length;},0);},0);return {verzen:new Float32Array(n),delen:new Float32Array(n)};};
@@ -2328,7 +2389,7 @@ function load(){
   var en=isEn(),key=en?'en':'nl';
   if(!cache[key])cache[key]=Promise.all([json(TALEN[key]),json('/data/sv.json'),json('/vragen/lading.json?v=5').catch(function(){return {};}),json('/vragen/synoniemen.json?v=4').catch(function(){return [];}),en?Promise.resolve(null):json('/data/kjv.json').catch(function(){return null;})]).then(function(r){var ix=buildIndex(r[0]);ix.syn=maakSyn(r[3]);r[3]=r[4];ix.lad=r[2][key]||null;ix.n2e=en?null:(r[2].n2e||null);
     /* De Engelse woorden per vers (KJV) naast de Nederlandse: de lading van een woord loopt ook via de andere taal (verworpen = reprobate, Rom 1:28 in de KJV). */
-    if(r[3]){ix.enw=new Array(ix.ver.length);r[3].forEach(function(b){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){var i=ix.at[b.code+'.'+(ci+1)+'.'+(vi+1)];if(i!==undefined){var o=Object.create(null);norm(t).split(' ').forEach(function(w){o[w]=1;});ix.enw[i]=o;}});});});}
+    if(r[3]){ix.enw=new Array(ix.ver.length);r[3].forEach(function(b){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){var i=ix.at[b.code+'.'+(ci+1)+'.'+(vi+1)];if(i!==undefined){var o=Object.create(null),sq=norm(t).split(' ');sq.forEach(function(w){o[w]=1;});ix.enw[i]=o;(ix.enSeq||(ix.enSeq=new Array(ix.ver.length)))[i]=sq;}});});});}
     return {en:en,data:r[0],sv:r[1],idx:ix};}).catch(function(e){delete cache[key];throw e;});
   return cache[key];
 }
@@ -2434,12 +2495,13 @@ function render(box){
     var ver=versie();
     return Promise.all([load(),bron(ver),loadOnd(),loadDelen()]).then(function(r){
       var D=r[0],src=r[1],O=r[2];D.delen=r[3];
+      var litNu=!!(kjvLetterlijk(D,inp.value.trim())||svLetterlijk(D,inp.value.trim()));
       if(!QWORD.test(inp.value.trim())&&!/\?\s*$/.test(inp.value)&&D.idx.boek&&norm(inp.value).split(' ').some(function(w){return D.idx.boek[w];})&&/\d/.test(inp.value)){if(view.getAttribute('data-stamp')===stamp)put('',tx('Dit is een bijbelverwijzing of een boek. Kies Verzen of Boeken om het te openen.','This is a Bible reference or a book. Choose Verses or Books to open it.'));return;}
       var tv0=telVraag(inp.value.trim(),D,src,ver);if(tv0){if(view.getAttribute('data-stamp')===stamp)put(tv0);return;}
-      if(onz){var tw0=termWoorden(q,D.idx);if(!tw0.length||!metAlle(tw0.map(function(x){return groep(x,D.idx);}),D.idx).length){if(view.getAttribute('data-stamp')===stamp)put('',tx('Welke vraag bedoel je? Kies hieronder, of typ je hele vraag.','Which question do you mean? Pick one below, or type your full question.'));return;}fixed=null;}
+      if(onz&&!litNu){var tw0=termWoorden(q,D.idx);if(!tw0.length||!metAlle(tw0.map(function(x){return groep(x,D.idx);}),D.idx).length){if(view.getAttribute('data-stamp')===stamp)put('',tx('Welke vraag bedoel je? Kies hieronder, of typ je hele vraag.','Which question do you mean? Pick one below, or type your full question.'));return;}fixed=null;}
       var bvs=boekVoorstel(inp.value.trim(),D);if(bvs){if(view.getAttribute('data-stamp')===stamp)view.innerHTML='<div class="onk-vq-kop">'+tx('Welk boek bedoel je?','Which book do you mean?')+'</div>'+bvs.map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');return;}
-      var ov=fixed&&dekt(inp.value.trim(),fixed)?null:onvolledig(inp.value.trim(),D,O);if(ov){if(view.getAttribute('data-stamp')===stamp)view.innerHTML='<div class="onk-vq-kop">'+tx('Wie bedoel je?','Who do you mean?')+'</div>'+ov.map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');return;}
-      var l=lees(inp.value.trim(),D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
+      var ov=litNu||fixed&&dekt(inp.value.trim(),fixed)?null:onvolledig(inp.value.trim(),D,O);if(ov){if(view.getAttribute('data-stamp')===stamp)view.innerHTML='<div class="onk-vq-kop">'+tx('Wie bedoel je?','Who do you mean?')+'</div>'+ov.map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');return;}
+      var l=litNu?{v:null,q:q}:lees(inp.value.trim(),D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
       return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(inp.value.trim(),D,src,ver);if(tv){if(view.getAttribute('data-stamp')===stamp)put(tv);return;}var bv=boekVraag(inp.value.trim(),D,delen,src,ver);if(bv){if(view.getAttribute('data-stamp')===stamp)put(bv);return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(view.getAttribute('data-stamp')===stamp)put(tw);return;}var samen=context(q,D,delen);if(samen.length)fixed=null;var dos=samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
       return (samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,8)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
@@ -2510,9 +2572,10 @@ function zoekpagina(){
     new Promise(function(ok){setTimeout(ok,fixed?0:300);}).then(function(){if(key!==last)return;
     return Promise.all([load(),bron(ver),loadOnd(),loadDelen()]).then(function(r){
       var D=r[0],src=r[1],O=r[2];D.delen=r[3];
+      var litNu=!!(kjvLetterlijk(D,q)||svLetterlijk(D,q));
       var bvs=boekVoorstel(q,D);if(bvs){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Welk boek bedoel je?','Which book do you mean?')+'</p><div class="ondlijst">'+bvs.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
-      var ov=fixed&&dekt(q,fixed)?null:onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
-      var l=lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
+      var ov=litNu||fixed&&dekt(q,fixed)?null:onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
+      var l=litNu?{v:null,q:q}:lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
       return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=fixed&&/^(wie|who) (is|was) /.test(norm(q))?null:boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var th=(!fixed||!dekt(q,fixed))?deelThema(q,D):null;if(th)fixed=null;var samen=th?[]:context(q,D,delen);if(samen.length)fixed=null;var dos=th?null:samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;
             return (th?vrij(D,th.rest.join(' '),10).then(function(rl){rl=(rl&&!rl.begin)?rl.filter(function(v){return v.kop;}):[];fixed=bouwThema(th,rl,q,D);return parseRefs(fixed[3],D.data);}):samen.length?Promise.resolve(samen):fixed?Promise.resolve(parseRefs(fixed[3],D.data)):dos&&dos.naam?Promise.resolve([]):vrij(D,q,10)).then(function(list){return aiRank(q,fixed,D).then(function(sc){AISC=sc;return list;});}).then(function(list){
