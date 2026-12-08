@@ -2925,3 +2925,6 @@ nav.onk-tabbar{view-transition-name:onk-tabbar}
 
 /*onk-versnummer-markering*/
 .bible-verse-flow sup.bible-selection{padding-bottom:calc(var(--onk-f,17px) * .34 + 6px)!important;padding-top:max(0px,calc(var(--onk-f,17px) * 1.06 - 21.3px))!important}
+
+/*onk-statusbalk-dim*/
+@media (display-mode:standalone){html:has(.onk-more-bg)::before,html:has(.fixed.inset-0[class*="bg-black"])::before{background:color-mix(in srgb,var(--header,#29546C) 72%,#000)!important}}
