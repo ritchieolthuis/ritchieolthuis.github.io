@@ -2423,10 +2423,13 @@ try{typeof hR==="function"&&(window.__onkVerse=hR)}catch{}
       .catch(function () {})
       .then(function () { busy = false; });
   }
-  document.addEventListener('visibilitychange', check);
-  window.addEventListener('pageshow', check);
-  setInterval(check, 300000);
-  setTimeout(check, 700);
+  /* Alleen controleren als de app weer naar voren komt na minstens 2 minuten op de achtergrond. Nooit direct na het openen of tijdens het lezen:
+     een herlaad vlak na het openen gaf een tweede laadbeurt en een verspringend scherm (de pagina kan door de cache even een oudere versie zijn). */
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 120000) { hiddenAt = 0; check(); }
+  });
 })();
 
 ;(function(){try{

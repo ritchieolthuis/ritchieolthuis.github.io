@@ -85,7 +85,7 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
       bootFallback.innerHTML='<strong style="display:block;margin-bottom:8px;font-size:17px">De Bijbel kon niet laden</strong><span style="display:block;margin-bottom:16px;color:#29546C">De verbinding op deze telefoon liep vast. Probeer het nog een keer.</span><button type="button" style="height:42px;padding:0 20px;border:0;border-radius:999px;background:#29546C;color:#fff;font:600 14px Inter,system-ui,-apple-system,sans-serif">Opnieuw proberen</button>';
       bootFallback.querySelector("button").onclick=function(){try{sessionStorage.removeItem("onk-boot-retried")}catch(e){}location.reload()};
       o.appendChild(bootFallback);
-    },8000);
+    },25000);
     /* Browsers (vooral Safari/iPhone) staan geluid zonder aanraking niet toe. Daarom: eerst proberen met geluid; lukt dat niet, dan stil starten
        en bij de eerste aanraking/klik/toets het geluid aanzetten (50%). Er staat geen tekst; zonder toestemming van de browser blijft het stil tot de eerste aanraking. */
     function hideHint(){}
