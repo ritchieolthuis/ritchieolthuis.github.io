@@ -22,6 +22,7 @@ done:for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=ad
 for(var i=0;i<P.length;i++)if(day(d)>=day(P[i][1])&&day(d)<=day(P[i][2])){key=P[i][0];break done}}}catch(e){}}
 if(v&&v!=="auto"&&F[v])key=v;R.key=key;R.bg=BG[key];
 if(v){R.forced=true;R.show=true;return R}
+try{if(sessionStorage.getItem("onk-lds-force")==="1"){sessionStorage.removeItem("onk-lds-force");R.show=true;return R}}catch(e){}
 /* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";

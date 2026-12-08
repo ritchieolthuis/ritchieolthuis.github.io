@@ -2416,6 +2416,8 @@ try{typeof hR==="function"&&(window.__onkVerse=hR)}catch{}
         try { last = +sessionStorage.getItem(k + '-' + live) || 0; } catch (e) {}
         if (Date.now() - last < 60000) return;
         try { sessionStorage.setItem(k + '-' + live, String(Date.now())); } catch (e) {}
+        /* terwijl het laadscherm open is: na het herladen het laadscherm doorlopen, geen kaal wit scherm */
+        if (window.__onkLdsOpen) { try { sessionStorage.setItem('onk-lds-force', '1'); } catch (e) {} }
         location.reload();
       })
       .catch(function () {})
@@ -2424,7 +2426,7 @@ try{typeof hR==="function"&&(window.__onkVerse=hR)}catch{}
   document.addEventListener('visibilitychange', check);
   window.addEventListener('pageshow', check);
   setInterval(check, 300000);
-  setTimeout(check, 4000);
+  setTimeout(check, 700);
 })();
 
 ;(function(){try{
@@ -4673,7 +4675,7 @@ setInterval(ensure,400);ensure();
   zorg();
 }catch(e){}})();
 
-/*onk-stil-inloggen*/(()=>{try{if(window!==window.top)return;let ses=null;try{ses=JSON.parse(localStorage.getItem("bible-auth-v1"))}catch{}if(ses){localStorage.removeItem("onk-sso-off");localStorage.removeItem("onk-sso-fail")}if(navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|facebookexternalhit|whatsapp|preview/i.test(navigator.userAgent)||!navigator.onLine)return;const h=location.hostname,local=/^(127\.0\.0\.1|localhost)$/.test(h)/*onk-lokaal-samenkomst*/;if(!local&&h!=="deonlinebijbel.nl")return;if(/[?#&](code|access_token|error)=/.test(location.search+location.hash))return;/*onk-sso-controle: ingelogd via De Samenkomst*/if(ses){const viaSk=(ses.user?.identities||[]).some(x=>x.provider==="custom:desamenkomst");let amr=[];try{amr=JSON.parse(atob(ses.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).amr||[]}catch{}if(!viaSk||!amr.some(m=>(m.method||m)==="oauth")||localStorage.getItem("bible-admin-session"))return}const fromSk=/^https:\/\/(www\.)?desamenkomst\.nl\//.test(document.referrer)||new URLSearchParams(location.search).get("sso")==="1",kort=Date.now()-Number(localStorage.getItem("onk-sso-check")||0)<6e5;if(!ses&&fromSk){if(sessionStorage.getItem("onk-sso-tried"))return}else if(kort)return;if(!ses&&!fromSk&&(localStorage.getItem("onk-sso-off")||Date.now()-Number(localStorage.getItem("onk-sso-fail")||0)<6e5))return;const sb=window.__onkSb;if(!sb)return;localStorage.setItem("onk-sso-check",String(Date.now()));sessionStorage.setItem("onk-sso-tried","1");const q=new URLSearchParams(location.search);q.delete("sso");const qs=q.toString();sessionStorage.setItem("onk-sso-back",JSON.stringify({p:location.pathname,s:qs?"?"+qs:"",h:location.hash,u:ses?.user?.id,t:ses?.access_token}));const goSso=()=>sb.auth.signInWithOAuth({provider:"custom:desamenkomst",options:{redirectTo:location.origin+"/",scopes:"openid email profile",queryParams:{prompt:"none"}}}).catch(()=>{});if(window.__onkLdsOpen){const ivSso=setInterval(()=>{if(!window.__onkLdsOpen){clearInterval(ivSso);goSso()}},400)}else goSso()}catch{}})();
+/*onk-stil-inloggen*/(()=>{try{if(window!==window.top)return;/*onk-stil-niet-in-app: geen omweg via een andere site in een beginscherm-app, dat blijft hangen*/if(navigator.standalone===true||matchMedia("(display-mode:standalone)").matches)return;let ses=null;try{ses=JSON.parse(localStorage.getItem("bible-auth-v1"))}catch{}if(ses){localStorage.removeItem("onk-sso-off");localStorage.removeItem("onk-sso-fail")}if(navigator.webdriver||/bot|crawl|spider|slurp|lighthouse|facebookexternalhit|whatsapp|preview/i.test(navigator.userAgent)||!navigator.onLine)return;const h=location.hostname,local=/^(127\.0\.0\.1|localhost)$/.test(h)/*onk-lokaal-samenkomst*/;if(!local&&h!=="deonlinebijbel.nl")return;if(/[?#&](code|access_token|error)=/.test(location.search+location.hash))return;/*onk-sso-controle: ingelogd via De Samenkomst*/if(ses){const viaSk=(ses.user?.identities||[]).some(x=>x.provider==="custom:desamenkomst");let amr=[];try{amr=JSON.parse(atob(ses.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).amr||[]}catch{}if(!viaSk||!amr.some(m=>(m.method||m)==="oauth")||localStorage.getItem("bible-admin-session"))return}const fromSk=/^https:\/\/(www\.)?desamenkomst\.nl\//.test(document.referrer)||new URLSearchParams(location.search).get("sso")==="1",kort=Date.now()-Number(localStorage.getItem("onk-sso-check")||0)<6e5;if(!ses&&fromSk){if(sessionStorage.getItem("onk-sso-tried"))return}else if(kort)return;if(!ses&&!fromSk&&(localStorage.getItem("onk-sso-off")||Date.now()-Number(localStorage.getItem("onk-sso-fail")||0)<6e5))return;const sb=window.__onkSb;if(!sb)return;localStorage.setItem("onk-sso-check",String(Date.now()));sessionStorage.setItem("onk-sso-tried","1");const q=new URLSearchParams(location.search);q.delete("sso");const qs=q.toString();sessionStorage.setItem("onk-sso-back",JSON.stringify({p:location.pathname,s:qs?"?"+qs:"",h:location.hash,u:ses?.user?.id,t:ses?.access_token}));const goSso=()=>sb.auth.signInWithOAuth({provider:"custom:desamenkomst",options:{redirectTo:location.origin+"/",scopes:"openid email profile",queryParams:{prompt:"none"}}}).catch(()=>{});if(window.__onkLdsOpen){const ivSso=setInterval(()=>{if(!window.__onkLdsOpen){clearInterval(ivSso);goSso()}},400)}else goSso()}catch{}})();
 
 /*ONK-BEL-START*/
 ;(function(){
