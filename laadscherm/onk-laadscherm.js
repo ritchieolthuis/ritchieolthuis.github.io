@@ -15,7 +15,7 @@
    Geen periode actief = het witte scherm met wolkjes en olijftakjes. Muziek: Inner Light (Kevin MacLeod, incompetech.com, CC BY 4.0), loop, standaard 50%. */
 /*LDS-DECIDE-START*/function onkLdsDecide(){var R={show:false,forced:false,key:"wit",bg:"#f4f6f7"};try{
 var q=new URLSearchParams(location.search),v=q.get("laadscherm");if(v==="uit")return R;
-var BG={advent:"#1a2150",kerst:"#5fa4d2",pasen:"#7fb8e6",hemel:"#3a86d8",pink:"#b92a2d",wit:"#f4f6f7"},F={advent:1,kerst:1,pasen:1,hemel:1,pink:1,wit:1};
+var BG={advent:"linear-gradient(#5e5eb2,#232560)",kerst:"#5fa4d2",pasen:"#7fb8e6",hemel:"#3a86d8",pink:"#b92a2d",wit:"#f4f6f7"},F={advent:1,kerst:1,pasen:1,hemel:1,pink:1,wit:1};
 var key="wit";if(navigator.onLine!==false){try{var d=new Date(),y=d.getFullYear(),day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()},add=function(x,n){return new Date(x.getFullYear(),x.getMonth(),x.getDate()+n)};
 function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
 done:for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=add(d24,-d24.getDay()-21),P=[["kerst",new Date(yy,11,25),new Date(yy+1,0,6)],["pasen",add(E,-2),add(E,38)],["hemel",add(E,39),add(E,48)],["pink",add(E,49),add(E,55)],["advent",first,d24]];
@@ -43,7 +43,7 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
   /* Oude splash meteen onzichtbaar (hij blijft wel draaien, zodat zijn eigen 'klaar'-signaal werkt). Zo zie je nooit eerst het oude scherm. */
   var st=document.createElement("style"); st.textContent="#onk-splash{visibility:hidden!important}"; (document.head||document.documentElement).appendChild(st);
   /* Periode meteen bepalen (zelfde regels als periode.js, maar zonder extra bestand te laden): zo staat het themascherm er direct en komt er nooit eerst een ander scherm. */
-  var BG={advent:"#1a2150",kerst:"#5fa4d2",pasen:"#7fb8e6",hemel:"#3a86d8",pink:"#b92a2d",wit:"#f4f6f7"};
+  var BG={advent:"linear-gradient(#5e5eb2,#232560)",kerst:"#5fa4d2",pasen:"#7fb8e6",hemel:"#3a86d8",pink:"#b92a2d",wit:"#f4f6f7"};
   function periodeNu(){
     try{var d=new Date(),y=d.getFullYear(),day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime()},add=function(x,n){return new Date(x.getFullYear(),x.getMonth(),x.getDate()+n)};
       function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
