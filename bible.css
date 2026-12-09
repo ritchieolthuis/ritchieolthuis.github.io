@@ -3179,3 +3179,148 @@ details.onk-sl-new[open]{padding:0}
 .onk-gn-ph>span:first-child{margin-right:auto}
 .onk-gn-pm{width:30px;height:30px;border-radius:999px;border:0;background:var(--paper-deep,#eaeef0);color:var(--ink-soft,#29546C);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .onk-gn-pm:hover{background:#dde3e7}
+
+/*onk-startpagina-leesplannen*/
+html.onk-home h2[data-ico="plan"]::before{background-color:#d8f0fb;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231486b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16' rx='2.5'/%3E%3Cpath d='M3 9.5h18M8 3v3M16 3v3'/%3E%3C/svg%3E")}
+.onk-hp{display:flex;flex-direction:column;align-items:stretch}
+.onk-hp-rij{display:flex;gap:14px;margin-top:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.onk-hp-rij::-webkit-scrollbar{display:none}
+.onk-hp-kaart{flex:0 0 calc((100% - 14px) / 1.6);scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;min-width:0;color:var(--ink,#1d2b33);text-decoration:none}
+.onk-hp-foto{display:block;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:var(--paper-deep,#eaeef0)}
+.onk-hp-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.onk-hp-kaart b{font:600 14px/1.3 Inter,system-ui,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.onk-hp-wrap{position:relative}
+.onk-hp-pijl{display:none}
+@media(min-width:768px){
+.onk-hp-kaart{flex-basis:calc((100% - 28px) / 3);gap:12px}
+.onk-hp-kaart b{font-size:16px}
+.onk-hp-pijl{display:grid;place-items:center;position:absolute;top:39%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid rgba(29,43,51,.12);background:var(--surface,#fff);color:var(--ink,#1d2b33);box-shadow:0 6px 20px rgba(0,0,0,.16);cursor:pointer;z-index:2;padding:0}
+.onk-hp-pijl svg{width:20px;height:20px}
+.onk-hp-pijl.is-l{left:-14px}.onk-hp-pijl.is-r{right:-14px}
+.onk-hp-pijl:hover:not(:disabled){background:var(--paper-deep,#eaeef0)}
+.onk-hp-pijl:disabled{opacity:0;pointer-events:none}
+}
+
+/*onk-eigen-plan-tegel*/
+.onk-plan-own{display:grid!important;place-items:center;background:var(--terracotta,#29546C)!important;border:0;cursor:pointer}
+.onk-plan-own svg{width:40px;height:40px}
+@media(min-width:900px){
+.onk-lp-list .onk-lp-grid>.onk-lp-row:has(>.onk-plan-own){position:relative;display:grid!important;grid-template-columns:minmax(0,1fr);align-items:start;align-content:start!important;padding:0!important;gap:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+.onk-lp-list .onk-lp-grid>.onk-lp-row:has(>.onk-plan-own)>button:last-child{grid-column:1;grid-row:2;margin:0!important;justify-self:stretch;padding:12px 2px 4px!important}
+.onk-lp-list .onk-lp-grid>.onk-lp-row>.onk-plan-own{background:var(--terracotta,#29546C)!important}
+}
+
+/*onk-seizoen-naast-start*/
+.onk-season-out{display:none}
+@media(min-width:900px){
+.onk-season-in{display:none}
+.onk-lp-list .onk-lp-grid>.onk-lp-row:has(>.onk-season-out){grid-template-columns:minmax(0,1fr) auto auto}
+.onk-lp-list .onk-lp-grid>.onk-lp-row>.onk-season-out{display:inline-block;grid-column:2;grid-row:2;align-self:start;justify-self:end;margin:16px 10px 0 8px}
+.onk-lp-list .onk-lp-grid>.onk-lp-row:has(>.onk-season-out)>button:last-child{grid-column:3}
+}
+
+/*onk-seizoen-hero*/
+.onk-lp-hero .onk-season{display:inline-block;margin-top:8px;padding:3px 10px}
+.onk-lp-hero .onk-season-l{display:inline}.onk-lp-hero .onk-season-s{display:none}
+@media(max-width:899px){.onk-lp-hero .onk-season-l{display:none}.onk-lp-hero .onk-season-s{display:inline}}
+
+/*onk-leesplan-foto-uitzoomen*/
+/* Dezelfde breedte, maar hoger, zodat de foto minder wordt afgesneden (iets uitgezoomd). */
+.onk-lp-detail .onk-plan-hero{height:auto!important;aspect-ratio:2/1!important}
+@media(min-width:900px){.onk-lp-detail>.onk-plan-hero{height:auto!important;aspect-ratio:2.4/1!important;max-height:460px}}
+.onk-lp-detail .onk-plan-hero img{object-position:center 40%}
+
+/*onk-leesplan-indeling-computer*/
+/* Computer (900 px en breder), twee gelijke kolommen met overal dezelfde tussenruimte (20 px):
+   links  kopkaart + badge, Volgende delen, (alle dagen), Discussies;
+   rechts voortgangskaart (0 van N dagen), daaronder Leesgroep / Samen lezen. Telefoon ongewijzigd (alles onder elkaar). */
+@media (min-width:900px){
+.onk-lp-detail{grid-template-columns:minmax(0,1fr) clamp(340px,28%,560px)!important;column-gap:28px!important;row-gap:20px!important;align-items:start!important;max-width:none!important;width:100%!important;padding-left:32px;padding-right:32px;box-sizing:border-box}
+.onk-lp-detail>*{margin-top:0!important;margin-bottom:0!important}
+.onk-lp-detail>.onk-plan-hero{grid-column:1/-1!important;grid-row:1!important;width:100%!important;max-height:none!important;aspect-ratio:auto!important;height:clamp(240px,22vw,460px)!important}
+.onk-lp-detail>.onk-lp-head{grid-column:1!important;grid-row:2!important}
+.onk-lp-detail>.onk-lp-d-prog{display:block!important;grid-column:2!important;grid-row:2!important;position:static!important;align-self:start}
+.onk-lp-detail>section.onk-sl:not(.onk-sl-disc){grid-column:2!important;grid-row:2 / span 7!important;align-self:start;margin-top:calc(var(--onk-prog-h,83px) + 20px)!important}
+.onk-lp-detail>h2:first-of-type{grid-column:1!important;grid-row:3!important;margin-bottom:-8px!important;align-self:end}
+.onk-lp-detail>ul.space-y-2:not(.mt-3){grid-column:1!important;grid-row:4!important;align-self:start}
+.onk-lp-detail>ul.space-y-2:not(.mt-3)+button{grid-column:1!important;grid-row:5!important;justify-self:center;align-self:start}
+.onk-lp-detail>ul.mt-3.space-y-2{grid-column:1!important;grid-row:6!important;align-self:start}
+.onk-lp-detail>section.onk-sl-disc{grid-column:1!important;grid-row:7!important;align-self:start}
+}
+
+
+
+/*onk-discussies-telefoon*/
+.onk-sl-allt{display:block;width:100%;margin:10px 0 12px;padding:11px 14px;border:1px solid rgba(29,43,51,.1);border-radius:12px;background:var(--surface,#fff);color:var(--terracotta,#29546C);font:600 14px Inter,system-ui,sans-serif;text-align:center;cursor:pointer}
+.onk-sl-allt:hover{background:var(--paper-deep,#eaeef0)}
+
+/*onk-samen-uitnodigen-vast*/
+/* De knoppenbalk (Uitnodigen / Klaar / Sluiten / Annuleren) staat gewoon onder de ledenlijst en zweeft er niet meer overheen. De lijst zelf scrolt in een vast vak. */
+.onk-sl-pick~.onk-sl-act{position:static!important;bottom:auto!important;box-shadow:none!important;background:transparent!important;padding:10px 0 0!important}
+.onk-sl-pick{max-height:min(52vh,420px)}
+@media(max-width:767px){.onk-sl-pick{max-height:min(46vh,380px)}.onk-sl-pick~.onk-sl-act{bottom:auto!important}}
+.onk-sl-act{gap:8px}
+.onk-sl-act .onk-lp-btn{flex:1 1 auto;min-width:0}
+
+/*onk-leesplan-forumstijl*/
+/* Leesplan-pagina meer in de stijl van het Samenkomst-forum (zachte kaarten met lichte schaduw, afgeronde knoppen van 12 px, groene voortgang), met de eigen tokens van de app. Terugzetten = dit hele blok verwijderen. */
+.onk-lp-detail .onk-plan-hero{border-radius:22px!important;box-shadow:0 10px 28px -12px rgba(41,84,108,.38)}
+.onk-lp-detail .onk-lp-head,.onk-lp-detail .onk-lp-d-prog,.onk-lp-detail section.onk-sl{border:1px solid rgba(29,43,51,.07)!important;border-radius:18px!important;box-shadow:0 2px 12px -5px rgba(41,84,108,.22)!important}
+.onk-lp-detail h1,.onk-lp-detail h2,.onk-lp-detail .onk-sl h2{color:var(--terracotta,#29546C)}
+.onk-lp-detail .onk-lp-head button.rounded-full,.onk-lp-detail .onk-lp-btn,.onk-lp-detail .onk-sl-sw button{border-radius:12px!important}
+.onk-lp-detail .onk-lp-d-prog .h-full.rounded-full{background:#7db928!important}
+.onk-lp-detail .onk-lp-d-prog>*:first-child{color:var(--terracotta,#29546C)}
+
+/*onk-leesplan-dagen-forumstijl*/
+/* Lijst "Volgende delen": elke dag een eigen kaart zoals de rijen op het forum. Alleen opmaak, de werking blijft gelijk. Terugzetten = dit blok verwijderen. */
+.onk-lp-detail ul.space-y-2{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:grid!important;gap:10px!important}
+.onk-lp-detail ul.space-y-2>li.onk-lp-day{background:var(--surface,#fff)!important;border:1px solid rgba(29,43,51,.07)!important;border-radius:16px!important;box-shadow:0 2px 10px -5px rgba(41,84,108,.25)!important;padding:16px 18px!important;transition:box-shadow .15s,transform .15s}
+.onk-lp-detail ul.space-y-2>li.onk-lp-day:not(.is-locked):hover{box-shadow:0 8px 20px -10px rgba(41,84,108,.4)!important;transform:translateY(-1px)}
+.onk-lp-detail ul.space-y-2>li.onk-lp-day.is-now{border-color:rgba(41,84,108,.28)!important;box-shadow:0 0 0 3px rgba(41,84,108,.08),0 6px 18px -8px rgba(41,84,108,.35)!important}
+.onk-lp-detail ul.space-y-2>li.onk-lp-day.is-done{background:#f4f9e8!important;border-color:rgba(125,185,40,.3)!important}
+.onk-lp-detail ul.space-y-2>li.onk-lp-day.is-locked{opacity:1}
+.onk-lp-detail ul.space-y-2>li.onk-lp-day.is-locked .onk-lp-dl{opacity:.5}
+/* "DAG 1" als label-pil, net als de categorie-labels op het forum */
+.onk-lp-detail .onk-lp-dn{display:inline-block;justify-self:start;padding:2px 10px;border-radius:999px;background:rgba(79,163,227,.14);color:#29546C!important;font-size:11px;letter-spacing:.07em}
+.onk-lp-detail .onk-lp-day.is-done .onk-lp-dn{background:rgba(125,185,40,.2);color:#4f7a12!important}
+.onk-lp-detail .onk-lp-pass{font-size:17px;font-weight:600;color:var(--ink,#1d2b33);margin-top:4px}
+.onk-lp-detail .onk-lp-day:not(.has-subs) .onk-lp-chk.on,.onk-lp-detail .onk-lp-day .onk-lp-chk.on{background:#7db928;border-color:#7db928}
+/* "Alle dagen tonen" als rustige knop van het forum */
+.onk-lp-detail ul.space-y-2+button{background:var(--surface,#fff)!important;border:1px solid rgba(29,43,51,.1)!important;border-radius:12px!important;box-shadow:0 2px 8px -4px rgba(41,84,108,.25);padding:9px 20px!important;color:#29546C;font:600 14px Inter,system-ui,sans-serif}
+.onk-lp-detail ul.space-y-2+button:hover{background:var(--paper-deep,#eaeef0)!important}
+
+/*onk-leesplan-volgorde-telefoon*/
+/* Telefoon en smalle schermen: kopkaart, Volgende delen, Leesgroep, Discussies (eerst lezen, dan de groep). Computer heeft vaste plekken in het raster en is hier niet van afhankelijk. */
+@media (max-width:899px){
+.onk-lp-detail>.onk-plan-hero{order:0}
+.onk-lp-detail>.onk-lp-head{order:1}
+.onk-lp-detail>.onk-lp-d-prog{order:2}
+.onk-lp-detail>h2:first-of-type{order:3}
+.onk-lp-detail>ul.space-y-2:not(.mt-3){order:4}
+.onk-lp-detail>ul.space-y-2:not(.mt-3)+button{order:5}
+.onk-lp-detail>ul.mt-3.space-y-2{order:6}
+.onk-lp-detail>section.onk-sl:not(.onk-sl-disc){order:7}
+.onk-lp-detail>section.onk-sl-disc{order:8}
+.onk-lp-detail>*:not(.onk-plan-hero):not(.onk-lp-head):not(.onk-lp-d-prog):not(h2):not(ul):not(button):not(section){order:6}
+}
+
+/*onk-discussie-vers-neutraal*/
+/* Het aangehaalde vers in een discussie: geen gekleurde balk meer (de kaart heeft de kleur van de persoon al). Zacht grijs vlak, vers links onderaan de verwijzing. */
+.onk-sl-disc .onk-sl-vref{border-left:0!important;border-radius:12px!important;background:var(--paper,#f4f6f7)!important;padding:10px 14px 12px!important}
+.onk-sl-disc .onk-sl-vref blockquote{border-left:0!important}
+.onk-sl-disc .onk-sl-vref .onk-sl-link{color:var(--terracotta,#29546C)!important}
+
+
+/*onk-opslaan-rood-bij-opgeslagen*/
+/* Bladwijzer blijft zoals hij was zolang je niets bewaard hebt; pas bij Opgeslagen wordt hij donkerrood en gevuld. */
+svg.lucide-bookmark[fill=currentColor],svg.lucide-bookmark[fill=currentColor] path{color:#b4412f;fill:#b4412f;stroke:#b4412f}
+svg:has(>path[d^="M7 4h10a1 1 0 0 1 1 1v15"][fill="currentColor"]){color:#b4412f!important}
+svg>path[d^="M7 4h10a1 1 0 0 1 1 1v15"][fill="currentColor"]{fill:#b4412f;stroke:#b4412f}
+
+/*onk-nieuwe-discussie-boven*/
+/* "+ Nieuwe discussie" staat bovenaan Discussies, boven het filter en alle bestaande discussies. */
+section.onk-sl-disc{display:flex;flex-direction:column}
+section.onk-sl-disc>*{order:5}
+section.onk-sl-disc>.onk-sl-dh{order:0}
+section.onk-sl-disc>p.onk-sl-p:first-of-type{order:1}
+section.onk-sl-disc>details.onk-sl-new{order:2;margin:4px 0 14px}
