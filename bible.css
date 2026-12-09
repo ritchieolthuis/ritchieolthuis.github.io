@@ -3335,3 +3335,7 @@ section.onk-sl-disc>details.onk-sl-new{order:2;margin:4px 0 14px}
 .onk-lp-detail>h2:first-of-type{margin-left:0!important;text-align:left;justify-self:start}
 .onk-lp-detail .onk-sl-h h2{text-align:left}
 }
+
+/*onk-leesplan-geen-dubbele-dagen*/
+/* Staat "Alle dagen" open, dan valt het korte lijstje (dag 1 t/m 3) weg, anders staan die dagen dubbel. */
+.onk-lp-detail:has(>ul.mt-3.space-y-2)>ul.space-y-2:not(.mt-3){display:none!important}
