@@ -3339,3 +3339,149 @@ section.onk-sl-disc>details.onk-sl-new{order:2;margin:4px 0 14px}
 /*onk-leesplan-geen-dubbele-dagen*/
 /* Staat "Alle dagen" open, dan valt het korte lijstje (dag 1 t/m 3) weg, anders staan die dagen dubbel. */
 .onk-lp-detail:has(>ul.mt-3.space-y-2)>ul.space-y-2:not(.mt-3){display:none!important}
+
+/*onk-focus-sluitknop-met-kop*/
+/* Ook in "Focus met kop" staat er een zichtbaar knopje om de zijbalk terug te halen (onder de kop, rechts). */
+@media(min-width:480px) and (pointer:fine){
+html.onk-focus-kop .onk-fexit{display:grid;position:fixed;top:78px;right:14px;z-index:60;width:36px;height:36px;border-radius:12px;place-items:center;background:var(--surface,#fff);color:var(--ink-soft,#29546C);border:1px solid rgba(29,43,51,.12);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
+html.onk-focus-kop .onk-fexit svg{width:18px;height:18px}
+}
+
+/*onk-leesplan-overzicht-nieuw*/
+/* Leesplannen-overzicht. Computer: drie kolommen en het seizoensplan als brede banner. Telefoon: compacte rijen met kleine foto. Terugzetten = dit blok verwijderen. */
+.onk-lp-list.onk-lp{max-width:72rem!important}
+.onk-lp-list .onk-lp-hero-rij{margin:18px 0 0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:14px!important;overflow:visible!important}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero{display:grid!important;width:100%!important;max-width:none!important;flex:none!important;padding:0!important;overflow:hidden;text-align:left;background:var(--surface,#fff)!important;border:1px solid rgba(29,43,51,.08)!important;border-radius:20px!important;box-shadow:0 6px 22px -12px rgba(41,84,108,.35)}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero>img{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important;margin:0!important;aspect-ratio:auto!important}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero>span:nth-of-type(2){display:block;margin:0!important;font:700 19px/1.25 "DM Sans",Inter,system-ui,sans-serif;color:var(--ink,#1d2b33);text-align:left}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero>span:nth-of-type(3){justify-self:start;margin:0!important}
+.onk-lp-list .onk-lp-h2{text-align:left;margin:1.8rem 0 .9rem!important}
+@media(max-width:899px){
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero{grid-template-columns:minmax(0,1fr);grid-template-rows:170px auto auto}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero>span:nth-of-type(2){padding:12px 14px 6px}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero>span:nth-of-type(3){margin:0 14px 14px!important}
+.onk-lp-list ul.onk-lp-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))!important;gap:10px!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row{position:relative;display:grid!important;grid-template-columns:104px minmax(0,1fr) 38px!important;grid-template-rows:auto auto!important;align-content:center!important;column-gap:12px!important;row-gap:6px!important;padding:10px!important;margin:0!important;background:var(--surface,#fff)!important;border:1px solid rgba(29,43,51,.08)!important;border-radius:16px!important;box-shadow:0 2px 10px -6px rgba(41,84,108,.3)!important;overflow:hidden!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>.onk-plan-photo{grid-column:1!important;grid-row:1/3!important;width:104px!important;height:88px!important;min-height:0!important;aspect-ratio:auto!important;border-radius:12px!important;align-self:center}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>.onk-plan-photo img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>button:nth-of-type(2){grid-column:2!important;grid-row:1!important;padding:0!important;align-self:end;justify-self:stretch!important;min-width:0!important;width:100%!important;margin:0!important;text-align:left;background:transparent!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>button:nth-of-type(2) .font-serif{font-size:15.5px!important;line-height:1.25;font-weight:700}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>button:nth-of-type(3):not(:last-child){position:static!important;grid-column:3!important;grid-row:1!important;align-self:start;justify-self:end;width:38px!important;height:38px!important;margin:0!important;background:transparent!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>button:last-child:not(:nth-of-type(2)){grid-column:2/4!important;grid-row:2!important;justify-self:start;align-self:start;margin:0!important;height:32px;padding:0 16px!important;font-size:13px!important}
+}
+@media(min-width:900px){
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:150px 150px;column-gap:32px}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero>img{grid-column:1;grid-row:1/3}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero>span:nth-of-type(2){grid-column:2;grid-row:1;align-self:end;font-size:28px;padding:0 28px 10px 0}
+.onk-lp-list .onk-lp-hero-rij>.onk-lp-hero>span:nth-of-type(3){grid-column:2;grid-row:2;align-self:start}
+.onk-lp-list ul.onk-lp-grid{grid-template-columns:repeat(auto-fill,minmax(17rem,1fr))!important;gap:28px 22px!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>.onk-plan-photo{border-radius:18px!important}
+}
+
+/*onk-leesplan-overzicht-nieuw-2*/
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>button:nth-of-type(2):last-child{grid-column:2/4!important;grid-row:1/3!important;align-self:center}
+@media(max-width:899px){
+.overflow-y-auto:has(>.flex>.onk-lp-list){padding-top:0!important}
+.onk-lp-list.onk-lp{padding-top:14px!important}
+}
+
+/*onk-leesplan-eigen-tegel*/
+/* Computer: de tegel "Maak je eigen plan" is even groot als een plankaart, tekst eronder links. */
+@media(min-width:900px){
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>.onk-plan-own{grid-column:1/-1!important;grid-row:1!important;width:100%!important;height:auto!important;aspect-ratio:16/10;border-radius:18px!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>.onk-plan-own+button:last-child{grid-column:1/-1!important;grid-row:2!important;justify-self:start!important;align-self:start!important;margin:0!important;width:100%!important;text-align:left}
+}
+
+/*onk-leesplan-mijn-raster*/
+/* Mijn plannen op de computer: zelfde raster als Ontdek, links uitgelijnd onder de kop. */
+@media(min-width:900px){
+.onk-lp-list ul.onk-lp-actlist{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr))!important;justify-content:start;gap:22px!important}
+.onk-lp-list ul.onk-lp-actlist>li{flex-basis:auto}
+}
+
+/*onk-bouwer-nieuw*/
+/* Maak je eigen plan. Telefoon: titel, foto, keuzes in kaarten, samenvatting met knoppen. Computer: keuzes links, foto, samenvatting en knoppen vast rechts. */
+.onk-lp.onk-lp-build{max-width:72rem!important}
+.onk-bd{display:flex;flex-direction:column;gap:14px;width:100%;justify-self:stretch!important;color:#1d2b33}
+.onk-bd-side{display:contents}
+.onk-bd-head{order:1}.onk-bd-photo{order:2;position:relative;min-width:0}.onk-bd-main{order:3;display:flex;flex-direction:column;gap:14px;min-width:0}.onk-bd-sum{order:4}
+.onk-bd-head h1{margin:2px 0 0!important}
+.onk-bd-photo .onk-plan-hero{margin:0!important;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:16/9;border-radius:18px;overflow:hidden}
+.onk-bd-photo .onk-plan-hero img{width:100%!important;height:100%!important;object-fit:cover;display:block}
+.onk-bd-card{background:#fff;border:1px solid rgba(29,43,51,.09);border-radius:18px;padding:18px 16px;box-shadow:0 2px 12px -8px rgba(41,84,108,.35);min-width:0}
+.onk-lp-build .onk-bd-card label.mt-6,.onk-lp-build .onk-bd-card .onk-bd-lbl2{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px!important;font:700 15px/1.3 "DM Sans",Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#1d2b33!important}
+.onk-lp-build .onk-bd-card>label.mt-6:first-child{margin-top:0!important}
+.onk-bd-lbl2{border-top:1px solid rgba(29,43,51,.09);padding-top:18px}
+.onk-bd-lbl2 em{font:600 12px Inter,system-ui,sans-serif;font-style:normal;background:#eaeef0;color:#29546C;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.onk-lp-build .onk-bd-naam input{width:100%;margin:0!important;background:#f4f6f7!important}
+.onk-bd-seg{display:flex;gap:4px;background:#eaeef0;border-radius:14px;padding:4px}
+.onk-lp-build .onk-bd-seg>button{flex:1 1 0;min-width:0;height:40px;justify-content:center;border:0!important;border-radius:11px!important;background:transparent!important;color:#4d5c66!important;padding:0 4px!important;font-size:13.5px!important}
+.onk-lp-build .onk-bd-seg>button[aria-pressed="true"]{background:#fff!important;color:#29546C!important;box-shadow:0 2px 8px -3px rgba(29,43,51,.3)}
+.onk-bd-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:8px}
+.onk-lp-build .onk-bd-chips>button{height:auto!important;min-height:44px;justify-content:center;text-align:center;border-radius:12px!important;padding:8px 10px!important;font-size:13.5px!important;line-height:1.25;border:1px solid rgba(29,43,51,.14)!important;background:#fff!important;color:#1d2b33!important}
+.onk-lp-build .onk-bd-chips>button[aria-pressed="true"]{background:#29546C!important;border-color:#29546C!important;color:#fff!important;font-weight:600}
+.onk-bd-test{margin:14px 0 8px!important;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#9aa7af}
+.onk-lp-build .onk-bd-wat .grid.grid-cols-2{grid-template-columns:repeat(auto-fill,minmax(8.6rem,1fr))!important}
+.onk-lp-build .onk-bd-wat .grid.grid-cols-2>button[style*="background"]{background:#e9f0f4!important;color:#1d2b33!important}
+.onk-bd-pace{display:grid;gap:10px}
+.onk-lp-build .onk-bd-pace>label{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0!important;padding:12px 14px;border:1.5px solid rgba(29,43,51,.12);border-radius:14px;font:500 14px Inter,system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:#1d2b33!important;cursor:pointer}
+.onk-lp-build .onk-bd-pace>label:has(input[type=radio]:checked){border-color:#29546C;background:#f2f6f8}
+.onk-bd-pace input[type=radio]{width:18px;height:18px;accent-color:#29546C;flex:none;margin:0}
+.onk-bd-pace span.inline-flex{background:#fff}
+.onk-bd-sum>div:first-child.mt-3{margin-top:0!important;padding-bottom:14px;border-bottom:1px solid rgba(29,43,51,.09)}
+.onk-bd-cijfers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.onk-bd-cijfers p{margin:0;background:#f4f6f7;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
+.onk-bd-cijfers b{font:700 24px/1.15 "DM Sans",Inter,system-ui,sans-serif;color:#29546C}
+.onk-bd-cijfers span{font-size:12.5px;color:#6b7a84}
+.onk-bd-dag{display:flex;gap:10px;margin:10px 0 0;font-size:13px;line-height:1.45;color:#4d5c66}
+.onk-bd-dag b{flex:none;min-width:3.4rem;color:#1d2b33}
+.onk-bd-leeg{margin:14px 0 0;font-size:13.5px;color:#6b7a84}
+.onk-lp-build .onk-bd-sum .onk-lp-cta{margin:16px 0 0!important;padding:0!important;border:0!important;background:transparent!important;border-radius:0!important;display:flex;flex-direction:column;gap:6px}
+.onk-lp-build .onk-bd-sum .onk-lp-cta button{width:100%;flex:none;border-radius:14px!important}
+.onk-lp-build .onk-bd-sum .onk-lp-cta button:first-child{height:50px}
+.onk-lp-build .onk-bd-sum .onk-lp-cta button:last-child{height:40px}
+@media(min-width:1000px){
+.onk-bd{display:grid;grid-template-columns:minmax(0,1fr) 22rem;grid-template-areas:"head head" "main side";column-gap:24px;row-gap:16px;align-items:start}
+.onk-bd-head{grid-area:head}.onk-bd-main{grid-area:main}
+.onk-bd-side{grid-area:side;display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 92px);overflow-y:auto;scrollbar-width:none}
+.onk-bd-side>*{flex:none}
+.onk-bd-card{padding:22px}
+.onk-bd-pace{grid-template-columns:1fr 1fr}
+}
+.overflow-y-auto:has(>.flex>.onk-lp-build){padding-top:0!important}
+.onk-lp.onk-lp-build{padding-top:16px!important}
+@media(min-width:1000px){
+.onk-lp-build .onk-bd-sum .onk-lp-cta{position:sticky!important;bottom:0!important;background:#fff!important;padding-top:10px!important;margin-top:8px!important;z-index:2}
+}
+@media(min-width:1000px) and (max-height:860px){
+.onk-bd-photo .onk-plan-hero{aspect-ratio:21/8}
+.onk-bd-card.onk-bd-sum{padding:14px 18px}
+.onk-bd-cijfers{margin-top:10px}.onk-bd-cijfers p{padding:6px 12px}.onk-bd-cijfers b{font-size:20px}
+.onk-bd-dag{margin-top:6px}
+.onk-lp-build .onk-bd-sum .onk-lp-cta{gap:0}
+.onk-lp-build .onk-bd-sum .onk-lp-cta button:first-child{height:44px}
+.onk-lp-build .onk-bd-sum .onk-lp-cta button:last-child{height:32px}
+}
+html .onk-lp-build .onk-bd .onk-bd-sum .onk-lp-cta button:first-child{background:#29546C!important;color:#fff!important}
+html .onk-lp-build .onk-bd .onk-bd-sum .onk-lp-cta button:last-child{background:transparent!important}
+html .onk-lp-build .onk-bd .onk-bd-wat .grid.grid-cols-2>button{color:#1d2b33!important}
+@media(max-width:599px){
+.onk-bd-card{padding:16px 14px}
+.onk-bd-chips{grid-template-columns:1fr 1fr}
+.onk-lp-build .onk-bd-seg>button{font-size:12.5px!important}
+.onk-lp-build .onk-bd-seg>button:last-child{flex-grow:1.25}
+.onk-lp-build .onk-bd-pace>label{flex-wrap:nowrap;gap:8px;padding:10px;font-size:13px!important;min-width:0}
+.onk-lp-build .onk-bd-pace span.inline-flex{flex:none}
+.onk-lp-build .onk-bd-pace span.inline-flex>button{padding:6px 9px!important;min-height:36px}
+.onk-lp-build .onk-bd-pace span.inline-flex>input{width:2.8rem!important;height:36px!important;min-height:0!important;padding:0!important;font-size:16px!important;border-radius:0!important;border-width:0 1px!important}
+}
+html .onk-lp-build .onk-bd .onk-bd-sum .onk-lp-cta button.onk-bd-go{background:#29546C!important;color:#fff!important;border:0!important;font:600 16px Inter,system-ui,sans-serif;cursor:pointer}
+html .onk-lp-build .onk-bd .onk-bd-sum .onk-lp-cta button.onk-bd-go:disabled{opacity:.4;cursor:default}
+@media(max-width:599px){.onk-lp-build .onk-bd-seg>button{flex:1 1 auto!important;padding:0 6px!important;font-size:12.5px!important}}
+
+/*onk-verder-computer*/
+@media(min-width:768px) and (pointer:fine){button.onk-verder{padding:18px 34px!important;font-size:1.13rem!important}}
+@media(min-width:768px) and (pointer:fine){html body #root button.onk-verder.onk-verder{height:54px!important;min-height:54px!important;padding:0 34px!important;font-size:17.5px!important}}
+
+/*onk-vers-vd-dag-lager*/
+@media(min-width:768px) and (pointer:fine){html body #root section:has(>div>h2[data-ico="vers"]){margin-top:28px!important}}
