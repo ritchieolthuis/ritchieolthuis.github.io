@@ -3324,3 +3324,14 @@ section.onk-sl-disc>*{order:5}
 section.onk-sl-disc>.onk-sl-dh{order:0}
 section.onk-sl-disc>p.onk-sl-p:first-of-type{order:1}
 section.onk-sl-disc>details.onk-sl-new{order:2;margin:4px 0 14px}
+
+/*onk-leesplan-telefoon-binnen-scherm*/
+/* Telefoon en tablet: niets op de leesplan-pagina mag breder zijn dan het scherm. */
+@media (max-width:899px){
+.onk-lp-detail{grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:100%!important;box-sizing:border-box}
+.onk-lp-detail>*,.onk-lp-head,.onk-lp-head *,.onk-lp-detail section.onk-sl *{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+.onk-lp-head{grid-template-columns:minmax(0,1fr)!important}
+.onk-lp-head p,.onk-lp-head h1,.onk-lp-head span,.onk-lp-head b,.onk-lp-head div{white-space:normal!important;overflow-wrap:break-word}
+.onk-lp-detail>h2:first-of-type{margin-left:0!important;text-align:left;justify-self:start}
+.onk-lp-detail .onk-sl-h h2{text-align:left}
+}
