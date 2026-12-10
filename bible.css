@@ -3568,3 +3568,246 @@ html .onk-read-top span.block.font-bold.uppercase,html .bible-verse-flow span.bl
 /*onk-kopje-lettertype*/
 /* Tussenkopjes (alle vertalingen en weergaven) in hetzelfde lettertype als de hoofdstuktitel: DM Sans, gewone letters */
 html .onk-kopje.onk-kopje{font-family:'DM Sans',Inter,system-ui,sans-serif!important;font-weight:700;text-transform:none!important;letter-spacing:-.01em!important}
+
+/*onk-planbalk*/
+/* Leesplan in de lezer (zoals de Bijbel-app): knop "Deel 1" in de kop, "1 van 3" onder de hoofdstuknaam, rechtsonder een klein streepje met alle stukken */
+.onk-pkop-host{display:contents}
+html body .library-scroll button.onk-pkop{order:-1;display:inline-flex!important;flex:none;align-items:center;gap:6px;height:var(--kh,42px);padding:0 12px!important;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+.onk-pbalk{position:fixed;z-index:35;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-family:Inter,system-ui,sans-serif;color:var(--ink,#1d2b33);transition:opacity .35s cubic-bezier(.4,0,.2,1),transform .35s cubic-bezier(.4,0,.2,1)}
+.onk-pdots{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:24px;min-height:52px;padding:9px 0;border-radius:999px;background:rgba(127,140,150,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.onk-pdots i{width:6px;height:6px;border-radius:999px;background:rgba(41,84,108,.28)}
+.onk-pdots i.is-done{background:var(--terracotta,#29546C)}
+.onk-pdots i.is-cur{height:18px;background:var(--terracotta,#29546C)}
+.onk-pdots b{font-size:10px;font-weight:700;color:var(--terracotta,#29546C)}
+.onk-pbalk-list{width:min(280px,calc(100vw - 32px));max-height:min(46vh,360px);overflow-y:auto;padding:8px;border-radius:14px;background:var(--surface,#fff);border:1px solid rgba(29,43,51,.1);box-shadow:0 8px 30px rgba(0,0,0,.16)}
+.onk-pbalk-list ul{list-style:none;margin:0;padding:0}
+.onk-pbalk-t{display:flex;justify-content:space-between;gap:10px;margin:0;padding:4px 10px 8px;font-size:12px;color:var(--ink-muted,#9aa7af)}
+.onk-pbalk-t b{color:var(--terracotta,#29546C);font-size:13px}
+.onk-pbalk-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:500;text-align:left}
+.onk-pbalk-list button:hover,.onk-pbalk-list button.is-cur{background:var(--paper-deep,#eaeef0)}
+.onk-pbalk-list button.is-cur{font-weight:700}
+.onk-pbalk-v{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:999px;border:1.5px solid rgba(41,84,108,.3)}
+.onk-pbalk-list button.is-done .onk-pbalk-v{background:var(--terracotta,#29546C);border-color:var(--terracotta,#29546C);color:#fff}
+html.onk-lees-pijlen .onk-pbalk{right:max(22px,env(safe-area-inset-right,0px));bottom:calc(var(--onk-pijl-b,var(--onk-ftb,80px)) + 54px)}
+html.onk-lees-pijlen.onk-scrolling .onk-pbalk{opacity:0;transform:translateY(160px);pointer-events:none}
+/* kopje per Bijbelboek in de delenlijst */
+li.onk-lp-boek{list-style:none;padding:14px 4px 2px;font-family:'DM Sans',Inter,system-ui,sans-serif;font-size:1.15rem;font-weight:700;color:var(--ink,#1d2b33)}
+
+/*onk-lp-subs-netjes*/
+/* Hoofdstukken van een deel blijven binnen de witte kaart, met alleen dunne lijnen ertussen */
+.onk-lp-detail ul.space-y-2>li.onk-lp-day.has-subs>.onk-lp-subs{flex:0 0 100%;margin:4px 0 -8px;padding:0;background:transparent;border-top:1px solid rgba(29,43,51,.08)}
+.onk-lp-detail .onk-lp-subs .onk-lp-sub{padding:12px 1px;margin:0;border-top:1px solid rgba(29,43,51,.06);color:var(--ink,#1d2b33)!important;font-size:15.5px!important}
+.onk-lp-detail .onk-lp-subs .onk-lp-sub:first-child{border-top:0}
+.onk-lp-detail li.onk-lp-boek{padding:18px 2px 4px}
+/* Deel-knop in de kop staat links, zoals in de Bijbel-app */
+html body .library-scroll button.onk-pkop.onk-pkop{order:-20!important}
+
+
+/*onk-pmenu*/
+/* Keuzelijst onder de Deel-knop: delen (alleen wat open is) met hun hoofdstukken */
+.onk-pmenu-scrim{position:fixed;inset:0;z-index:9000}
+.onk-pmenu{position:fixed;z-index:9001;display:flex;flex-direction:column;max-height:min(70vh,520px);padding:8px;border-radius:16px;background:var(--surface,#fff);color:var(--ink,#1d2b33);border:1px solid rgba(29,43,51,.1);box-shadow:0 12px 36px rgba(0,0,0,.2);font-family:Inter,system-ui,sans-serif}
+.onk-pmenu ul{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0}
+.onk-pmenu li+li{border-top:1px solid rgba(29,43,51,.07)}
+.onk-pmenu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border-radius:10px;text-align:left}
+.onk-pmenu button:hover{background:var(--paper-deep,#eaeef0)}
+.onk-pmenu-d{min-height:52px;padding:8px 10px}
+.onk-pmenu-d b{display:block;font-size:14px;font-weight:700}
+.onk-pmenu-d.is-cur b{color:var(--terracotta,#29546C)}
+.onk-pmenu-d small{display:block;font-size:12px;color:var(--ink-muted,#9aa7af)}
+.onk-pmenu-s{padding:0 0 6px 12px}
+.onk-pmenu-s button{min-height:40px;padding:0 10px;font-size:14px;font-weight:500}
+.onk-pmenu-s button.is-cur{background:var(--paper-deep,#eaeef0);font-weight:700}
+.onk-pmenu .onk-pbalk-v.on{background:var(--terracotta,#29546C);border-color:var(--terracotta,#29546C);color:#fff}
+.onk-pmenu .onk-pmenu-plan{flex:none;justify-content:center;min-height:40px;margin-top:6px;border:1px solid rgba(29,43,51,.15);font-size:13px;font-weight:600}
+
+/* het stippenlijstje niet over de boekkiezer heen */
+html:has(.onk-pk) .onk-pbalk{display:none}
+
+.onk-pmenu-wd{list-style:none;margin:0;padding:0 0 4px 12px;overflow:visible!important}
+.onk-pmenu button.is-slot{opacity:.5}
+.onk-pmenu button:disabled{cursor:default}
+.onk-pmenu button:disabled:hover{background:none}
+.onk-pmenu-lock{display:grid;place-items:center;flex:none;width:20px;height:20px;color:var(--ink-muted,#9aa7af)}
+.onk-pmenu ul.onk-pmenu-wd{padding:0 0 4px 14px;overflow:visible}
+.onk-pmenu .onk-pmenu-w{background:var(--paper,#f4f6f7)}
+.onk-pmenu .onk-pmenu-w b{font-family:'DM Sans',Inter,system-ui,sans-serif;font-size:15px}
+
+.onk-pbalk-list button>span:first-child{min-width:0}
+.onk-pbalk-list button small{display:block;font-size:12px;font-weight:500;color:var(--ink-muted,#9aa7af)}
+.onk-pbalk-list button:has(small){padding-top:6px;padding-bottom:6px}
+.onk-pbalk-list button.is-done .onk-pbalk-v{background:var(--terracotta,#29546C)}
+.onk-pbalk-list li.onk-pbalk-w{padding:10px 10px 4px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted,#9aa7af)}
+
+/*onk-plandagen*/
+.onk-lp-detail .onk-lp-head{grid-template-columns:minmax(0,1fr)!important}
+.onk-lpd{margin-top:14px;min-width:0;width:100%;box-sizing:border-box}
+@media (pointer:fine){.onk-lpd-strip{scrollbar-width:thin!important;padding-bottom:8px!important}.onk-lpd-strip::-webkit-scrollbar{display:block!important;height:6px}}
+.onk-lpd-strip{position:relative;display:flex;gap:10px;overflow-x:auto;padding:2px;scrollbar-width:none;overscroll-behavior-x:contain}
+.onk-lpd-strip::-webkit-scrollbar{display:none}
+.onk-lpd-dag{flex:0 0 auto;min-width:78px;padding:11px 10px;border-radius:12px;border:2px solid transparent;background:rgba(127,140,150,.12);color:inherit;display:grid;justify-items:center;gap:7px;font-family:Inter,system-ui,sans-serif}
+.onk-lpd-dag b{font:700 18px/1 'DM Sans',Inter,system-ui,sans-serif}
+.onk-lpd-dag span{display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:1;opacity:.7;white-space:nowrap;padding:3px 8px;border-radius:999px}
+.onk-lpd-dag.is-sel{background:transparent;border-color:var(--terracotta,#29546C)}
+.onk-lpd-dag.is-sel span{background:var(--terracotta,#29546C);color:#fff;opacity:1}
+.onk-lpd-dag.is-slot b{opacity:.45}
+.onk-lpd-kop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 6px}
+.onk-lpd-kop h2{margin:0;font:700 22px/1.2 'DM Sans',Inter,system-ui,sans-serif}
+.onk-lpd-status{flex:none;padding:7px 14px;border-radius:999px;border:1px solid rgba(127,140,150,.35);font:600 13px/1 Inter,system-ui,sans-serif}
+.onk-lpd-lijst{list-style:none;margin:0;padding:0}
+.onk-lpd-lijst li{display:flex;align-items:center;gap:14px;min-height:56px}
+.onk-lpd-vink{flex:none;width:28px;height:28px;border-radius:50%;border:0;display:grid;place-items:center;background:conic-gradient(var(--terracotta,#29546C) var(--pc,0deg),rgba(127,140,150,.35) 0);position:relative;color:inherit;padding:0}
+.onk-lpd-vink::before{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--paper,#f4f6f7)}
+.onk-lpd-vink>svg{position:relative}
+.onk-lpd-vink.on{background:#7db928;color:#fff}
+.onk-lpd-vink.on::before{display:none}
+.onk-lp[data-onkdk] .onk-lpd-vink::before{background:#17222b}
+.onk-lpd-nr{display:none}
+.onk-lpd-naam{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;background:none;border:0;color:inherit;text-align:left;font:500 17px/1.3 Inter,system-ui,sans-serif;cursor:pointer}
+.onk-lpd-naam:disabled{opacity:.5;cursor:default}
+.onk-lpd .onk-lpd-pijl,.onk-lpd .onk-lpd-go-rij{display:none}
+.onk-lpd-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 28px;border-radius:999px;border:0;background:var(--terracotta,#29546C);color:#fff!important;font:700 16px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.onk-lpd-go:disabled{background:rgba(127,140,150,.45);cursor:default}
+.onk-lpd-onder{display:flex;justify-content:center;padding:12px 0 2px}
+.onk-lpd-onder .onk-lpd-go{box-shadow:0 8px 24px rgba(29,43,51,.22)}
+/* computer: grijs vlak, ronde dagen, genummerde regels met de knop in de regel */
+@media (min-width:768px){
+.onk-lpd-lijst li.is-leeg:not(.is-slot) .onk-lpd-vink{display:none}
+.onk-lpd{background:rgba(127,140,150,.1);border-radius:20px;padding:22px 22px 14px;margin-top:18px}
+.onk-lpd-strip{gap:8px}
+.onk-lpd-dag{min-width:72px;padding:0 2px 2px;background:none;border:0}
+.onk-lpd-dag b{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:rgba(127,140,150,.2);font-weight:600}
+.onk-lpd-dag.is-sel{border:0}
+.onk-lpd-dag.is-sel b{background:var(--terracotta,#29546C);color:#fff}
+.onk-lpd-dag.is-sel span{background:var(--surface,#fff);color:inherit}
+.onk-lp[data-onkdk] .onk-lpd-dag.is-sel span{background:rgba(255,255,255,.14)}
+.onk-lpd-lijst{background:var(--surface,#fff);border-radius:16px;padding:4px 20px;margin-bottom:8px}
+.onk-lp[data-onkdk] .onk-lpd-lijst{background:rgba(255,255,255,.05)}
+.onk-lpd-lijst li{min-height:68px}
+.onk-lpd-lijst li+li{border-top:1px solid rgba(127,140,150,.2)}
+.onk-lpd-lijst .onk-lpd-vink{order:3}
+.onk-lpd-lijst .onk-lpd-vink:not(.on)::before{background:var(--surface,#fff)}
+.onk-lpd-nr{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(127,140,150,.14);font:700 14px/1 Inter,system-ui,sans-serif}
+.onk-lpd .onk-lpd-pijl{display:inline-flex;opacity:.55}
+.onk-lpd .onk-lpd-go-rij{display:inline-flex;flex:none;min-height:42px;padding:0 20px;font-size:14px}
+.onk-lpd-onder{display:none}
+}
+.onk-lp-detail>button.mt-6{grid-column:1!important;grid-row:5!important;order:5;justify-self:center;align-self:start;margin-top:0!important}
+/* smalle kaart (bv. computer rond 1000 px): knop onder de lijst in plaats van in de regel */
+.onk-lpd{container-type:inline-size}
+@container (max-width:460px){
+.onk-lpd .onk-lpd-go.onk-lpd-go-rij{display:none}
+.onk-lpd .onk-lpd-pijl{display:inline-flex;opacity:.55}
+.onk-lpd .onk-lpd-onder{display:flex}
+.onk-lpd .onk-lpd-lijst{padding:2px 12px}
+}
+/*onk-plankop-bijbelcom* computer: kaart met vierkante afbeelding links; telefoon: grote afbeelding boven, dan de dagen */
+.onk-lp-thumb{display:none}
+.onk-lp-dagtekst{margin:8px 0 0;font:500 15px/1.3 Inter,system-ui,sans-serif;color:var(--lp-muted,#76868f)}
+@media (min-width:768px){
+.onk-lp-detail>.onk-plan-hero{display:none!important}
+.onk-lp-detail .onk-lp-head{container-type:inline-size}
+.onk-lp-detail .onk-lp-headrow{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:18px!important}
+.onk-lp-detail .onk-lp-thumb{display:block;width:124px;height:124px;flex:none;border-radius:14px;object-fit:cover}
+.onk-lp-detail .onk-lp-headrow>div{flex:1 1 200px!important;min-width:0!important}
+.onk-lp-detail .onk-lp-headrow>button{margin-left:auto}
+@container (max-width:420px){.onk-lp-detail .onk-lp-thumb{width:76px;height:76px}}
+}
+/* te smal voor twee kolommen naast de zijbalk: alles onder elkaar */
+@media (min-width:768px) and (max-width:1179px){
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail{grid-template-columns:minmax(0,1fr)!important}
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>*{grid-column:1!important;grid-row:auto!important;margin-top:0!important}
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lp-d-prog{order:2;position:static!important}
+}
+@media (max-width:767px){
+.onk-lp-detail{padding-top:10px!important}
+.onk-lp-detail>.onk-plan-hero{height:auto!important;aspect-ratio:16/9!important;margin:0!important}
+.onk-lp-detail .onk-lp-head{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:12px;margin:0!important}
+.onk-lp-detail .onk-lp-head>*{order:5}
+.onk-lp-detail .onk-lp-headrow{display:contents!important}
+.onk-lp-detail .onk-lp-headrow>div{order:1;width:100%;min-width:0!important}
+.onk-lp-detail .onk-lp-kicker,.onk-lp-detail .onk-lp-dagtekst{display:none}
+.onk-lp-detail .onk-lp-htitle{font-size:22px!important;line-height:1.2}
+.onk-lp-detail .onk-lpd{order:6;margin-top:4px}
+.onk-lp-detail .onk-lp-headrow>button{order:4;justify-self:start}
+.onk-lpd-dag{padding:9px 10px;gap:5px}
+.onk-lpd-kop{margin:14px 0 2px}
+.onk-lpd-lijst li{min-height:52px}
+.onk-lpd-onder{padding:10px 0 0}
+}
+/* geen apart kader om de titel */
+.onk-lp.onk-lp-detail .onk-lp-headrow>div{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin:0!important}
+/* deels gelezen: dezelfde voortgangsring als op het planscherm */
+.onk-pbalk-v.is-deel{background:conic-gradient(var(--terracotta,#29546C) var(--pc),rgba(127,140,150,.35) 0) border-box!important;border-color:transparent!important;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+/*onk-hele-dagen* altijd hele vakjes: een vast aantal naast elkaar, nooit een half */
+.onk-lpd .onk-lpd-strip{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/4);gap:8px!important;scroll-snap-type:x mandatory;scroll-padding-inline:2px}
+.onk-lpd .onk-lpd-dag{min-width:0;width:100%;padding-left:2px;padding-right:2px;scroll-snap-align:start}
+.onk-lpd .onk-lpd-dag span{max-width:100%;box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;padding-left:6px;padding-right:6px}
+.onk-lpd.is-boek .onk-lpd-strip{grid-auto-columns:calc((100% - 16px)/3)}
+@container (max-width:279px){.onk-lpd .onk-lpd-strip{grid-auto-columns:calc((100% - 16px)/3)}}
+@container (min-width:440px){.onk-lpd .onk-lpd-strip,.onk-lpd.is-boek .onk-lpd-strip{grid-auto-columns:calc((100% - 32px)/5)}}
+@container (min-width:560px){.onk-lpd .onk-lpd-strip,.onk-lpd.is-boek .onk-lpd-strip{grid-auto-columns:calc((100% - 48px)/7)}}
+@media (min-width:768px){.onk-lpd .onk-lpd-pijl.is-naast{display:none}}
+@container (max-width:460px){.onk-lpd .onk-lpd-pijl.is-naast{display:inline-flex}}
+/* telefoon: Start of Stoppen even breed en gecentreerd als Opslaan */
+@media (max-width:767px){.onk-lp.onk-lp-detail .onk-lp-headrow>button{width:100%;justify-self:stretch;justify-content:center;text-align:center;min-height:44px;margin:0}}
+/*onk-dag-voltooid* voltooid = hetzelfde groen als het vinkje: telefoonvakje, computerrondje en de vinkjes in de lezer */
+.onk-lpd .onk-lpd-dag.is-done{background:#eef7dc;border-color:rgba(125,185,40,.35)}
+.onk-lpd .onk-lpd-dag.is-done b{color:#4f7a12}
+.onk-lpd .onk-lpd-dag.is-done.is-sel{background:#eef7dc;border-color:#7db928}
+.onk-lpd .onk-lpd-dag.is-done.is-sel span{background:#7db928;color:#fff}
+@media (min-width:768px){
+.onk-lpd .onk-lpd-dag.is-done,.onk-lpd .onk-lpd-dag.is-done.is-sel{background:none;border:0}
+.onk-lpd .onk-lpd-dag.is-done b{background:#7db928;color:#fff}
+.onk-lpd .onk-lpd-dag.is-done.is-sel b{background:#7db928;box-shadow:0 0 0 2px var(--surface,#fff),0 0 0 4px #7db928}
+.onk-lpd .onk-lpd-dag.is-done.is-sel span{background:var(--surface,#fff);color:inherit}
+.onk-lpd .onk-lpd-strip{padding-top:6px!important}
+}
+.onk-lp[data-onkdk] .onk-lpd .onk-lpd-dag.is-done{background:rgba(125,185,40,.18)}
+.onk-lp[data-onkdk] .onk-lpd .onk-lpd-dag.is-done b{color:#b9e07a}
+.onk-pbalk-list .onk-pbalk-v.on,.onk-pmenu .onk-pbalk-v.on,.onk-pbalk-list button.is-done .onk-pbalk-v{background:#7db928!important;border-color:#7db928!important;color:#fff!important}
+.onk-pdots i.is-done{background:#7db928}
+/* telefoon: Stoppen/Start, dan Opslaan, dan pas de uitleg; datums op één regel */
+@media (max-width:767px){
+.onk-lp.onk-lp-detail .onk-lp-head>.onk-lp-save{order:4;margin-top:0!important;justify-content:center}
+.onk-lp.onk-lp-detail .onk-lpd .onk-lpd-dag span{white-space:nowrap!important;font-size:11px;gap:3px;padding-left:4px;padding-right:4px}
+.onk-lp.onk-lp-detail .onk-lpd .onk-lpd-dag svg{width:11px;height:11px;flex:none}
+}
+/*onk-dagen-los-blok* de dagen zijn een eigen blok onder de planinfo, daarna de rest (discussies) */
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lpd{grid-column:1!important}
+@media (min-width:768px){
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lpd{background:var(--surface,#fff);border:1px solid rgba(29,43,51,.07);border-radius:18px;box-shadow:0 2px 12px -5px rgba(41,84,108,.22);margin:0!important}
+.onk-lp[data-onkdk] .onk-lpd{background:rgba(255,255,255,.05)!important}
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lpd .onk-lpd-lijst{background:transparent;padding:0}
+}
+@media (min-width:1180px){.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lpd{grid-row:3!important;align-self:start}}
+@media (min-width:768px) and (max-width:1179px){
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>*{order:4}
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lp-head{order:1}
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lpd{order:2}
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lp-d-prog{order:3}
+}
+@media (max-width:899px) and (max-width:767px){.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-lpd{order:3!important;margin-top:14px!important}}
+/*onk-plan-leeskop* in een leesplan: telefoon = knop, titel met "2 van 4", puntjes en tandwiel (zonder zoeken); computer = gewone kop met "2 van 4" in de titelknop */
+.onk-ptitel{display:none}
+.library-scroll>div:first-child>button[data-onk-van]>svg{order:3}
+.library-scroll>div:first-child>button[data-onk-van]::after{content:attr(data-onk-van);order:2;margin-left:auto;padding:0 8px;font:500 12.5px/1 Inter,system-ui,sans-serif;opacity:.7;white-space:nowrap}
+@media (max-width:767px),(max-height:500px) and (pointer:coarse){
+html.onk-inplan .library-scroll>.onk-hs,
+html.onk-inplan .library-scroll>button[aria-label="Zoek in de Bijbel"],
+html.onk-inplan .library-scroll>button[aria-label="Search the Bible"],
+html.onk-inplan .library-scroll>div:first-child{display:none!important}
+html.onk-inplan .library-scroll>.onk-pkop-host>.onk-ptitel,html.onk-inplan .library-scroll .onk-ptitel{display:grid;order:-10;flex:1 1 0;min-width:0;justify-items:center;align-content:center;gap:3px;color:#fff;text-align:center}
+.onk-ptitel b,.onk-ptitel small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onk-ptitel b{font:700 16px/1.15 'DM Sans',Inter,system-ui,sans-serif}
+.onk-ptitel small{font:500 12px/1 Inter,system-ui,sans-serif;opacity:.7}
+}
+
+/*onk-opgeslagen-ruimte*/.onk-lp .onk-lp-grid.onk-lp-saved{margin-top:24px!important}
+
+/*onk-seizoenlabel-onder-titel* computer: het label stond naast de titel en drukte die weg*/
+@media (min-width:900px){
+.onk-lp-list.onk-lp-list.onk-lp-list ul.onk-lp-grid>li.onk-lp-row:has(>.onk-season-out){grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto}
+.onk-lp-list.onk-lp-list.onk-lp-list ul.onk-lp-grid>li.onk-lp-row>.onk-season-out{grid-area:3/1/auto/-1;place-self:start;margin:4px 0 0 2px}
+.onk-lp-list.onk-lp-list.onk-lp-list ul.onk-lp-grid>li.onk-lp-row:has(>.onk-season-out)>button:last-child{grid-column:2;grid-row:2}
+}
