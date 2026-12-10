@@ -174,7 +174,7 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
         localStorage.removeItem('bible-active-persona');ouder().location.reload();
       }catch(e){localStorage.removeItem('bible-admin-session');sw.disabled=false}
     };
-    lo.onclick=async function(){lo.disabled=true;var c=sbClient();try{if(c&&c.auth)await c.auth.signOut()}catch(e){}finally{try{localStorage.removeItem('bible-auth-v1');localStorage.removeItem('sb-vodswfyhlwvhhkqewtap-auth-token');localStorage.removeItem('bible-admin-session');localStorage.removeItem('bible-active-persona')}catch(e){}ouder().location.replace('/')}};
+    lo.onclick=async function(){lo.disabled=true;var c=sbClient();try{localStorage.setItem('onk-sso-off','1')}catch(e){}try{if(c&&c.auth)await c.auth.signOut()}catch(e){}finally{try{localStorage.removeItem('bible-auth-v1');localStorage.removeItem('sb-vodswfyhlwvhhkqewtap-auth-token');localStorage.removeItem('bible-admin-session');localStorage.removeItem('bible-active-persona')}catch(e){}ouder().location.replace('/')}};
   }
   profiel();
   t();
