@@ -37,6 +37,9 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
 (function(){
   var q=new URLSearchParams(location.search),v=q.get("laadscherm"); if(v==="uit") return;
   var LDS=window.__onkLds||onkLdsDecide();
+  /* iPhone/iPad in Safari (niet als app op het beginscherm): geen laadscherm. Safari kleurt zijn balken boven en onder met de kleur van het scherm (paars in de adventstijd); de app zelf heeft die balken niet. */
+  try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(ios&&!navigator.standalone&&!LDS.forced){LDS.show=false;var ov0=document.getElementById("onk-lds");if(ov0)ov0.remove();var ps0=document.getElementById("onk-lds-pre-st");if(ps0)ps0.textContent="#onk-splash{visibility:hidden!important}"}}catch(e){}
   var script=document.currentScript,dir=(script&&script.src||"").replace(/[^\/]*$/,"");
   var F={advent:"1-Advent",kerst:"2-Kerst",pasen:"3-Pasen",hemel:"4-Hemelvaart",pink:"5-Pinksteren",wit:"0-Wit"};
   var forced=!!v,o=null,frame=null,t0=0,au=null,poll=null,closed=false,bootTimer=null,bootFallback=null,swBlk=null;
