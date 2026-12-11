@@ -3854,3 +3854,9 @@ html:not(#a):not(#b):not(#c):not(#d) div.relative.z-10.flex:has(> .library-scrol
 .onk-lpd-inhaal button{flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--terracotta,#29546C);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
 .onk-lpd-inhaal button:hover{background:var(--terracotta-deep,#2c4757)}
 .onk-sl-me{white-space:nowrap;flex:none}
+
+/*onk-slot-klikbaar: een vergrendelde dag geeft een melding in plaats van niets*/
+.onk-lpd-naam.is-dicht{opacity:.55;cursor:pointer}
+.onk-lpd-go.is-dicht{background:rgba(127,140,150,.45)!important;cursor:pointer}
+.onk-lpd-lijst li.is-slot .onk-lpd-vink{cursor:pointer}
+.onk-pmenu button.is-slot{cursor:pointer}
