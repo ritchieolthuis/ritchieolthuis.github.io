@@ -3833,3 +3833,24 @@ html:not(#a):not(#b):not(#c):not(#d) div.relative.z-10.flex:has(> .library-scrol
 /*onk-start-telefoon-compact*/
 /* Telefoon: geen minimumhoogte onder de knop, Vers van de Dag volgt direct (2026-12-10). */
 @media (max-width:767px){.onk-home-top section.text-center:has(>.onk-verder){min-height:0!important;padding-bottom:12px}}
+
+/*onk-start-zoeklijst-boven*/
+/* De zoeklijst op de startpagina ligt boven alles eronder (Vers van de Dag), maar onder de kop (z 20). Gebruiker 2026-12-10. */
+.onk-home-top .relative.w-full:has(>input):focus-within,.onk-home-top .relative.w-full:has(>.onk-home-panel:not([hidden])){z-index:15}
+
+/*onk-lp-voltooid-label* alleen het woord Voltooid, onder Opnieuw beginnen*/
+.onk-lp-herstart{display:flex;flex-direction:column;align-items:center;gap:6px;margin-left:auto;flex:none}
+.onk-lp-klaar{display:flex;align-items:center;justify-content:center;gap:7px;align-self:stretch;padding:7px 12px;border:1px solid #9dc42b;border-radius:12px;background:#9dc42b18;font:700 14px/1.2 'DM Sans',Inter,system-ui,sans-serif;color:#4f6416}
+.onk-lp[data-onkdk] .onk-lp-klaar{color:#9dc42b}
+@media (max-width:767px){
+.onk-lp.onk-lp-detail .onk-lp-herstart{order:4;width:100%;margin:0;align-items:stretch;gap:8px;text-align:center}
+.onk-lp.onk-lp-detail .onk-lp-herstart>button{width:100%;min-height:44px;margin:0;padding:0 16px;font-size:14px;justify-content:center;text-align:center}
+.onk-lp.onk-lp-detail .onk-lp-klaar{font-size:16px;min-height:44px;gap:9px}
+}
+
+/*onk-inhaalknop*/
+.onk-lpd-inhaal{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px;margin:10px 0 6px;padding:12px 14px;border-radius:12px;border:1px solid rgba(127,140,150,.3);font:500 13.5px/1.4 Inter,system-ui,sans-serif}
+.onk-lpd-inhaal span{flex:1 1 160px;min-width:0}
+.onk-lpd-inhaal button{flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--terracotta,#29546C);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.onk-lpd-inhaal button:hover{background:var(--terracotta-deep,#2c4757)}
+.onk-sl-me{white-space:nowrap;flex:none}
