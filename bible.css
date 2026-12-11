@@ -3873,3 +3873,12 @@ html:not(#a):not(#b):not(#c):not(#d) div.relative.z-10.flex:has(> .library-scrol
 @media not (display-mode:standalone){
 .onk-page-hdr,[class*="bible-hdr"],div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html.onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-position:0 0,0 0!important;background-size:100% 100%,100% 100%!important}
 }
+
+/*onk-safari-rand*/
+/* Safari (telefoon): (1) De glans van de kop loopt door tot bovenaan het scherm (ook onder de klok en batterij), dus geen naad tussen statusbalk en kop. (2) De onderbalk zweeft 12px boven de onderrand en haar schaduw is kort (hoogstens 10px), zodat Safari de schaduw niet langs een harde lijn afsnijdt aan de onderrand van de pagina. */
+html:not(.onk-dark) .onk-page-hdr,html:not(.onk-dark) [class*="bible-hdr"],html:not(.onk-dark) div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html:not(.onk-dark).onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-position:0 0,0 0!important;background-size:100% 100%,100% 100%!important}
+@media (display-mode:standalone) and (pointer:coarse){
+html:not(.onk-dark)::before{background:var(--onk-kop-licht)!important}
+html:not(.onk-dark):has(.onk-more-bg)::before,html:not(.onk-dark):has(.onk-ri-scrim)::before,html:not(.onk-dark):has(.fixed.inset-0[class*="bg-black"])::before{background:var(--onk-sb)!important}
+}
+html nav.onk-tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 0 9px rgba(29,43,51,.14),0 1px 2px rgba(29,43,51,.08)!important}

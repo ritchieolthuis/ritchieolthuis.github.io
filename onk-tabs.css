@@ -171,10 +171,5 @@ html:not(.onk-anim) nav.onk-tabbar .onk-ind{display:none!important}
 html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab.on span:last-child{color:#1d2b33!important}
 html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab span:last-child{color:#6b7a83!important}
 html:not(#a):not(#b):not(#c) .onk-hs .onk-sugg .onk-tab.on span:last-child{color:#1d2b33!important}
-
-/*onk-paginawissel*/
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
-html{background-color:#f4f6f7}
 nav.onk-tabbar{view-transition-name:onk-tabbar}
-::view-transition-group(onk-tabbar){animation:none}
+html nav.onk-tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 0 9px rgba(29,43,51,.14),0 1px 2px rgba(29,43,51,.08)!important}
