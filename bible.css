@@ -3902,7 +3902,9 @@ html nav.onk-tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))!importan
 .bible-avatar-btn{border:var(--onk-av-ring)!important}
 
 /*onk-meld-uitnodiging*/.onk-mld-act{display:flex;gap:8px;margin-top:8px}.onk-mld-act>span{flex:1;text-align:center;padding:7px 10px;border-radius:10px;border:1px solid rgba(29,43,51,.15);background:var(--surface,#fff);font-size:13px;font-weight:600;color:var(--ink,#1d2b33)}.onk-mld-act>span:first-child{background:var(--terracotta,#29546C);border-color:var(--terracotta,#29546C);color:#fff}
-/*onk-leesplan-kaarten-gelijk*/.onk-lp-list .onk-lp-grid{align-items:stretch!important;grid-auto-rows:1fr}.onk-lp-list .onk-lp-grid>li{display:flex;min-width:0}.onk-lp-list .onk-lp-grid>li>*{flex:1 1 auto;min-width:0;height:100%}.onk-lp-list .onk-lp-grid>.onk-lp-row:not(.onk-lp-own){align-content:start!important;height:100%}.onk-lp-list .onk-lp-grid .font-serif{min-height:2.6em}
+/*onk-leesplan-kaarten-gelijk*/.onk-lp-list .onk-lp-grid{align-items:stretch!important}.onk-lp-list .onk-lp-grid>.onk-lp-row>button{height:auto!important;min-height:0!important}
 /*onk-kop-vlak*/
 /* App op het beginscherm (standalone): kop en statusbalk-strook houden samen het kleurverloop van de kop. Safari (gewoon tabblad): de statusbalk kan geen kleurverloop krijgen (alleen een egale themakleur), dus daar zijn kop en statusbalk allebei egaal. */
 @media (pointer:coarse) and (not (display-mode:standalone)){:root{--onk-kop-licht:linear-gradient(#29546c,#29546c);--onk-gloed:linear-gradient(#29546c,#29546c)}}
+/*onk-leesplan-startknop-groter*/.onk-lp-list .onk-lp-grid>.onk-lp-row:not(:has(.onk-plan-own))>button:last-child{min-width:112px;max-width:170px;width:auto;height:46px!important;align-self:start!important;padding:0 24px!important;font-size:15px!important;font-weight:600;display:flex;align-items:center;justify-content:center}
+/*onk-leesplan-plus-groter*/.onk-plan-own svg{width:clamp(56px,9vw,80px)!important;height:clamp(56px,9vw,80px)!important;stroke-width:2.4}
