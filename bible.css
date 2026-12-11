@@ -3882,3 +3882,7 @@ html:not(.onk-dark)::before{background:var(--onk-kop-licht)!important}
 html:not(.onk-dark):has(.onk-more-bg)::before,html:not(.onk-dark):has(.onk-ri-scrim)::before,html:not(.onk-dark):has(.fixed.inset-0[class*="bg-black"])::before{background:var(--onk-sb)!important}
 }
 html nav.onk-tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 0 9px rgba(29,43,51,.14),0 1px 2px rgba(29,43,51,.08)!important}
+
+/*onk-samen-voorstel*/
+.onk-sl-vs{margin:10px 0 4px;padding:12px;border-radius:14px;background:var(--paper-deep,#eaeef0)}
+.onk-sl-vs .onk-sl-act{margin-top:8px}
