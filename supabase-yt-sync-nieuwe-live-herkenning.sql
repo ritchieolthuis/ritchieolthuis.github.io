@@ -1,0 +1,5 @@
+-- 2026-12-06: public.yt_sync_tick() herkent een livestream nu ook aan de nieuwe YouTube-pagina
+-- ("isLive":true + "liveIndicatorText" + "currentVideoEndpoint"), en stuurt toestemmingscookies mee.
+-- Reden: de oude check ("isLiveNow") vond Live stream 160 niet, dus er kwam geen bericht in het kanaal.
+-- Toegepast als migratie "yt_sync_tick_nieuwe_live_herkenning" (volledige functie staat in de database: pg_get_functiondef('public.yt_sync_tick'::regproc)).
+-- Stream 160 is handmatig geplaatst met activity_ref 'jb-live:9OBnW14r7Mk'; de taak zet er de ingebedde video van zodra YouTube die toestaat.

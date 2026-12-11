@@ -1,0 +1,32 @@
+bible.js.bak-onderwerp-url
+bible.js.voor-extern-menu
+bible.js.voor-scroll-fix
+.claude
+.cache
+__pycache__
+CLAUDE.md
+LOCALHOST-SETUP.md
+*.sql
+# PHP werkt niet op Vercel; herschreven naar api/*.js (zie VERCEL-TRANSIP.md). Deze bestanden
+# blijven alleen op schijf staan als referentie/voor het TransIP-pakket, nooit meedeployen —
+# anders wint het statische .php-bestand van de rewrite naar de nieuwe functie.
+bijbel-seo.php
+design-share.php
+forum-topics.php
+# Back-ups van bible.js (28 MB per stuk) en andere tijdelijke bestanden nooit meedeployen.
+bible.js.*
+*.bak*
+*.voor-*
+*.tmp-*
+push-sleutels-LOKAAL.json
+scan/lang-fast/
+
+# Lokale mockup (symlink naar ../Community-mockup), nooit meedeployen
+community-mockup
+
+# Oud: oude community-pagina, buddy-SQL en back-ups. Nooit meedeployen.
+oud/
+mockup-meldingen/
+vragen
+vragen/
+vragen/**

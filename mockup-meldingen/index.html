@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Mock-up meldingen | De Bijbel Online</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root{--paper:#f4f6f7;--surface:#fff;--ink:#1d2b33;--ink-soft:#29546C;--ink-muted:#7d8c95;--accent:#29546C;--accent-deep:#2c4757;--line:rgba(29,43,51,.1);--danger:#b4412f}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 64px}
+  h1{font-family:"DM Sans",Inter,system-ui,sans-serif;font-weight:600;font-size:26px;margin:0 0 6px}
+  .lead{color:var(--ink-soft);font-size:14px;margin:0 0 28px;line-height:1.5}
+  .label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted);margin:0 0 10px}
+  h2{font-family:"DM Sans",Inter,system-ui,sans-serif;font-weight:600;font-size:17px;margin:0 0 4px}
+  .sec{margin:0 0 44px}
+  .grid{display:grid;gap:20px;grid-template-columns:1fr}
+  @media (min-width:900px){.grid.three{grid-template-columns:repeat(3,1fr)}.grid.two{grid-template-columns:1fr 1fr}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .note{font-size:13px;color:var(--ink-soft);line-height:1.5;margin:8px 0 0}
+
+  /* phone frame */
+  .phone{width:100%;max-width:375px;margin:0 auto;height:700px;border-radius:36px;border:10px solid #1d2b33;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(29,43,51,.18)}
+  .phone .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#1d2b33;border-radius:0 0 16px 16px;z-index:5}
+  .phone .status{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:13px;font-weight:600;color:var(--ink)}
+  .apphead{background:var(--accent);color:#fff;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+  .apphead img{height:22px}
+  .apphead .btn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center}
+  .apphead svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .row{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+  .av{width:42px;height:42px;border-radius:50%;background:#eaeef0;flex:none;display:grid;place-items:center;font-weight:700;color:var(--ink-soft);font-size:15px;overflow:hidden}
+  .av img{width:100%;height:100%;object-fit:cover}
+  .row .t{font-size:14px;font-weight:600}
+  .row .s{font-size:12.5px;color:var(--ink-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .tm{margin-left:auto;font-size:11px;color:var(--ink-muted);align-self:flex-start;margin-top:2px}
+  .dim{position:absolute;inset:0;background:rgba(29,43,51,.38)}
+  .sheet{position:absolute;left:10px;right:10px;bottom:12px;background:var(--surface);border-radius:22px;padding:20px 18px 16px;box-shadow:0 10px 30px rgba(29,43,51,.22)}
+  .sheet .ic{width:56px;height:56px;border-radius:13px;display:block;margin:0 auto 10px;box-shadow:0 4px 14px rgba(44,71,87,.25)}
+  .sheet h3{font-family:"DM Sans",Inter,sans-serif;font-size:18px;font-weight:600;text-align:center;margin:0 0 6px}
+  .sheet p{font-size:13.5px;color:var(--ink-soft);text-align:center;line-height:1.5;margin:0 0 16px}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .b{height:46px;border-radius:999px;border:1px solid rgba(29,43,51,.15);font:600 15px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;background:var(--paper-deep,#eaeef0);color:var(--ink)}
+  .b.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+  /* iOS notification banners */
+  .lock{background:linear-gradient(180deg,#5b7c8c,#2c4757);border-radius:0;padding:26px 12px 18px;display:flex;flex-direction:column;gap:9px;min-height:300px}
+  .lock .clock{text-align:center;color:#fff;font-size:12px;font-weight:600;opacity:.85}
+  .lock .clock b{display:block;font-size:52px;font-weight:600;letter-spacing:-1px;line-height:1.05}
+  .nt{background:rgba(255,255,255,.92);border-radius:18px;padding:11px 12px;display:flex;gap:10px;align-items:flex-start;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  .nt .app{width:34px;height:34px;border-radius:8px;flex:none;overflow:hidden}
+  .nt .app img{width:100%;height:100%}
+  .nt .h{display:flex;justify-content:space-between;font-size:12px;color:#55636b;font-weight:600}
+  .nt .h span{font-weight:400;color:#8a969d}
+  .nt .ti{font-size:13.5px;font-weight:600;color:#1d2b33;margin-top:1px}
+  .nt .bo{font-size:13px;color:#3c4b53;line-height:1.35;margin-top:1px}
+
+  /* settings toggles */
+  .set{background:var(--surface);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+  .set .r{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
+  .set .r:last-child{border-bottom:0}
+  .set .r .t{font-size:14px;font-weight:600}
+  .set .r .d{font-size:12.5px;color:var(--ink-muted);margin-top:2px;line-height:1.35}
+  .tg{width:50px;height:30px;border-radius:999px;background:#d2d9dd;position:relative;flex:none}
+  .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .tg.on{background:var(--accent)}
+  .tg.on::after{left:23px}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted)}
+  .yes{color:var(--accent-deep);font-weight:600}
+  .no{color:var(--danger);font-weight:600}
+  .tbl{overflow-x:auto}
+</style>
+<link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
+<body>
+<div class="wrap">
+  <p class="label">Mock-up · niet live · niet gedeployd</p>
+  <h1>Meldingen voor Berichten</h1>
+  <p class="lead">Je krijgt een melding als iemand jou een bericht stuurt. De vraag om meldingen aan te zetten komt alleen in de app die op het beginscherm staat, niet in Safari.</p>
+
+  <!-- 1. Vraag -->
+  <section class="sec">
+    <p class="label">1 · De vraag</p>
+    <div class="grid two">
+      <div>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="status"><span>9:41</span><span>5G ▮</span></div>
+          <div class="apphead">
+            <img src="../img/brand/bijbel-online-logo.webp" alt="Bijbel Online" />
+            <div class="btn"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></div>
+          </div>
+          <div class="row"><div class="av">P</div><div><div class="t">Praise Him</div><div class="s">Je hebt Praise Him aangemoedigd</div></div><div class="tm">6 u</div></div>
+          <div class="row"><div class="av">R</div><div><div class="t">Rachel</div><div class="s">Hoi, lees je mee met Handelingen?</div></div><div class="tm">1 d</div></div>
+          <div class="row"><div class="av">D</div><div><div class="t">Daniel</div><div class="s">Dank voor je reactie</div></div><div class="tm">2 d</div></div>
+          <div class="dim"></div>
+          <div class="sheet">
+            <img class="ic" src="../apple-touch-icon.png" alt="Logo De Bijbel Online" />
+            <h3>Meldingen aanzetten?</h3>
+            <p>Dan krijg je een melding als iemand je een bericht stuurt.</p>
+            <div class="btns"><div class="b">Nee</div><div class="b p">Ja</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Wanneer verschijnt de vraag?</h2>
+        <p class="note"><strong>Alleen</strong> als De Bijbel Online op het beginscherm staat en je de app opent via het icoon (iPhone of iPad). Dan eerst de vraag, daarna de systeemvraag van iOS.</p>
+        <p class="note">Het icoon en de tekst komen uit de bestaande app: <em>apple-touch-icon.png</em> en het logo van de app in de kop.</p>
+        <p class="note"><strong>Voorstel:</strong> "Nee" sluit de vraag. Zet je later zelf aan in Account en instellingen. Keuze van de vraag nog te bepalen (terugkomen na 14 dagen of nooit).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Alle meldingen -->
+  <section class="sec">
+    <p class="label">2 · Alle meldingen die er komen</p>
+    <div class="grid three">
+      <div>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="lock">
+            <div class="clock"><span>dinsdag 18 november</span><b>9:41</b></div>
+            <div class="nt"><div class="app"><img src="../apple-touch-icon.png" alt="" /></div><div style="flex:1"><div class="h">De Bijbel Online <span>nu</span></div><div class="ti">Praise Him</div><div class="bo">Hoi! Lees je ook mee met Romeinen?</div></div></div>
+            <div class="nt"><div class="app"><img src="../apple-touch-icon.png" alt="" /></div><div style="flex:1"><div class="h">De Bijbel Online <span>3 min</span></div><div class="ti">Rachel moedigt je aan</div><div class="bo">Een like op jouw bericht.</div></div></div>
+            <div class="nt"><div class="app"><img src="../apple-touch-icon.png" alt="" /></div><div style="flex:1"><div class="h">De Bijbel Online <span>1 u</span></div><div class="ti">Rachel heeft iets geplaatst</div><div class="bo">Iemand die je volgt plaatst iets.</div></div></div>
+          </div>
+        </div>
+        <p class="note">Nieuw bericht (tekst is afgekort, max 2 regels).</p>
+      </div>
+      <div>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="lock">
+            <div class="clock"><span>dinsdag 18 november</span><b>9:41</b></div>
+            <div class="nt"><div class="app"><img src="../apple-touch-icon.png" alt="" /></div><div style="flex:1"><div class="h">De Bijbel Online <span>nu</span></div><div class="ti">Je bent Lezer van de maand</div><div class="bo">Je las de meeste verzen in de vorige maand.</div></div></div>
+            <div class="nt"><div class="app"><img src="../apple-touch-icon.png" alt="" /></div><div style="flex:1"><div class="h">De Bijbel Online <span>nu</span></div><div class="ti">Praise Him: Hoi, lees je mee?</div><div class="bo">Nieuw privébericht.</div></div></div>
+          </div>
+        </div>
+        <p class="note">Alleen als je die soort aan hebt staan (zie 3).</p>
+      </div>
+      <div class="card">
+        <h2>Wat er niet in zit</h2>
+        <p class="note">Geen melding als iemand iets markeert, geen livestream-melding (nog niet gebouwd), geen meldingen zonder jouw keuze.</p>
+        <p class="note">Een meldingstekst toont alleen de naam van de afzender, nooit een e-mailadres.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Instellingen -->
+  <section class="sec">
+    <p class="label">3 · Aan of uit per soort</p>
+    <div class="grid two">
+      <div class="set">
+        <div class="r"><div><div class="t">Nieuw bericht</div><div class="d">Iemand stuurt je een bericht</div></div><div class="tg on"></div></div>
+        <div class="r"><div><div class="t">Iemand moedigt je aan</div><div class="d">Een like op jouw bericht</div></div><div class="tg on"></div></div>
+        <div class="r"><div><div class="t">Vrienden plaatsen iets</div><div class="d">Iemand die je volgt plaatst iets</div></div><div class="tg on"></div></div>
+        <div class="r"><div><div class="t">Lezer van de maand</div><div class="d">Je krijgt de maandbadge</div></div><div class="tg"></div></div>
+        <div class="r"><div><div class="t">Alles uit</div><div class="d">Hoofdschakelaar, de app blijft op je telefoon</div></div><div class="tg"></div></div>
+      </div>
+      <div class="card">
+        <h2>Waar staat het</h2>
+        <p class="note">In Account en instellingen, onder de kop "Meldingen". Eerst zet je op "Ja" alles aan; daarna per soort.</p>
+        <p class="note">Voorstel: nieuwe soorten standaard uit.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Waar wel en niet -->
+  <section class="sec">
+    <p class="label">4 · Waar de vraag verschijnt</p>
+    <div class="card tbl">
+      <table>
+        <tr><th>Plek</th><th>Vraag om meldingen</th><th>Meldingen komen binnen</th></tr>
+        <tr><td>iPhone of iPad, Safari (tabblad)</td><td class="no">Nee</td><td class="no">Nee (installatietip blijft)</td></tr>
+        <tr><td>iPhone of iPad, app op het beginscherm</td><td class="yes">Ja</td><td class="yes">Ja</td></tr>
+        <tr><td>Android, Chrome (tabblad)</td><td class="no">Nee</td><td class="no">Nee</td></tr>
+        <tr><td>Android, app op het startscherm</td><td class="yes">Ja (later te bouwen)</td><td class="yes">Ja (later te bouwen)</td></tr>
+        <tr><td>Computer</td><td class="no">Nee</td><td class="no">Nee</td></tr>
+      </table>
+    </div>
+    <p class="note">Dit is een voorstel. Nog niet op een echt toestel getest, en er is nog geen backend voor echte pushmeldingen.</p>
+  </section>
+</div>
+</body>
+</html>

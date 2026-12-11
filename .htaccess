@@ -1,0 +1,84 @@
+# /Bijbelonline/ — standalone Bible page
+# The app is a client-side SPA (index.html + bible.js). bijbel-seo.php renders
+# crawlable, text-rich HTML for every book / chapter / verse on the fly.
+
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /Bijbelonline/
+
+  # canonicalise: drop an explicit trailing index.html (301)
+  RewriteCond %{THE_REQUEST} \s/+Bijbelonline/(.+/)?index\.html[\s?] [NC]
+  RewriteRule ^(.*)index\.html$ /Bijbelonline/$1 [R=301,L,NE]
+
+  # deellinks van ontwerpen (?o=...): eigen voorbeeld voor WhatsApp, Slack enzovoort
+  RewriteCond %{QUERY_STRING} (^|&)o=[A-Za-z0-9-]{6,90}(&|$)
+  RewriteRule ^$ design-share.php [L,QSA]
+
+  # never rewrite a real file or directory (the app, assets, data/, php, …)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # ── SEO routes → bijbel-seo.php (crawlers get text, humans get 302'd to app)
+  # /artikelen/  /artikelen/<slug>/
+  RewriteRule ^artikelen/?$                           bijbel-seo.php?seo_path=artikelen [L,QSA]
+  RewriteRule ^artikelen/([a-z0-9-]+)/?$             bijbel-seo.php?seo_path=artikelen/$1 [L,QSA]
+  # /boeken/
+  RewriteRule ^boeken/?$ bijbel-seo.php?seo_path=boeken [L,QSA]
+  # /onderwerpen/<onderwerp>/  /onderwerpen/letter-a/
+  RewriteRule ^onderwerpen/([a-z0-9-]+)/?$           bijbel-seo.php?seo_path=onderwerpen/$1 [L,QSA]
+  # /<versie>/<boek>/  /<versie>/<boek>/<hfst>/  (HSV, NBG, KJV, ...): eigen pagina's per vertaling.
+  # De versies staan in data/seo/versions.json; bijbel-seo.php controleert de eerste segment en
+  # geeft alles wat geen versie is door aan de app, precies zoals voorheen.
+  RewriteRule ^([a-z0-9-]+)/([a-z0-9-]*[a-z][a-z0-9-]*)/?$              bijbel-seo.php?seo_path=$1/$2 [L,QSA]
+  RewriteRule ^([a-z0-9-]+)/([a-z0-9-]*[a-z][a-z0-9-]*)/([0-9]+)/?$     bijbel-seo.php?seo_path=$1/$2/$3 [L,QSA]
+  # /<book>/  /<book>/<ch>/  /<book>/<ch>/<verse>/  /<book>/<ch>/<v>-<v>/
+  RewriteRule ^([a-z0-9-]+)/?$                       bijbel-seo.php?seo_path=$1 [L,QSA]
+  RewriteRule ^([a-z0-9-]+)/([0-9]+)/?$              bijbel-seo.php?seo_path=$1/$2 [L,QSA]
+  RewriteRule ^([a-z0-9-]+)/([0-9]+)/([0-9]+(?:-[0-9]+)?)/?$  bijbel-seo.php?seo_path=$1/$2/$3 [L,QSA]
+
+  # everything else → the SPA (handles ?ref= deep links and its own routing)
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType image/webp .webp
+  AddType application/json .json
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+# caching — HTML always fresh, static assets long-lived
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/json "access plus 1 day"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|webp|png|jpg|woff2)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # De app zelf (bible.js, bible.css): de browser vraagt elke keer of er een nieuwe versie is.
+  # Is er niets veranderd dan komt er alleen een kleine 304 terug (ETag), anders het nieuwe bestand.
+  # Zo is een ?v= in de pagina's niet meer nodig na een wijziging.
+  <FilesMatch "^(bible\.js|bible\.css|scan\.js|boektijdlijn\.js)$">
+    Header set Cache-Control "no-cache"
+    Header unset Expires
+  </FilesMatch>
+  # Offline lezen: service worker en versielijst altijd vers ophalen
+  <FilesMatch "^(sw\.js|offline-manifest\.json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

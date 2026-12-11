@@ -1,0 +1,3 @@
+-- Uitgevoerd op 2026-12-04 (migraties maandwinnaar_badge_en_xp en lezer_van_de_maand_xp).
+-- onk_award_reader_of_month() geeft naast de badge 'lezer-JJJJ-MM' nu XP: 10% van het niveau van de winnaar, minimaal 500.
+-- onk_award_buddy_of_month() blijft bewust leeg (vervangen door Lezer van de maand).

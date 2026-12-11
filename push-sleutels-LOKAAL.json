@@ -1,0 +1,11 @@
+{
+  "publicKey": "BNfjff5I4nzNvNdC3T9ANXnkthKKtW8WLUwvVvyqy1VJDNli8mhCe58KjhYHeEwllwwvioIXgoJRgrLFY_Ccnr8",
+  "privateJwk": {
+    "kty": "EC",
+    "x": "1-N9_kjifM2810LdP0A1eeS2Eoq1bxYtTC9W_KrLVUk",
+    "y": "DNli8mhCe58KjhYHeEwllwwvioIXgoJRgrLFY_Ccnr8",
+    "crv": "P-256",
+    "d": "SZJHlVRuihsXHcon6sE2GbIKkzlfKClk_p9LjTs8t0s"
+  },
+  "pushSecret": "fc3514f0dc3576383043ad989da204f58f6442f8d2ab1847"
+}
