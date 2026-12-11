@@ -3886,3 +3886,17 @@ html nav.onk-tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))!importan
 /*onk-samen-voorstel*/
 .onk-sl-vs{margin:10px 0 4px;padding:12px;border-radius:14px;background:var(--paper-deep,#eaeef0)}
 .onk-sl-vs .onk-sl-act{margin-top:8px}
+
+.onk-sl-vpmodal{max-height:86dvh;overflow-y:auto;width:min(92vw,440px);text-align:left}
+.onk-sl-vpmodal .onk-sl-p{margin-top:0}
+@media (min-width:768px){.onk-sl-vpmodal{width:min(92vw,720px);max-width:none}}
+
+@media (max-width:640px){.onk-lp-headrow>.onk-lp-actwrap{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;justify-content:flex-start;width:100%;margin-left:0!important}}
+
+@media (max-width:640px){.onk-lp-headrow>.onk-lp-actwrap{flex-wrap:nowrap;gap:8px;margin-top:4px}.onk-lp-headrow>.onk-lp-actwrap>*{flex:1 1 0;min-width:0}.onk-lp-headrow>.onk-lp-actwrap>button{height:40px;padding-top:0;padding-bottom:0}.onk-lp-headrow>.onk-lp-actwrap .onk-vis>button{width:100%;height:40px;justify-content:center}}
+.onk-shared .onk-sl-av{width:100%!important;height:100%!important;font-size:15px}
+
+/*onk-avatar-ring*/
+/* Een ring voor alle profielfoto's op kleur (kop en gedeelde leesplannen): wijzig alleen deze variabele. */
+:root{--onk-av-ring:1px solid rgba(255,255,255,.28)}
+.bible-avatar-btn{border:var(--onk-av-ring)!important}
