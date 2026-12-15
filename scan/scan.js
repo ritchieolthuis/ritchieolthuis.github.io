@@ -199,10 +199,15 @@
   }
 
   /* Verwijzingen zoals "Romeinen 11:1-18" of "Romans 11" in de tekst. */
+  /* Engelse boeknamen (de KJV-gegevens hebben Nederlandse namen): ook "John 3:16" of "1 Cor 13" werkt. */
+  var EN_NAMES = { GEN: ["genesis", "gen"], EXO: ["exodus", "exod"], LEV: ["leviticus", "lev"], NUM: ["numbers", "num"], DEU: ["deuteronomy", "deut"], JOS: ["joshua", "josh"], JDG: ["judges", "judg"], RUT: ["ruth"], "1SA": ["1samuel", "1sam"], "2SA": ["2samuel", "2sam"], "1KI": ["1kings", "1kgs"], "2KI": ["2kings", "2kgs"], "1CH": ["1chronicles", "1chron"], "2CH": ["2chronicles", "2chron"], EZR: ["ezra"], NEH: ["nehemiah", "neh"], EST: ["esther"], JOB: ["job"], PSA: ["psalms", "psalm", "ps"], PRO: ["proverbs", "prov"], ECC: ["ecclesiastes", "eccl"], SNG: ["songofsolomon", "songofsongs", "song"], ISA: ["isaiah", "isa"], JER: ["jeremiah", "jer"], LAM: ["lamentations", "lam"], EZK: ["ezekiel", "ezek"], DAN: ["daniel", "dan"], HOS: ["hosea"], JOL: ["joel"], AMO: ["amos"], OBA: ["obadiah", "obad"], JON: ["jonah"], MIC: ["micah"], NAM: ["nahum"], HAB: ["habakkuk", "hab"], ZEP: ["zephaniah", "zeph"], HAG: ["haggai"], ZEC: ["zechariah", "zech"], MAL: ["malachi", "mal"], MAT: ["matthew", "matt"], MRK: ["mark"], LUK: ["luke"], JHN: ["john"], ACT: ["acts"], ROM: ["romans", "rom"], "1CO": ["1corinthians", "1cor"], "2CO": ["2corinthians", "2cor"], GAL: ["galatians", "gal"], EPH: ["ephesians", "eph"], PHP: ["philippians", "phil"], COL: ["colossians", "col"], "1TH": ["1thessalonians", "1thess"], "2TH": ["2thessalonians", "2thess"], "1TI": ["1timothy", "1tim"], "2TI": ["2timothy", "2tim"], TIT: ["titus"], PHM: ["philemon"], HEB: ["hebrews", "heb"], JAS: ["james"], "1PE": ["1peter", "1pet"], "2PE": ["2peter", "2pet"], "1JN": ["1john"], "2JN": ["2john"], "3JN": ["3john"], JUD: ["jude"], REV: ["revelation", "rev"] };
   function nameMap(idxs) {
     var m = new Map();
     idxs.forEach(function (ix) {
-      ix.books.forEach(function (b, bi) { m.set(squash(b.name), bi); });
+      ix.books.forEach(function (b, bi) {
+        m.set(squash(b.name), bi);
+        (EN_NAMES[b.code] || []).forEach(function (n) { m.set(n, bi); });
+      });
     });
     return m;
   }
@@ -216,18 +221,61 @@
     });
     return n === 1 ? found : -1;
   }
+  function stemsOf(ix) {
+    if (!ix._st) { ix._st = []; ix.words.forEach(function (id, w) { ix._st[id] = w.slice(0, 5); }); }
+    return ix._st;
+  }
+  /* Hoeveel van de woorden van deze passage staan ook in de tekst (op woordbegin, dus ook bij andere vertaling of OCR-fouten). */
+  function support(ix, r, text) {
+    var g0 = ix.chIdx.get(r.bi * 1000 + r.chapter);
+    if (g0 === undefined) return 0;
+    var n = ix.books[r.bi].ch[r.chapter - 1], a = r.vs || 1, z = r.vs ? (r.ve && r.ve >= a ? r.ve : a) : n, st = stemsOf(ix), q = new Set(), seen = new Set(), g, j, sc = 0;
+    tok(text).forEach(function (w) { q.add(w.slice(0, 5)); });
+    for (g = g0 + a - 1; g <= g0 + Math.min(z, n) - 1; g++) {
+      var arr = ix.vw[g]; if (!arr) continue;
+      for (j = 0; j < arr.length; j++) if (!seen.has(arr[j]) && q.has(st[arr[j]])) { seen.add(arr[j]); sc += ix.wt[arr[j]] + 0.2; }
+    }
+    return sc;
+  }
+  /* Alle boeken waarvan de naam met g begint (zonder het cijfer vooraan als dat niet meegegeven is). */
+  function findBooks(map, g, numbered) {
+    g = squash(g);
+    if (g.length < 3) return [];
+    var out = [];
+    if (map.has(g)) return [map.get(g)];
+    map.forEach(function (bi, name) {
+      var nm = numbered ? name : name.replace(/^\d/, "");
+      if (nm.indexOf(g) === 0 && out.indexOf(bi) < 0) out.push(bi);
+    });
+    return out;
+  }
   function refsFromText(text, idxs) {
-    var map = nameMap(idxs), out = [], re = /(?:^|[^a-z0-9])([123]?[ \t]?[a-z]{3,}(?:[ \t][a-z]{2,})?)\.?[ \t]*(\d{1,3})(?:[ \t]*[:.,][ \t]*(\d{1,3})(?:[ \t]*[-–—][ \t]*(\d{1,3}))?)?/g, m;
-    var raw = String(text || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    var map = nameMap(idxs), out = [], m, pos = 0;
+    var re = /(?:^|[^a-z])([0-9il|!]?)[ \t]?([a-z]{3,}(?:[ \t][a-z]{2,})?)\.?[ \t]*(\d{1,3})(?:[ \t]*[:.,;][ \t]*(\d{1,3})(?:[ \t]*[-\u2013\u2014][ \t]*(\d{1,3}))?)?/g;
+    var raw = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     while ((m = re.exec(raw))) {
-      var bi = findBook(map, m[1]);
-      if (bi < 0 && m[1].indexOf(" ") > 0) {
-        var parts = m[1].split(/\s/);
-        bi = findBook(map, parts[parts.length - 1]);   /* "zie romeinen 11" */
-        if (bi < 0) bi = findBook(map, parts[0]);
+      var num = /^[1il|!]$/.test(m[1]) ? "1" : (m[1] === "2" ? "2" : (m[1] === "3" ? "3" : ""));
+      var nm = m[2], cands = [];
+      if (num) cands = findBooks(map, num + nm, true);
+      if (!cands.length) cands = findBooks(map, nm, false);   /* cijfer onleesbaar ("4 Korintiers"): alle boeken met die naam */
+      if (!cands.length && nm.indexOf(" ") > 0) {
+        var parts = nm.split(/\s/);
+        cands = findBooks(map, parts[parts.length - 1], false);   /* "zie romeinen 11" */
+        if (!cands.length) cands = findBooks(map, parts[0], false);
       }
-      if (bi < 0) continue;
-      out.push({ bi: bi, chapter: +m[2], vs: m[3] ? +m[3] : 0, ve: m[4] ? +m[4] : 0 });
+      if (!cands.length) continue;
+      var grp = cands.map(function (bi) { return { bi: bi, chapter: +m[3], vs: m[4] ? +m[4] : 0, ve: m[5] ? +m[5] : 0, pos: pos }; });
+      pos++;
+      if (grp.length > 1) {
+        /* Meerdere boeken (1 en 2 Korintiers): de tekst beslist; is die onduidelijk, dan blijven ze allemaal staan. */
+        var ixs = idxs.filter(function (x) { return x.ver.key === "sv"; })[0] || idxs[0];
+        grp = grp.filter(function (r) { var b = ixs.books[r.bi]; return r.chapter >= 1 && r.chapter <= b.ch.length && (!r.vs || r.vs <= b.ch[r.chapter - 1]); });
+        grp.forEach(function (r) { r.sup = support(ixs, r, text); });
+        grp.sort(function (a, b) { return b.sup - a.sup; });
+        if (grp.length > 1 && grp[0].sup > 0 && grp[0].sup >= 1.3 * grp[1].sup) grp = [grp[0]];
+        else if (grp.length > 1) grp.forEach(function (r) { r.amb = true; });
+      }
+      grp.forEach(function (r) { out.push(r); });
     }
     return out;
   }
@@ -245,7 +293,7 @@
     order.sort(function (a, b) { return sc[b] - sc[a]; });
     order = order.slice(0, 25);
     if (!order.length) return null;
-    if (!ix._st) { ix._st = []; ix.words.forEach(function (id, w) { ix._st[id] = w.slice(0, 5); }); }
+    stemsOf(ix);
     var qs = new Set(); tok(text).forEach(function (w) { qs.add(w.slice(0, 5)); });
     var best = -1, bestF = -1, fl = [];
     order.forEach(function (g) {
@@ -273,6 +321,14 @@
     return res;
   }
 
+  /* Welke verwijzing uit de tekst telt: eerst die met vers, dan alleen hoofdstuk; bij meerdere de best passende (laatste wint bij gelijk, want de bronvermelding staat meestal onder de tekst). */
+  function pickRef(refs, loaded, prefer, text) {
+    if (!refs.length) return null;
+    var ix = loaded.filter(function (x) { return x.ver.key === "sv"; })[0] || loaded[0];
+    var withV = refs.filter(function (r) { return r.vs; }), pool = withV.length ? withV : refs, best = null, bs = -1;
+    pool.forEach(function (r) { var sc = support(ix, r, text); if (sc >= bs) { bs = sc; best = r; } });
+    return best;
+  }
   /* Alles samen: tekst -> {code, chapter, verseStart, verseEnd, version, label, name, how} of null. */
   function decide(text, loaded, prefer, noLines) {
     if (!loaded.length) return null;
@@ -296,10 +352,15 @@
     var agree = best ? refs.filter(function (r) { return r.bi === best.bi && r.chapter === best.chapter; }) : [];
     /* Staat er een verwijzing met vers in de tekst (bijv. "1 Korintiërs 13:4-5") en de woorden zijn geen zekere treffer
        (andere vertaling, zoals de NBV, die niet in de app staat), dan wint de verwijzing. */
-    var wref = refs.filter(function (r) { return r.vs; })[0];
-    if (wref && (!best || (!agree.length && best.score < 60))) {
+    /* Staat er een verwijzing in de tekst ("1 Korintiërs 13:4-5", "Psalm 23"), dan geldt die altijd, ook als de woorden maar voor 10% of
+       helemaal niet overeenkomen (andere vertaling, half vers, vers eronder). Met vers heeft de verwijzing voorrang op een hoofdstuk. */
+    var wref = pickRef(refs, loaded, prefer, text);
+    /* Alleen een hoofdstuk (zonder vers) is zwakker bewijs (\"Job 5\", \"Dan 3\" kunnen toeval zijn): een zekere tekstmatch ergens anders wint dan. */
+    if (wref && !wref.vs && best && best.score >= 60 && !agree.length) wref = null;
+    if (wref) {
       var ixr = loaded.filter(function (x) { return x.ver.key === prefer; })[0] || loaded[0];
-      var ver = wref.ve && wref.ve >= wref.vs ? wref.ve : wref.vs;
+      if (!wref.vs) return pack(ixr, wref.bi, wref.chapter, 0, 0, "ref", 20);
+      var ver = wref.ve && wref.ve >= wref.vs ? Math.min(wref.ve, bookOf(wref.bi).ch[wref.chapter - 1]) : wref.vs;
       return pack(ixr, wref.bi, wref.chapter, wref.vs, ver, "ref", 30);
     }
     if (best) {
@@ -382,14 +443,20 @@
     if (!ixp) return out;
     /* 1. Verwijzingen die in de tekst staan ("1 Korintiërs 13:4-5") zijn betrouwbaar: die komen eerst. */
     var seenR = {};
-    refsFromText(text, loaded).forEach(function (r) {
+    var allRefs = refsFromText(text, loaded).filter(function (r) { var b = loaded[0].books[r.bi]; return b && r.chapter >= 1 && r.chapter <= b.ch.length && (!r.vs || r.vs <= b.ch[r.chapter - 1]); });
+    var useRefs = allRefs.some(function (r) { return r.vs; }) ? allRefs.filter(function (r) { return r.vs; }) : allRefs;
+    useRefs.forEach(function (r) {
       var b = loaded[0].books[r.bi];
-      if (!r.vs || !b || r.chapter < 1 || r.chapter > b.ch.length || r.vs > b.ch[r.chapter - 1]) return;
       var key = r.bi + ":" + r.chapter + ":" + r.vs;
       if (seenR[key] || out.length >= 6) return;
       seenR[key] = 1;
-      out.push(pack(ixp, r.bi, r.chapter, r.vs, r.ve && r.ve >= r.vs ? Math.min(r.ve, b.ch[r.chapter - 1]) : r.vs, "ref", 30));
+      out.push(r.vs ? pack(ixp, r.bi, r.chapter, r.vs, r.ve && r.ve >= r.vs ? Math.min(r.ve, b.ch[r.chapter - 1]) : r.vs, "ref", 30) : pack(ixp, r.bi, r.chapter, 0, 0, "ref", 20));
     });
+    if (out.length && !out.some(function (o) { return o.verseStart; })) {
+      var tx = decide(text, loaded, prefer, true);
+      if (tx && tx.how === "text" && tx.score >= 60 && !out.some(function (o) { return o.code === tx.code && o.chapter === tx.chapter; })) out = [];
+    }
+    if (out.length) return out; /* met verwijzing is de tekst niet nodig */
     /* 2. Daarna de tekst zelf: de beste passage, de regels ervan weg, de rest opnieuw. Een tweede of derde treffer moet sterk zijn. */
     var lines = String(text || "").split(/\n+/).filter(function (l) { return l.trim(); }), guard = 0;
     while (lines.length && guard++ < 5 && out.length < 6) {
