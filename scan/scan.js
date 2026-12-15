@@ -232,6 +232,47 @@
     return out;
   }
 
+  /* ---------- Zoeken op betekenis (vangnet) ----------
+     Staat de tekst in een andere vertaling of andere woorden (NBV, Bijbel in Gewone Taal, verkort) en vinden de woorden niets,
+     dan wordt de betekenis vergeleken met elk Statenvers (vectoren in vragen/index/cf-sv.bin). Vector komt van de Cloudflare-Worker
+     (gratis plan, eigen dagelijkse limiet); lukt dat niet, dan blijft het bij "niets herkend". */
+  function semPick(v, idx, ix, text) {
+    var N = ix.N, sc = new Float32Array(N), i, d, t, o;
+    if (!idx || idx.length < N * 256) return null;
+    var nv = 0; for (d = 0; d < 256; d++) nv += v[d] * v[d]; nv = Math.sqrt(nv) || 1;
+    for (i = 0; i < N; i++) { t = 0; o = i * 256; for (d = 0; d < 256; d++) t += v[d] * idx[o + d]; sc[i] = t / 400 / nv; }
+    var order = []; for (i = 0; i < N; i++) if (sc[i] >= 0.5) order.push(i);
+    order.sort(function (a, b) { return sc[b] - sc[a]; });
+    order = order.slice(0, 25);
+    if (!order.length) return null;
+    if (!ix._st) { ix._st = []; ix.words.forEach(function (id, w) { ix._st[id] = w.slice(0, 5); }); }
+    var qs = new Set(); tok(text).forEach(function (w) { qs.add(w.slice(0, 5)); });
+    var best = -1, bestF = -1, fl = [];
+    order.forEach(function (g) {
+      var a2 = ix.vw[g], tot = 0, hit = 0, j;
+      for (j = 0; j < a2.length; j++) { var w = ix.wt[a2[j]] + 0.2; tot += w; if (qs.has(ix._st[a2[j]])) hit += w; }
+      var f = sc[g] + 0.35 * (tot ? hit / tot : 0);
+      fl.push([g, f]);
+      if (f > bestF) { bestF = f; best = g; }
+    });
+    if (sc[best] < 0.58) return null;
+    var lo = best, hi = best, k, thr = Math.max(0.55, sc[best] - 0.12);
+    for (k = 1; k <= 3 && best - k >= 0 && ix.vB[best - k] === ix.vB[best] && ix.vC[best - k] === ix.vC[best] && sc[best - k] >= thr; k++) lo = best - k;
+    for (k = 1; k <= 3 && best + k < N && ix.vB[best + k] === ix.vB[best] && ix.vC[best + k] === ix.vC[best] && sc[best + k] >= thr; k++) hi = best + k;
+    var res = pack(ix, ix.vB[best], ix.vC[best], ix.vN[lo], ix.vN[hi], "sem", Math.round(sc[best] * 100));
+    /* Is de beste niet duidelijk de beste, dan komen de naaste kandidaten erbij als keuze (de lezer kiest zelf). */
+    res.alts = [];
+    fl.sort(function (x, y) { return y[1] - x[1]; });
+    fl.forEach(function (c) {
+      var g = c[0];
+      if (res.alts.length >= 2 || g === best || c[1] < bestF - 0.08 || sc[g] < 0.55) return;
+      if (ix.vB[g] === ix.vB[best] && ix.vC[g] === ix.vC[best] && g >= lo - 3 && g <= hi + 3) return;
+      if (res.alts.some(function (a2) { return a2.code === ix.books[ix.vB[g]].code && a2.chapter === ix.vC[g] && Math.abs(a2.verseStart - ix.vN[g]) <= 3; })) return;
+      res.alts.push(pack(ix, ix.vB[g], ix.vC[g], ix.vN[g], ix.vN[g], "sem", Math.round(sc[g] * 100)));
+    });
+    return res;
+  }
+
   /* Alles samen: tekst -> {code, chapter, verseStart, verseEnd, version, label, name, how} of null. */
   function decide(text, loaded, prefer, noLines) {
     if (!loaded.length) return null;
@@ -413,7 +454,7 @@
     }
     return out;
   }
-  W.__onkScan = { _t: { decideMany: decideMany, lineRange: lineRange, tok: tok, build: build, query: query, decide: decide, refsFromText: refsFromText, refLabel: refLabel, segments: segments, span: span, VERS: VERS, prep: prep, prepAuto: prepAuto, linePitch: linePitch, textScore: textScore, getPool: getPool, recognize: recognize, guessLang: guessLang } };
+  W.__onkScan = { _t: { semPick: semPick, decideMany: decideMany, lineRange: lineRange, tok: tok, build: build, query: query, decide: decide, refsFromText: refsFromText, refLabel: refLabel, segments: segments, span: span, VERS: VERS, prep: prep, prepAuto: prepAuto, linePitch: linePitch, textScore: textScore, getPool: getPool, recognize: recognize, guessLang: guessLang } };
   if (typeof document === "undefined") return;
 
   /* ---------- Gegevens laden ---------- */
@@ -1004,11 +1045,28 @@
 
     function showMsg(t) { multiEl.hidden = true; root.classList.remove("osc-has-multi"); card.hidden = true; tips.hidden = true; msg.hidden = false; msg.textContent = t; }
 
+    /* Betekenis-vangnet: alleen na een handmatige foto of bij stil gehouden camera, en nooit meer dan 40 keer per dag per bezoeker. */
+    var SEMURL = "https://bijbel-ai.bijbel-ai-worker.workers.dev", semIdx = null;
+    function semLimit() { try { var k = "onk-scan-sem-" + new Date().toISOString().slice(0, 10), n = +localStorage.getItem(k) || 0; if (n >= 40) return false; localStorage.setItem(k, String(n + 1)); } catch (e) {} return true; }
+    function semantic(text) {
+      var svx = loaded.filter(function (x) { return x.ver.key === "sv"; })[0];
+      var q = String(text || "").replace(/\s+/g, " ").trim();
+      if (!svx || tok(q).length < 5 || !semLimit()) return Promise.resolve(null);
+      var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
+      var pv = fetch(SEMURL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: q.slice(0, 200) }), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("sem " + r.status); return r.json(); });
+      var pi = semIdx || (semIdx = fetch(ROOT + "vragen/index/cf-sv.bin").then(function (r) { if (!r.ok) throw new Error("index"); return r.arrayBuffer(); }).then(function (b) { return new Int8Array(b); }).catch(function (e) { semIdx = null; throw e; }));
+      return Promise.all([pv, pi]).then(function (a) { clearTimeout(tm); if (!(a[0].v && a[0].v.length === 256)) return null; var sp = semPick(a[0].v, a[1], svx, q); return sp ? [sp].concat(sp.alts || []) : null; }, function () { clearTimeout(tm); return null; });
+    }
+
     /* Tekst -> resultaat. */
     function process(text, manual, steady) {
       if (manual) me.logged = false; /* elke nieuwe foto telt als een scan */
       return loadAll().then(function () {
-        var all = decideMany(text, loaded, me.prefer), r = all[0] || null;
+        var all0 = decideMany(text, loaded, me.prefer);
+        return (!all0.length && (manual || steady)) ? semantic(text).then(function (sr) { return sr || all0; }) : all0;
+      }).then(function (all) {
+        var r = all[0] || null;
         W.__onkScan._last = { text: text, result: r, all: all };
         if (me.closed) return null;
         if (r && same(r, me.last)) me.stable++; else me.stable = r ? 1 : 0;

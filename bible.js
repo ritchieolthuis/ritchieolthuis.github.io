@@ -4361,7 +4361,7 @@ var EN_ALIAS={GEN:['genesis','gen','ge'],EXO:['exodus','exod','ex'],LEV:['leviti
   try{window.__onkCamP=null;var kp=window.__onkCamKeep,ua=navigator.userAgent||"",phone=/iPhone|iPod/.test(ua)||(/Android/.test(ua)&&/Mobile/.test(ua));if(kp&&kp.stream&&kp.stream.getTracks().some(function(t){return t.readyState==="live"})){window.__onkCamP=Promise.resolve(kp.stream)}else if(phone&&(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){window.__onkCamP=navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});window.__onkCamP.catch(function(){})}}catch(e){}
     if(window.__onkScan&&window.__onkScan.open){window.__onkScan.open();return}
     var s=document.createElement("script");
-    s.src=(window.__onkRoot||"/")+"scan/scan.js?v=20261122scan2";
+    s.src=(window.__onkRoot||"/")+"scan/scan.js?v=20261215scan3";
     s.onload=function(){window.__onkScan&&window.__onkScan.open&&window.__onkScan.open()};
     document.head.appendChild(s);
   };
