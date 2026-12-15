@@ -3908,3 +3908,11 @@ html nav.onk-tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))!importan
 @media (pointer:coarse) and (not (display-mode:standalone)){:root{--onk-kop-licht:linear-gradient(#29546c,#29546c);--onk-gloed:linear-gradient(#29546c,#29546c)}}
 /*onk-leesplan-startknop-groter*/.onk-lp-list .onk-lp-grid>.onk-lp-row:not(:has(.onk-plan-own))>button:last-child{min-width:112px;max-width:170px;width:auto;height:46px!important;align-self:start!important;padding:0 24px!important;font-size:15px!important;font-weight:600;display:flex;align-items:center;justify-content:center}
 /*onk-leesplan-plus-groter*/.onk-plan-own svg{width:clamp(56px,9vw,80px)!important;height:clamp(56px,9vw,80px)!important;stroke-width:2.4}
+
+/*onk-kop-gloed-door*/
+/* Kop en statusbalk hebben hetzelfde effect: de donkerder wordende gloed loopt door de statusbalk heen, als een functie van de afstand tot de bovenkant van het scherm (px), dus kop en statusbalk geven op elke hoogte dezelfde kleur en er is geen overgang bij de rand (2026-12-15). */
+:root{--onk-gloed-top:linear-gradient(180deg,rgba(14,52,72,0) 0px,rgba(14,52,72,.18) calc(env(safe-area-inset-top,0px) + 56px))}
+@media (pointer:coarse) and (not (display-mode:standalone)){:root{--onk-gloed-top:linear-gradient(rgba(14,52,72,0),rgba(14,52,72,0))}}
+html:not(.onk-dark) .onk-page-hdr,html:not(.onk-dark) [class*="bible-hdr"],html:not(.onk-dark) div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html:not(.onk-dark).onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important;background-position:0 0,0 0!important;background-size:100% 100%,100% 100%!important}
+@media (max-width:767px){html:not(.onk-dark):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"])) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important}}
+@media (display-mode:standalone) and (pointer:coarse){html:not(.onk-dark):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"]))::before{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important}}

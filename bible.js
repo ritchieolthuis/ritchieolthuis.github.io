@@ -4570,11 +4570,31 @@ setInterval(ensure,400);ensure();
     ['Bijbelse onderwerpen — de Bijbel op thema lezen | De Samenkomst','Bible topics — read the Bible by theme | De Samenkomst'],
     ['Zoeken in de Bijbel | De Samenkomst','Search the Bible | De Samenkomst']
   ];
+  function want(){
+    var p=location.pathname.toLowerCase().replace(/\/+$/,''),h=location.hash||'';
+    var seg=p.split('/').filter(Boolean),f=seg[0]||'';
+    if(f==='gemeenschap'||f==='community')return 8;
+    try{if(window.OnkIsComm&&window.OnkIsComm(h))return 8;}catch(e){}
+    if(f==='leesplan'||f==='reading-plan'||f==='leesplannen')return 5;
+    if(f==='bewaard'||f==='saved')return 1;
+    if(f==='voortgang'||f==='progress')return 2;
+    if(f==='profiel'||f==='profile')return 3;
+    if(f==='notities'||f==='notes')return 4;
+    if(f==='evangelie'||f==='gospel')return 6;
+    if(f==='onderwerpen'||f==='topics')return 9;
+    if(f==='zoeken'||f==='search')return 10;
+    if(f==='tijdlijn'||f==='timeline')return -1;
+    if(seg.length===0)return 0;
+    return -1;
+  }
   var VN={sv:'Statenvertaling',hsv:'Herziene Statenvertaling',nbg51:'NBG 1951',kjv:'King James Version'};
   var orig=null,mine=null;
   function titel(){
     var cur=document.title;
     if(mine!==null&&cur===mine){if(!isEn()){document.title=orig;mine=null;return;}cur=orig;}
+    /* de titel volgt de pagina waar je nu bent (niet blijven hangen op Gemeenschap of Home) */
+    var ci=-1;for(var q=0;q<P.length;q++){if(cur===P[q][0]||cur===P[q][1]){ci=q;break;}}
+    if(ci>=0){var wi=want();if(wi>=0&&wi!==ci){cur=P[wi][isEn()?1:0];document.title=cur;return;}}
     if(!isEn()){
       for(var i=0;i<P.length;i++){if(cur===P[i][1]){document.title=P[i][0];}}
       return;
@@ -4590,7 +4610,7 @@ setInterval(ensure,400);ensure();
     }
   }
   var tp=false;function plan(){if(tp)return;tp=true;setTimeout(function(){tp=false;try{titel();}catch(e){}},60);}
-  plan();setInterval(plan,1500);
+  plan();setInterval(plan,1500);window.addEventListener('popstate',plan);window.addEventListener('hashchange',plan);document.addEventListener('click',function(){plan();setTimeout(plan,500);},true);
   var te=document.querySelector('title');if(te)new MutationObserver(plan).observe(te,{childList:true,characterData:true,subtree:true});
 
   /* opgeslagen onderwerpen (Bewaard, Profiel, Alles): de naam in de taal van de site, ook als hij in de andere taal is bewaard */
