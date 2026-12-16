@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Niveau in badgestijl (tijdelijk)</title>
+<style>
+body{margin:0;background:#f4f6f7;color:#1d2b33;font:14px Inter,system-ui,sans-serif;padding:20px}
+.w{max-width:760px;margin:0 auto}
+h1{font:600 26px "DM Sans",Inter,sans-serif;margin:4px 0}
+.hint{color:#9aa7af;font-size:12.5px;margin:0 0 14px}
+.card{background:#fff;border:1px solid rgba(29,43,51,.1);border-radius:16px;padding:18px;display:flex;gap:16px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.06);margin-bottom:10px}
+.card b.n{display:block;font:600 20px "DM Sans",Inter,sans-serif}
+.card small{display:block;color:#9aa7af;margin:3px 0 10px}
+.bar{height:8px;border-radius:99px;background:#eaeef0;overflow:hidden}.bar i{display:block;height:100%;width:76%;background:#29546C;border-radius:99px}
+.t{flex:1;min-width:0}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid rgba(29,43,51,.1);border-radius:14px;padding:14px;margin-bottom:10px}
+.row div{text-align:center;color:#9aa7af;font-size:11px}
+.bd{display:flex;gap:12px;align-items:center;background:#f4f8fb;border:1px solid #d6dfe6;border-radius:18px;padding:14px;margin-bottom:10px}
+.bd b{display:block;font:600 16px "DM Sans",Inter,sans-serif}.bd small{color:#9aa7af}
+</style></head><body><div class="w">
+<h1>Niveau als badge</h1>
+<p class="hint">Zelfde opbouw als je badges: ronde medaille, verloop van licht naar donker, glansvlek, dunne lichte binnenring en wit. In het blauw van je site. Tijdelijk.</p>
+<div id="o"></div></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8aa1"/><stop offset=".55" stop-color="#3f6a83"/><stop offset="1" stop-color="#2c5068"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+<linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d9a4f"/><stop offset="1" stop-color="#5f7a38"/></linearGradient>
+</defs></svg>
+<script>
+function medal(L,w){var d=String(L).length,fs=d>2?30:d>1?40:52,tens=L>=10&&L%10===0;
+ return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 100 100" role="img" aria-label="Niveau '+L+'"><circle cx="50" cy="50" r="48" fill="url(#mg)" stroke="#274a60" stroke-width="2"/>'+
+ '<ellipse cx="50" cy="29" rx="33" ry="21" fill="url(#gl)"/>'+
+ '<circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>'+
+ (tens?'<circle cx="50" cy="50" r="35" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/>':'')+
+ '<text x="50" y="'+(52+fs*.36)+'" text-anchor="middle" font-family="DM Sans,Inter,sans-serif" font-weight="700" font-size="'+fs+'" fill="#fff" style="paint-order:stroke" stroke="#2c5068" stroke-opacity=".35" stroke-width="1">'+L+'</text></svg>';}
+function oldBadge(w){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#og)" stroke="#5a7035" stroke-width="2"/><ellipse cx="50" cy="29" rx="33" ry="21" fill="url(#gl)"/><circle cx="50" cy="50" r="41" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M40 30c-6 0-8 10-6 18 1 5 4 8 7 6 4-2 5-9 3-16-1-5-2-8-4-8zM60 42c-5 0-7 8-5 15 1 5 4 7 7 5 3-2 4-8 2-13-1-5-2-7-4-7z" fill="none" stroke="#fff" stroke-width="3.5"/></svg>';}
+var h='<div class="bd">'+oldBadge(56)+'<div><b>Eerste stap</b><small>Zo ziet een badge nu uit (nagetekend, ter vergelijking)</small></div></div>'+
+ '<div class="card">'+medal(8,96)+'<div class="t"><b class="n">Niveau 8</b><small>13.791 punten, nog 509 tot niveau 9</small><div class="bar"><i></i></div></div></div>'+
+ '<div class="card">'+medal(10,96)+'<div class="t"><b class="n">Niveau 10</b><small>Elke tiende krijgt een dubbele ring</small><div class="bar"><i></i></div></div></div>'+
+ '<div class="row">';
+[1,8,9,10,19,20,55,90,99,100].forEach(function(L){h+='<div>'+medal(L,56)+'<br>'+L+'</div>'});
+document.getElementById('o').innerHTML=h+'</div>';
+</script></body></html>

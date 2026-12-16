@@ -2130,22 +2130,15 @@ function antwoord(q,fixed,list,D,src,ver,dos){
   /* Onder elk deelonderwerp: eerst de verzen die bij de vraag passen, daarachter alle verzen van dat gedeelte. */
   /* bij een vaste vraag worden ook de woorden van de kop geel in de verzen eronder (Als de Zoon van God: Zoon, God) */
   function kopw(t){if(!fixed)return null;var o=Object.create(null),n=0;content(t).forEach(function(w){if(w.length>2&&!STOP[w]){o[w]=1;n++;}});return n?o:null;}
-  function heel(l,filt,hk){
-    if(list&&list.lit)return '';
-    if(!D.delen||!D.idx)return '';
-    var uit=[],had=Object.create(null),getoond=0;
-    l.forEach(function(v){getoond+=(v.z||v.a)-v.a+1;(D.delen[v.code]||[]).forEach(function(d){
-      if(!d[2].some(function(r){return r[0]===v.c&&v.a<=r[2]&&(v.z||v.a)>=r[1];}))return;
-      d[2].forEach(function(r){for(var n=r[1];n<=r[2];n++){var k=v.code+'.'+r[0]+'.'+n,i=D.idx.at[k];if(i!==undefined&&!had[k]){had[k]=1;uit.push(D.idx.ver[i]);}}});
-    });});
-    /* bij een vrije vraag staan onder "Bekijk alle verzen" alleen de verzen die de term echt noemen */
-    if(filt)uit=uit.filter(function(v){return (v.k||[]).some(function(w){return geel[w]||(w.charAt(w.length-1)==='s'&&geel[w.slice(0,-1)]);});});
-    return uit.length>getoond?blokje(D.en?'View all verses':'Bekijk alle verzen',uit.length,function(){return uit.map(function(v){return vers(v,hk);}).join('');}):'';
-  }
   var sec=fixed&&SECTIES[fixed[0]];
   var i18=D.en?1:0,delen=sec?sec.map(function(x){return [x[i18],parseRefs(x[2],D.data)];}):list[0]&&list[0].kop?list.map(function(v){return [D.en?v.kopEn:v.kop,[v]];}):perDeel(list,D.data).map(function(g){return [g[i18],g[2]];});
   delen=bundel(delen);if(!sec)delen=aiSort(delen,D);
-  var rows=delen.map(function(d){var lang=false,meer=lang?d[1].slice(5):[];var hk=kopw(d[0]);return '<h4>'+h(d[0])+'</h4>'+(lang?d[1].slice(0,5):d[1]).map(function(v){return vers(v,hk);}).join('')+(lang?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'')+heel(d[1],!fixed,hk);}).join('');
+  var rows=delen.map(function(d){var lang=false,meer=lang?d[1].slice(5):[];var hk=kopw(d[0]);return '<h4>'+h(d[0])+'</h4>'+(lang?d[1].slice(0,5):d[1]).map(function(v){return vers(v,hk);}).join('')+(lang?blokje(D.en?'More verses':'Meer verzen',meer.length,function(){return meer.map(vers).join('');}):'');}).join('');
+  /* "Bekijk alle verzen": alle verzen waarin de woorden van de vraag voorkomen, alleen als er meer zijn dan het antwoord al toont */
+  var getoondV=delen.reduce(function(s,d){return s+d[1].length;},0);
+  var alleW=content(q).filter(function(w){return !RAND[w];});
+  var alleL=(alleW.length&&D.idx&&!(list&&list.lit))?metAlle(alleW.map(function(w){return groep(w,D.idx);}),D.idx):[];
+  if(alleL.length>getoondV)rows+=blokje(D.en?'View all verses':'Bekijk alle verzen',alleL.length,function(){return alleL.map(function(v){return vers(v,null);}).join('');});
   var koppen=delen.map(function(d){return d[0];});
   if(!sec&&!(list[0]&&list[0].kop))koppen=koppen.map(function(t){return /^(Oude|Old)/.test(t)?(D.en?'the ':'het ')+t:t.charAt(0).toLowerCase()+t.slice(1);});
   var extra=dos?dossierHtml(dos,D,vers):'';
@@ -2539,9 +2532,11 @@ function render(box){
   var sug=naamVoorstel(norm(q),en);if(!sug.length)sug=related(fixed,en);if(!sug.length)sug=suggest(q,en,8);
   var head=sug.length?'<div class="onk-vq-kop">'+tx('Vragen','Questions')+'</div>'+sug.map(function(s){return '<button type="button" class="onk-s" data-vq="'+h(s)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(s)+'</span></button>';}).join(''):'';
   function put(antw,note){view.innerHTML=(antw?antw:'<div class="onk-vq-leeg">'+note+'</div>')+head;}
+  /* tijdens het zoeken alleen "Verzen zoeken…": geen voorstellen of oude antwoorden die even zichtbaar zijn */
+  function laad(){view.innerHTML='<div class="onk-vq-leeg">'+tx('Verzen zoeken…','Searching verses…')+'</div>';}
   var jz=jezusVraag(q);
   if(jz){
-    view.setAttribute('data-stamp',q+'|'+en);
+    view.setAttribute('data-stamp',q+'|'+en);laad();
     var kop=jezusSug(en).filter(function(x){return norm(x)!==norm(q);}).map(function(x){return '<button type="button" class="onk-s" data-vq="'+h(x)+'"><span class="ic">'+svg(IK,16)+'</span><span>'+h(x)+'</span></button>';}).join('');
     head=jz.w.length?'':'<div class="onk-vq-kop">'+tx('Vragen','Questions')+'</div>'+kop;
     load().then(function(D){if(view.getAttribute('data-stamp')!==q+'|'+en)return;view.innerHTML=(jz.w.length?'':head)+jezusHtml(D,jz,versie());});
@@ -2551,9 +2546,8 @@ function render(box){
   /* geen vaste vraag die dit dekt (jezus weende): eerst kijken of verzen alle getypte woorden samen bevatten; pas als die er niet zijn vragen voorstellen */
   var onz=onzeker(q,fixed);
   if(!fixed&&!words.length&&!INBOEK.test(norm(q))){put('',tx('Typ je vraag, bijvoorbeeld: wie is Jezus?','Type your question, for example: who is Jesus?'));return;}
-  if(!view.innerHTML)put('',tx('Verzen zoeken…','Searching verses…'));
   var stamp=q+'|'+en;view.setAttribute('data-stamp',stamp);
-  if(!fixed)put('',tx('Verzen zoeken…','Searching verses…'));
+  laad();
   new Promise(function(ok){setTimeout(ok,fixed?0:120);}).then(function(){
     if(view.getAttribute('data-stamp')!==stamp)return;
     var ver=versie();
@@ -2612,6 +2606,52 @@ function zoekpagina(){
   if(!inp||!sam||!anker)return;
   var blok=document.createElement('div');blok.id='onkVraag';blok.className='lijst';blok.hidden=true;
   anker.parentNode.insertBefore(blok,anker);
+  /* Vragen gekozen (t=q): alleen het antwoord, met een Boek-filter dat de verzen van het antwoord filtert */
+  var VRAAGMOD=new URLSearchParams(location.search).get('t')==='q';
+  var NT={MAT:1,MRK:1,LUK:1,JHN:1,ACT:1,ROM:1,'1CO':1,'2CO':1,GAL:1,EPH:1,PHP:1,COL:1,'1TH':1,'2TH':1,'1TI':1,'2TI':1,TIT:1,PHM:1,HEB:1,JAS:1,'1PE':1,'2PE':1,'1JN':1,'2JN':1,'3JN':1,JUD:1,REV:1};
+  var fBoek='',fSig='';
+  function fLinks(){return [].slice.call(blok.querySelectorAll('a.onk-antw-v'));}
+  function fNaam(a){var b=a.querySelector('b');return b?b.textContent.replace(/\s+\d+:\d+.*$/,'').trim():'';}
+  function fCode(a){var m=/[?&]ref=([0-9A-Z]+)\./.exec(a.getAttribute('href')||'');return m?m[1]:'';}
+  /* de verzen onder het antwoord, zonder dubbele (een vers in twee gedeelten telt één keer) */
+  function fUniek(){var s={},out=[];fLinks().forEach(function(a){var k=a.getAttribute('href');if(!s[k]){s[k]=1;out.push(a);}});return out;}
+  /* dichtgeklapte blokken ("Bekijk alle verzen") vullen zonder ze te openen, zodat de telling en de Boek-keuze alle verzen zien */
+  function fOpenAll(){for(var r=0;r<4;r++){var leeg=[].slice.call(blok.querySelectorAll('details[data-klap]')).filter(function(d){var x=d.querySelector('div');return x&&!x.firstChild;});if(!leeg.length)break;leeg.forEach(function(d){var x=d.querySelector('div'),f=klap[d.getAttribute('data-klap')];if(x&&f)x.innerHTML=f();});}}
+  /* Boek gekozen: alleen de verzen van dat boek als vlakke lijst, geen blokken en geen andere gedeelten. Alles: alles weer zoals het was. */
+  function fPas(){
+    var root=blok.querySelector('.onk-antw')||blok;
+    var oud=blok.querySelector('.onk-fl');if(oud)oud.parentNode.removeChild(oud);
+    [].slice.call(root.children).forEach(function(c){c.style.display='';});
+    if(!fBoek)return;
+    var lijst=document.createElement('div');lijst.className='onk-fl';
+    fUniek().filter(function(a){return fNaam(a)===fBoek;}).forEach(function(a){var k=a.cloneNode(true);k.style.display='';lijst.appendChild(k);});
+    root.appendChild(lijst);
+    [].slice.call(root.children).forEach(function(c){if(c===lijst||c.tagName==='H3')return;c.style.display='none';});
+  }
+  function fBouw(){
+    var f=document.getElementById('filters');if(!f)return;
+    /* telling = alle verzen van het antwoord, ook die in dichtgeklapte blokken, zonder dubbele */
+    fOpenAll();
+    var L=fUniek(),tel={},ot=[],nt=[],tot=L.length;
+    L.forEach(function(a){var n=fNaam(a),c=fCode(a);if(!n)return;if(!tel[n]){tel[n]={n:0,c:c};(NT[c]?nt:ot).push(n);}tel[n].n++;});
+    var canon=window.__onkCanon||[];
+    function vol(n){var i=canon.indexOf(tel[n].c);return i<0?999:i;}
+    ot.sort(function(a,b){return vol(a)-vol(b);});nt.sort(function(a,b){return vol(a)-vol(b);});
+    function som(l){return l.reduce(function(s,n){return s+tel[n].n;},0);}
+    function knop(n){return '<button type="button" class="fb boek2'+(fBoek===n?' on':'')+'" data-boek="'+h(n)+'"><span>'+h(n)+'</span><span class="n">'+tel[n].n+'</span></button>';}
+    f.innerHTML=tot?'<h3>Filters</h3><button type="button" class="fb'+(!fBoek?' on':'')+'" data-boek=""><span>'+tx('Alles','All')+'</span><span class="n">'+tot+'</span></button>'+
+      (ot.length?'<div class="fgroep"><div class="ft">'+tx('Oude Testament','Old Testament')+' ('+som(ot)+')</div>'+ot.map(knop).join('')+'</div>':'')+
+      (nt.length?'<div class="fgroep"><div class="ft">'+tx('Nieuwe Testament','New Testament')+' ('+som(nt)+')</div>'+nt.map(knop).join('')+'</div>':''):'';
+    fPas();
+    fSig=blok.innerHTML;
+  }
+  f_klik();
+  function f_klik(){var f=document.getElementById('filters');if(!f)return;f.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fb');if(!b)return;e.preventDefault();fBoek=b.getAttribute('data-boek')||'';fBouw();
+    /* gekozen boek: meteen naar de eerste vondst scrollen, zodat je niet zelf omlaag of omhoog hoeft */
+    if(fBoek){var lijst=blok.querySelector('.onk-fl'),eerste=lijst&&lijst.querySelector('a');if(eerste){eerste.style.scrollMarginTop='110px';eerste.scrollIntoView({behavior:'smooth',block:'start'});}}
+  });}
+  /* na elk nieuw antwoord (niet na ons eigen openvullen) het filter opnieuw opbouwen */
+  if(VRAAGMOD)new MutationObserver(function(){if(!blok.textContent.trim()||blok.innerHTML===fSig)return;if(!blok.querySelector('a.onk-antw-v'))return;fBouw();}).observe(blok,{childList:true,subtree:true,characterData:true});
   var s=document.createElement('style');
   s.textContent='#onkVraag[hidden]{display:none}html.onk-vraag #samenvat,html.onk-vraag #boekenBlok,html.onk-vraag #topBlok,html.onk-vraag #titelBlok,html.onk-vraag #versRij,html.onk-vraag #lijst,html.onk-vraag #meer,html.onk-vraag #leeg,html.onk-vraag #filters{display:none!important}';
   document.head.appendChild(s);css();
@@ -2624,12 +2664,12 @@ function zoekpagina(){
        ook als de gebruiker geen vraagwoord of vraagteken typt. */
     /* Standaard zoek je verzen en boeken: een los woord of een boeknaam ('mattheus') geeft gewoon boeken en verzen. Het vraag-antwoord komt pas bij een zin, een vraagwoord of een vraagteken. */
     var kaal=!!q&&/^\S+$/.test(q)&&!/\?$/.test(q)&&!FQ[q]&&!QWORD.test(q);
-    var vraag=!!q&&!kaal&&!(tab&&tab.classList.contains('on'))&&(!!fixed||FQ[q]||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)));
+    var forceQ=new URLSearchParams(location.search).get('t')==='q';var vraag=!!q&&(forceQ||(!kaal&&!(tab&&tab.classList.contains('on'))&&(!!fixed||FQ[q]||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)))));
     var key=vraag?q+'|'+versie()+'|'+isEn():'';
     /* Een aangehaalde tekst zonder vraagwoord ("Tot hem echter die niet werkt"): kijken of de woorden samen in een vers staan; zo ja, dan is het een vraag naar dat vers. */
     if(!vraag&&q&&!PR[q]&&q.split(/\s+/).length>=4){PR[q]=1;load().then(function(D){if(citaat(D,q)){FQ[q]=1;last=null;toon();}}).catch(function(){});}
-    if(key===last)return;last=key;
-    document.documentElement.classList.toggle('onk-vraag',vraag);blok.hidden=!vraag;
+    if(key===last)return;last=key;fBoek='';
+    document.documentElement.classList.toggle('onk-vraag',vraag&&!forceQ);blok.hidden=!vraag;
     if(!vraag)return;
     blok.innerHTML='<p class="kop">'+tx('Verzen zoeken…','Searching verses…')+'</p>';
     var ver=versie();
@@ -2662,6 +2702,7 @@ function zoekpagina(){
   inp.addEventListener('input',function(){clearTimeout(wacht);toon();});
   document.addEventListener('click',straks);
   window.addEventListener('message',straks);
+  load().then(function(D){if(!window.__onkCanon)window.__onkCanon=D.sv.map(function(b){return b.code;});}).catch(function(){});
   toon();
 }
 if(location.pathname.indexOf('/zoeken')===0)zoekpagina();
@@ -2689,6 +2730,10 @@ function all(){[].forEach.call(document.querySelectorAll('.onk-sugg'),decorate);
 new MutationObserver(all).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
 document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('.onk-vq,.onk-sugg [data-tab="q"]'))e.preventDefault();},true);
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.matches&&t.matches(BALK)&&!t.value.trim())manual=null;},true);
+/* Zodra je typt, de data van het antwoord alvast laden: tikken op Vragen geeft dan meteen het antwoord */
+var prefKey='';
+function voorladen(){var ver=versie(),k=isEn()+'|'+ver;if(prefKey===k)return;prefKey=k;[load(),bron(ver),loadOnd(),loadDelen(),loadTopics()].forEach(function(p){p.catch(function(){});});}
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.matches&&t.matches(BALK)&&t.value.trim())voorladen();},true);
 /* Enter op een vraag: de verzen blijven in het paneel staan */
 window.addEventListener('keydown',function(e){
   if(e.key!=='Enter'||!e.isTrusted||!e.target.matches||!e.target.matches(BALK))return;

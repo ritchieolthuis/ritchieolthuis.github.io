@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Niveau in logostijl (tijdelijk)</title>
+<style>
+body{margin:0;background:#f4f6f7;color:#1d2b33;font:14px Inter,system-ui,sans-serif;padding:20px}
+.w{max-width:760px;margin:0 auto}
+h1{font:600 26px "DM Sans",Inter,sans-serif;margin:4px 0}
+h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9aa7af;margin:22px 0 8px}
+.hint{color:#9aa7af;font-size:12.5px;margin:0 0 6px}
+.card{background:#fff;border:1px solid rgba(29,43,51,.1);border-radius:16px;padding:18px;display:flex;gap:16px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.06);margin-bottom:10px}
+.card b.n{display:block;font:600 20px "DM Sans",Inter,sans-serif}
+.card small{display:block;color:#9aa7af;margin:3px 0 10px}
+.bar{height:8px;border-radius:99px;background:#eaeef0;overflow:hidden}.bar i{display:block;height:100%;width:76%;background:#29546C;border-radius:99px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid rgba(29,43,51,.1);border-radius:14px;padding:14px}
+.row div{text-align:center;color:#9aa7af;font-size:11px}
+.t{flex:1;min-width:0}
+</style></head><body><div class="w">
+<h1>Niveau in de stijl van je logo</h1>
+<p class="hint">Donkerblauw, de drie gekleurde bollen (geel, blauw, groen) en een wit cijfer. Tijdelijk.</p>
+<div id="out"></div>
+</div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7a90"/><stop offset="1" stop-color="#2f4f61"/></linearGradient>
+<radialGradient id="gy" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe27a"/><stop offset=".55" stop-color="#f5c12e"/><stop offset="1" stop-color="#d99a00"/></radialGradient>
+<radialGradient id="gb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8fdcff"/><stop offset=".55" stop-color="#2ba6e8"/><stop offset="1" stop-color="#1778b3"/></radialGradient>
+<radialGradient id="gg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#c6ee7e"/><stop offset=".55" stop-color="#7db928"/><stop offset="1" stop-color="#528a14"/></radialGradient>
+</defs></svg>
+<script>
+function ball(x,y,r,g){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+g+')"/><ellipse cx="'+(x-r*.3)+'" cy="'+(y-r*.4)+'" rx="'+(r*.35)+'" ry="'+(r*.2)+'" fill="#fff" opacity=".45"/>';}
+var SH={
+ tile:{vb:[100,100],shell:'<rect x="2" y="2" width="96" height="96" rx="24" fill="url(#bg)"/><rect x="4.5" y="4.5" width="91" height="91" rx="21.5" fill="none" stroke="#fff" stroke-opacity=".22"/>',balls:[[27,52,13,'gy'],[64,30,15,'gb'],[72,72,13,'gg']],cx:50,cy:52},
+ shield:{vb:[100,120],shell:'<path d="M50 3 L93 18 V60 C93 86 72 105 50 117 C28 105 7 86 7 60 V18 Z" fill="url(#bg)"/><path d="M50 7.5 L88.5 20.5 V60 C88.5 83 69.5 101 50 112 C30.5 101 11.5 83 11.5 60 V20.5 Z" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>',balls:[[27,62,12,'gy'],[66,38,14,'gb'],[70,82,12,'gg']],cx:50,cy:60},
+ banner:{vb:[100,120],shell:'<path d="M14 3 H86 V104 L50 84 L14 104 Z" fill="url(#bg)"/><path d="M19 8 H81 V95 L50 77 L19 95 Z" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>',balls:[[30,50,12,'gy'],[66,28,14,'gb'],[68,64,12,'gg']],cx:50,cy:48}
+};
+function lvl(L,type,w){var s=SH[type],h=w*s.vb[1]/s.vb[0],d=String(L).length,fs=d>2?26:d>1?36:48;
+ var b='';s.balls.forEach(function(x){b+=ball(x[0],x[1],x[2],x[3])});
+ return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+s.vb[0]+' '+s.vb[1]+'" role="img" aria-label="Niveau '+L+'">'+s.shell+b+'<text x="'+s.cx+'" y="'+(s.cy+fs*.36)+'" text-anchor="middle" font-family="DM Sans,Inter,sans-serif" font-weight="700" font-size="'+fs+'" fill="#fff" stroke="#2f4f61" stroke-width="1.2" paint-order="stroke">'+L+'</text></svg>';}
+var out='';
+[['tile','6. Tegel, zoals het logo (voor elk niveau)',[1,8,10,55,100]],['shield','7. Schild (niveau 1 tot 9, 11 tot 19 ...)',[1,8,19,55,99]],['banner','8. Lint (elke tiende)',[10,20,50,90,100]]].forEach(function(v){
+ out+='<h2>'+v[1]+'</h2><div class="card">'+lvl(v[2][1]===8||true?v[2][0]:1,v[0],96)+'<div class="t"><b class="n">Niveau '+v[2][0]+'</b><small>120 punten, nog 880 tot het volgende niveau</small><div class="bar"><i></i></div></div></div><div class="row">';
+ v[2].forEach(function(L){out+='<div>'+lvl(L,v[0],60)+'<br>'+L+'</div>'});out+='</div>';});
+document.getElementById('out').innerHTML=out;
+</script></body></html>

@@ -205,8 +205,27 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
 .ond:not([data-bk]) .nl{font-size:17px;line-height:1.35}
 .ond:not([data-bk]) .n{font-size:15px;font-weight:600;color:#4d5f69}
 @media (max-width:640px){.ond:not([data-bk]){padding:14px 16px}}
+/* volgorde van de resultaten per gekozen tabblad (?t=v|b|q); zonder ?t= blijft de gewone volgorde */
+html[data-ord] main{display:flex;flex-direction:column}
+html[data-ord] main>.tabs{order:-4}
+html[data-ord] main>#samenvat{order:-3}
+html[data-ord] #onkVraag{order:-2}
+html[data-ord] #boekenBlok{order:1}
+html[data-ord] #topBlok{order:2}
+html[data-ord] #titelBlok{order:3}
+html[data-ord] #versRij{order:4}
+html[data-ord] #lijst{order:5}
+html[data-ord] #meer,html[data-ord] #leeg{order:6}
+html[data-ord=v] #versRij{order:1}
+html[data-ord=v] #lijst{order:2}
+html[data-ord=v] #meer,html[data-ord=v] #leeg{order:3}
+html[data-ord=v] #boekenBlok{order:4}
+html[data-ord=v] #topBlok{order:5}
+html[data-ord=v] #titelBlok{order:6}
+/* Vragen gekozen (t=q): alleen het antwoord en de Filters; geen topresultaten, hoofdstukken, boeken of losse verzen */
+html.onk-vraag-modus #samenvat,html.onk-vraag-modus #boekenBlok,html.onk-vraag-modus #topBlok,html.onk-vraag-modus #titelBlok,html.onk-vraag-modus #versRij,html.onk-vraag-modus #lijst,html.onk-vraag-modus #meer,html.onk-vraag-modus #leeg{display:none!important}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261216c">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261216d">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
 <body>
 <header>
@@ -256,6 +275,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   var BOUWV=null, DATA=null, VERSEN=null, TITELS=null, BOEKSLUG=[];
   var state={open:-1,openCh:0,bsort:'bijbel',btest:'alle',bch:'alle',q:'',boek:'',getoond:0,res:null,topGetoond:false,sort:'rel',tab:'bijbel',ondMax:200};
   if(new URLSearchParams(location.search).get('t')==='o')state.tab='onderwerpen';
+  {var ordT=new URLSearchParams(location.search).get('t');if(ordT==='v'||ordT==='b'||ordT==='q')document.documentElement.setAttribute('data-ord',ordT);if(ordT==='q'&&new URLSearchParams(location.search).get('q')){document.documentElement.classList.add('onk-vraag-modus');}}
   var ONDERWERPEN=null;
 
   function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.,;:!?()\[\]"'“”‘’\-–—]/g,' ').replace(/\s+/g,' ').trim().replace(/jez/g,'jes');}
@@ -540,6 +560,8 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   }
 
   function render(){if(BOUWV)BOUWV();
+    /* Vragen gekozen: de Bijbelresultaten niet tonen en de Boek-filter niet overschrijven (vragen.js bouwt die) */
+    if(document.documentElement.classList.contains('onk-vraag-modus'))return;
     var oudeTitels=document.getElementById('titelBlok');if(oudeTitels)oudeTitels.innerHTML=''; /* anders blijven de hoofdstuktitels van een eerdere zoekterm staan */
     var q=state.q, res=state.res;
     var sam=document.getElementById('samenvat');
@@ -700,7 +722,10 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   }
 
   function zetUrl(){
-    var par=[];if(state.q.trim())par.push('q='+encodeURIComponent(state.q));if(state.tab==='onderwerpen')par.push('t=o');
+    var par=[];if(state.q.trim())par.push('q='+encodeURIComponent(state.q));
+    /* t= bewaren: t=q (Vragen) moet blijven staan, anders ziet vragen.js het niet meer en verdwijnt het antwoord */
+    var t0=new URLSearchParams(location.search).get('t');
+    if(state.tab==='onderwerpen')par.push('t=o');else if(t0==='q'||t0==='v'||t0==='b')par.push('t='+t0);
     var v=new URLSearchParams(location.search).get('v');if(v)par.push('v='+encodeURIComponent(v));
     history.replaceState(null,'','/zoeken/'+(par.length?'?'+par.join('&'):''));
   }
@@ -810,7 +835,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261216c"></script>
-<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261215b';document.body.appendChild(s);})();</script>
+<script src="/onk-tabs.js?v=20261216d"></script>
+<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261216g';document.body.appendChild(s);})();</script>
 </body>
 </html>
