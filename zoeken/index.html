@@ -227,7 +227,7 @@ html[data-ord=v] #titelBlok{order:6}
 #fsheet{display:contents}
 .fopen,.fback,.fgrab,.fhead{display:none}
 @media (max-width:900px){
-  .wrap:has(aside:not(:empty)) .fopen{display:inline-flex;position:sticky;top:84px;z-index:20;align-items:center;gap:8px;height:40px;padding:0 16px;margin:0 0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;max-width:100%}
+  .wrap:has(aside:not(:empty)) .fopen{display:inline-flex;position:static;align-items:center;gap:8px;height:40px;padding:0 16px;margin:0 0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.08);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;max-width:100%}
   .fopen.actief{background:var(--terracotta,#29546C);color:#fff;border-color:transparent}
   .fopen svg{width:16px;height:16px;flex:none}
   .fopen .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -247,7 +247,7 @@ html[data-ord=v] #titelBlok{order:6}
 }
 html.onk-vraag-modus #samenvat,html.onk-vraag-modus #boekenBlok,html.onk-vraag-modus #topBlok,html.onk-vraag-modus #titelBlok,html.onk-vraag-modus #versRij,html.onk-vraag-modus #lijst,html.onk-vraag-modus #meer,html.onk-vraag-modus #leeg{display:none!important}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261216f">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261216i">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
 <body>
 <header>
@@ -862,7 +862,7 @@ html.onk-vraag-modus #samenvat,html.onk-vraag-modus #boekenBlok,html.onk-vraag-m
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261216f"></script>
+<script src="/onk-tabs.js?v=20261216i"></script>
 <script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261216h';document.body.appendChild(s);})();</script>
 </body>
 </html>
