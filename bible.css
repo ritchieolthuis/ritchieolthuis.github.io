@@ -3950,3 +3950,6 @@ div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2 button svg{w
 .onk-lp-detail>.onk-og-bottom{grid-column:2!important;grid-row:2 / span 7!important;align-self:start;margin-top:calc(var(--onk-prog-h,83px) + 20px)!important}
 }
 @media (max-width:899px){.onk-lp-detail>.onk-og-bottom{display:none!important}}
+
+/*onk-zijbalk-hele-hoogte*/
+@media (min-width:768px) and (pointer:fine){html nav.onk-tabbar{top:0!important;bottom:0!important;box-shadow:none!important}}
