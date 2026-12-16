@@ -1335,6 +1335,9 @@ html.onk-side-right.onk-side-closed .onk-more{left:auto!important;right:80px!imp
 @media (max-width:767px), (max-height:500px){ html:not(.onk-home):not(.onk-logo-ok) button.bible-logo-left, html:not(.onk-home):not(.onk-logo-ok) .bible-logo-spacer{display:none!important} }
 @media (min-width:768px){html:not(.onk-home):not(.onk-logo-ok) div:has(> div.relative.z-10.flex > .library-scroll) button.bible-logo-left,html:not(.onk-home):not(.onk-logo-ok) div.relative.z-10.flex:has(> .library-scroll) button.bible-logo-left{display:none!important}}
 
+/*onk-logo-mobiel-altijd-zichtbaar*/
+@media (max-width:767px), (max-height:500px){html button.bible-logo-left{display:flex!important}html .bible-logo-spacer{display:block!important}}
+
 /*onk-leesplan-nieuw*/
 /* Leesplan (overzicht, plan, eigen plan) in de nieuwe stijl. Alles onder .onk-lp; donkere thema's via [data-onkdk]. */
 .onk-lp{--lp-line:#dfe5e8;--lp-soft:#29546C;--lp-muted:#8a99a1;--lp-deep:#eaeef0}
@@ -3964,3 +3967,14 @@ div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2 button svg{w
 }
 
 /*onk-sneltoetsen-pagina*/.onk-keys-page{background:#fff;border:1px solid #e3e8eb;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.06);overflow:hidden}.onk-keys-page .onk-keys>button{display:none}.onk-keys-page .onk-keys-list{padding:14px 20px 18px}
+
+/*onk-focus-kop-header-volle-breedte*/
+/* The sidebar is hidden in this mode, so do not require onk-has-side to release its reserved width. */
+@media (min-width:768px) and (pointer:fine){
+  html.onk-focus-kop .fixed.inset-0,
+  html.onk-focus-kop.onk-has-side .fixed.inset-0,
+  html.onk-focus-kop.onk-side-right.onk-has-side .fixed.inset-0,
+  html.onk-focus-kop.onk-side-closed .fixed.inset-0,
+  html.onk-focus-kop.onk-has-side.onk-side-closed .fixed.inset-0,
+  html.onk-focus-kop.onk-side-right.onk-has-side.onk-side-closed .fixed.inset-0{left:0!important;right:0!important}
+}

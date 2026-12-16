@@ -15,7 +15,7 @@ if(td&&td.set)Object.defineProperty(Node.prototype,'textContent',{get:td.get,set
     'bible-hl-base': 1, 'bible-hl-pending': 1, 'bible-offline-highlights': 1, 'bible-settings-pending': 1, 'bible-highlights-v2': 1,
     'onk-designs': 1, 'onk-design-style': 1, 'onk-share-tokens': 1, 'onk-account-name': 1, 'onk-design-basket': 1, 'onk-design-resume': 1,
     'bible-resume-pos': 1, 'bible-recents': 1, 'bible-articles-seen': 1, 'onk-meld-read': 1, 'bible-buddy-ignore': 1, 'bible-share-basket': 1,
-    'bible-custom-bg-local': 1, 'bible-last-read': 1, 'bible-parallel-second': 1, 'bible-parallel-cols': 1, 'onk-streak-rows': 1, 'bible-shortcuts': 1, 'bible-saved-plans': 1, 'onk-tl-favs': 1, 'onk-tl-on': 1, 'bible-read-cover': 1, 'onk-tour': 1, 'onk-plan-lezen': 1
+    'bible-custom-bg-local': 1, 'bible-last-read': 1, 'bible-parallel-second': 1, 'bible-parallel-cols': 1, 'onk-streak-rows': 1, 'bible-shortcuts': 1, 'bible-saved-plans': 1, 'bible-saved-plans-sync-base': 1, 'onk-tl-favs': 1, 'onk-tl-on': 1, 'bible-read-cover': 1, 'onk-tour': 1, 'onk-plan-lezen': 1
   };
   /* instellingen: ook de varianten met ::phone, ::tablet, ::desktop erachter */
   var SET = ['bible-parallel-on', 'bible-parallel-cols', 'bible-focus-desk', 'bible-locale', 'bible-fontsize', 'bible-linespacing', 'bible-verselayout', 'bible-readingwidth', 'bible-font', 'bible-theme', 'bible-bg-color', 'bible-parallel-colors', 'bible-version-themes', 'bible-text-color', 'bible-version-text-colors', 'bible-version-bg-colors', 'bible-display-name', 'bible-kanttekeningen', 'bible-red-letters', 'bible-highlight-all', 'bible-action-panel', 'bible-action-panel-parallel', 'bible-show-highlights', 'bible-infinite-scroll-v2', 'bible-reading-lines', 'bible-default-version'];
@@ -5376,3 +5376,34 @@ OnkAsk(en?nm+" invited you to read this plan together. Do you want to join?":nm+
 var first=location.hash;setTimeout(function(){check(first)},900);window.addEventListener("hashchange",function(){check(location.hash)});
 }catch(e){}})();
 
+;(function(){try{
+  /* Keep saved reading plans backed up per account. The local list stays usable offline;
+     the account copy restores it if browser storage is cleared or another device is used. */
+  if(window.__onkSavedPlanCloud)return;window.__onkSavedPlanCloud=1;
+  var K='bible-saved-plans',BASE='bible-saved-plans-sync-base',CLOUD='saved-reading-plans',timer=0,chain=Promise.resolve();
+  function client(){return window.__onkSb&&window.__onkSb.from?window.__onkSb:null}
+  function parse(v){try{if(v==null)return null;var a=typeof v==='string'?JSON.parse(v):v;return Array.isArray(a)?Array.from(new Set(a.filter(function(x){return typeof x==='string'&&x.length<120}))):null}catch(e){return null}}
+  function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+  async function sync(){
+    var c=client();if(!c)return;
+    var ur=await c.auth.getUser(),u=ur&&ur.data&&ur.data.user;if(!u)return;
+    var rr=await c.from('bible_settings').select('value').eq('user_id',u.id).eq('key',CLOUD).maybeSingle();if(!rr||rr.error)return;
+    var remote=parse(rr.data&&rr.data.value),raw=localStorage.getItem(K),local=parse(raw),base=parse(localStorage.getItem(BASE));
+    var merged;
+    if(local===null)merged=remote||[];
+    else if(base===null)merged=Array.from(new Set([...(remote||[]),...local]));
+    else{var set=new Set(remote||[]);local.forEach(function(x){if(!base.includes(x))set.add(x)});base.forEach(function(x){if(!local.includes(x))set.delete(x)});merged=Array.from(set)}
+    var value=JSON.stringify(merged);
+    if(!same(remote,merged)){
+      var wr=await c.from('bible_settings').upsert({user_id:u.id,key:CLOUD,value:value,updated_at:new Date().toISOString()},{onConflict:'user_id,key'});if(wr&&wr.error)return;
+    }
+    var changed=raw!==value; if(changed)localStorage.setItem(K,value);
+    if(localStorage.getItem(BASE)!==value)localStorage.setItem(BASE,value);
+    if(changed)window.dispatchEvent(new Event('onk-saved-plans'));
+  }
+  function schedule(){clearTimeout(timer);timer=setTimeout(function(){chain=chain.then(sync).catch(function(){})},350)}
+  window.addEventListener('onk-saved-plans',schedule);
+  window.addEventListener('storage',function(e){if(e.key===K||e.key===BASE){if(e.key===K)window.dispatchEvent(new Event('onk-saved-plans'));schedule()}});
+  var c=client();if(c&&c.auth&&c.auth.onAuthStateChange)c.auth.onAuthStateChange(function(_event,session){if(session&&session.user)setTimeout(schedule,0)});
+  setTimeout(schedule,0);
+}catch(e){}})();
