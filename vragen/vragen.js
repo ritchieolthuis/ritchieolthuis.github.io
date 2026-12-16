@@ -497,6 +497,10 @@ function telVraag(q,D,src,ver){
   return null;
 }
 /* Een boek van de Bijbel is geen persoon: "genesis", "wie is genesis" en "wat staat er in genesis" krijgen allemaal het antwoord op "Wat staat er in Genesis?" (de gedeelten van het boek). */
+/* Keuzelijst op de zoekpagina ('Wie bedoel je?', 'Welk boek bedoel je?'): zelfde opmaak als de lijst Vragen in de zoeklijst, een ronde vlak met vraagteken ervoor. */
+function vqLijst(kop,items){return '<p class="vqk">'+h(kop)+'</p><div class="vqlijst">'+items.map(function(x){return '<button type="button" class="vqr" data-vq="'+h(x)+'"><span class="vqi">'+svg(IK,20)+'</span><span class="vqt">'+h(x)+'</span></button>';}).join('')+'</div>';}
+/* Alleen een boeknaam ('mattheus', '1 johannes') zonder vraagwoord of vraagteken: geen vraag, gewoon boeken en verzen. */
+function bareBoek(q,D){var raw=norm(q).replace(/\?+$/,'').trim();if(!raw||/\?\s*$/.test(q))return false;if(/^(wie|wat|wanneer|waar|waarom|hoe|welke|wie is|who|what|when|where|why|how|which)\b/.test(raw))return false;return boekIndex(raw,D)>=0;}
 function boekVraag(q,D,delen,src,ver){
   var n=norm(q).replace(/\?+$/,'').trim().replace(/^(wie|wat|who|what) (is|was) /,'').replace(/^(wat staat er in|wat staat in|what is in|what does) /,'').replace(/^(het boek |het |the book of |the )/,'').replace(/ (staat er in|say)$/,'');
   var bi=boekIndex(n,D);
@@ -2473,6 +2477,12 @@ function css(){
   if(document.getElementById('onk-vraag-css'))return;
   var s=document.createElement('style');s.id='onk-vraag-css';
   s.textContent='.onk-vq{display:none;text-align:left}'+
+  '.vqk{margin:6px 0 10px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted,#9aa7af)}'+
+  '.vqlijst{display:flex;flex-direction:column}'+
+  '.vqr{display:flex;align-items:center;gap:16px;width:100%;padding:10px 6px;border:0;border-radius:14px;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--ink,#1d2b33)}'+
+  '.vqr:hover,.vqr:focus-visible{background:var(--paper-deep,#eaeef0);outline:none}'+
+  '.vqi{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper-deep,#eaeef0);color:var(--ink,#1d2b33)}'+
+  '.vqt{font-size:18px;line-height:1.3;font-weight:400}'+
   '.onk-antw{text-align:left;padding:14px 8px 6px;font-family:Inter,system-ui,sans-serif;color:#1d2b33}'+
   '.onk-antw.onk-bedoel{padding-bottom:0}.onk-antw.onk-bedoel+.onk-antw{padding-top:4px}.onk-antw .onk-bedoelk{border:1px solid rgba(29,43,51,.15);background:#fff;border-radius:999px;padding:5px 12px;margin:3px 2px;font:600 13.5px Inter,system-ui,sans-serif;color:#29546C;cursor:pointer}'+
   '.onk-antw h3{margin:0 0 6px;font:600 19px/1.3 "DM Sans",Inter,system-ui,sans-serif;color:#1d2b33}'+
@@ -2612,7 +2622,9 @@ function zoekpagina(){
     var fixed=curated(q);
     /* Een herkende intentie mag ook een natuurlijk zoekfragment activeren ("God werd mens"),
        ook als de gebruiker geen vraagwoord of vraagteken typt. */
-    var vraag=!!q&&!(tab&&tab.classList.contains('on'))&&(!!fixed||FQ[q]||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)));
+    /* Standaard zoek je verzen en boeken: een los woord of een boeknaam ('mattheus') geeft gewoon boeken en verzen. Het vraag-antwoord komt pas bij een zin, een vraagwoord of een vraagteken. */
+    var kaal=!!q&&/^\S+$/.test(q)&&!/\?$/.test(q)&&!FQ[q]&&!QWORD.test(q);
+    var vraag=!!q&&!kaal&&!(tab&&tab.classList.contains('on'))&&(!!fixed||FQ[q]||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)));
     var key=vraag?q+'|'+versie()+'|'+isEn():'';
     /* Een aangehaalde tekst zonder vraagwoord ("Tot hem echter die niet werkt"): kijken of de woorden samen in een vers staan; zo ja, dan is het een vraag naar dat vers. */
     if(!vraag&&q&&!PR[q]&&q.split(/\s+/).length>=4){PR[q]=1;load().then(function(D){if(citaat(D,q)){FQ[q]=1;last=null;toon();}}).catch(function(){});}
@@ -2626,9 +2638,10 @@ function zoekpagina(){
     new Promise(function(ok){setTimeout(ok,fixed?0:300);}).then(function(){if(key!==last)return;
     return Promise.all([load(),bron(ver),loadOnd(),loadDelen()]).then(function(r){
       var D=r[0],src=r[1],O=r[2];D.delen=r[3];
+      if(bareBoek(q,D)){if(key===last){blok.hidden=true;document.documentElement.classList.remove('onk-vraag');}return;}
       var litNu=!!(kjvLetterlijk(D,q)||svLetterlijk(D,q));
-      var bvs=boekVoorstel(q,D);if(bvs){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Welk boek bedoel je?','Which book do you mean?')+'</p><div class="ondlijst">'+bvs.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
-      var ov=litNu||fixed&&dekt(q,fixed)?null:onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML='<p class="kop" style="margin:4px 0 8px">'+tx('Wie bedoel je?','Who do you mean?')+'</p><div class="ondlijst">'+ov.map(function(x){return '<button type="button" class="ond" data-vq="'+h(x)+'" style="width:100%;text-align:left;cursor:pointer;font:inherit"><span class="nl">'+h(x)+'</span></button>';}).join('')+'</div>';return;}
+      var bvs=boekVoorstel(q,D);if(bvs){if(key===last)blok.innerHTML=vqLijst(tx('Welk boek bedoel je?','Which book do you mean?'),bvs);return;}
+      var ov=litNu||fixed&&dekt(q,fixed)?null:onvolledig(q,D,O);if(ov){if(key===last)blok.innerHTML=vqLijst(tx('Wie bedoel je?','Who do you mean?'),ov);return;}
       var l=litNu?{v:null,q:q}:lees(q,D.idx),fout=l.v;if(fout){q=l.q;fixed=curated(q);}
       fixed=combinatie(q,fixed,D);
       return Promise.all([loadTopics(),loadDelen()]).then(function(x){var delen=x[1];D.delen=delen;var tv=telVraag(q,D,src,ver);if(tv){if(key===last)blok.innerHTML=tv;return;}var bv=fixed&&/^(wie|who) (is|was) /.test(norm(q))?null:boekVraag(q,D,delen,src,ver);if(bv){if(key===last)blok.innerHTML=bv;return;}var tw=tweeNamen(q,D,delen,src,ver);if(tw){if(key===last)blok.innerHTML=tw;return;}var th=(!fixed||!dekt(q,fixed))?deelThema(q,D):null;if(th)fixed=null;var samen=th?[]:context(q,D,delen);if(samen.length)fixed=null;var dos=th?null:samen.length?null:onderwerp(fixed?fixed[0]:q,x[0],D.idx);if(dos&&dos.naam&&!fixed&&extraBijNaam(q,dos,D.idx))dos=null;

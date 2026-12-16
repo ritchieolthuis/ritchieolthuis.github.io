@@ -630,7 +630,7 @@ function histCalc(){if(HC&&HC.k===(X.hist?X.hist.length:0)+':'+(VERSES?1:0))retu
   HC={k:(X.hist?X.hist.length:0)+':'+(VERSES?1:0),m:m};return m}
 function lbReady(){if(X.lb)return true;if(!X.hist||!VERSES)return false;var u={};X.hist.forEach(function(r){u[r.user_id]=1});return Object.keys(u).length>1}
 function pts(){if(X.lb){var m={};X.lb.forEach(function(r){m[r.user_id]=r.verses||0});return m}return histCalc()}
-function totals(){if(!X.reads||!VERSES)return null;var c=0,v=0;X.reads.forEach(function(x){var p=String(x.ch).split(':'),ch=VERSES[p[0]]&&VERSES[p[0]][+p[1]-1],n=ch&&ch.v?ch.v.length:0;c+=(x.users_full||0)+(x.part_users||0);v+=(x.users_full||0)*n+(x.part_verses||0)});return{c:c,v:v}}
+function totals(){if(!X.reads||!VERSES)return null;var c=0,v=0;X.reads.forEach(function(x){var p=String(x.ch).split(':'),ch=VERSES[p[0]]&&VERSES[p[0]][+p[1]-1],n=ch&&ch.v?ch.v.length:0;c+=(x.users_full||0)+(n>0?Math.floor((x.part_verses||0)/n):(x.part_users||0));v+=(x.users_full||0)*n+(x.part_verses||0)});return{c:c,v:v}}
 function monthName(){return new Date().toLocaleString(L==='en'?'en':'nl',{month:'long'})}
 function pagePod(){if(ANON)return anonBlur(t('buddies')+' '+monthName());var pm=pts();var inScope=function(u){return LB==='friends'?(relOf(u)==='buddy'||u===D.self):true};
   var top=D.fp.filter(function(m){return String(m.user_id).indexOf(ORG)!==0&&(D.av[m.user_id]&&D.av[m.user_id].share)&&(pm[m.user_id]||0)>0&&inScope(m.user_id)}).sort(function(a,b){return pm[b.user_id]-pm[a.user_id]}).slice(0,5);
@@ -665,8 +665,8 @@ function pageComm(){
   return topBar()+pagePod()+
    chanBlock()+reqBlock()+'<div class="sh" style="margin-top:22px"><h2>'+t('frs')+'</h2><a class="more" href="#feed/members">'+t('allm')+' ›</a></div>'+
    (people.length||fmExtra().length?'<div class="ppl'+(ANON?' anon-ppl':'')+'">'+people.map(function(m){var a=D.av[m.user_id];return '<div class="pp"><a class="ln2" href="#feed/member/'+m.user_id+'">'+avatar(m.user_id,'s64')+'<b>'+(ANON?'Lid':esc(m.display_name))+'</b>'+(ANON?'':'<small>'+t('level')+' '+((a&&a.level)||1)+'</small>')+'</a>'+(ANON?'':fbtn(m.user_id))+'</div>'}).join('')+fmExtra().map(fmCard).join('')+'</div>':'')+
-   (TABF==='msg'?schedBlock(null):'')+'<div class="tabs3"><button class="'+(TABF==='msg'?'on':'')+'" data-tabf="msg">'+t('tabmsg')+'</button><button class="'+(TABF==='act'?'on':'')+'" data-tabf="act">'+t('tabact')+'</button></div><div class="chips2"><button class="chip2 filt'+(nf?' on':'')+'" data-filtopen>'+ic('list')+' '+t('filt')+(nf?' '+nf:'')+'</button></div>'+
-   (items.length?items.slice(0,SHOWN).map(feedItem).join('')+(total>SHOWN?'<div class="morew"><button class="fb" data-more>'+t('more')+' ('+(total-SHOWN)+')</button></div>':''):'<div class="empty">'+(TABF==='act'?t('noact'):t('none'))+'</div>')+'<div style="height:10px"></div>'}
+   (ANON?anonFeed():(TABF==='msg'?schedBlock(null):'')+'<div class="tabs3"><button class="'+(TABF==='msg'?'on':'')+'" data-tabf="msg">'+t('tabmsg')+'</button><button class="'+(TABF==='act'?'on':'')+'" data-tabf="act">'+t('tabact')+'</button></div><div class="chips2"><button class="chip2 filt'+(nf?' on':'')+'" data-filtopen>'+ic('list')+' '+t('filt')+(nf?' '+nf:'')+'</button></div>'+
+   (items.length?items.slice(0,SHOWN).map(feedItem).join('')+(total>SHOWN?'<div class="morew"><button class="fb" data-more>'+t('more')+' ('+(total-SHOWN)+')</button></div>':''):'<div class="empty">'+(TABF==='act'?t('noact'):t('none'))+'</div>'))+'<div style="height:10px"></div>'}
 // Zelfde foto als op de Home (bible.js OnkPhotoNo): 1 t/m 49 zonder 9, index = dag van het jaar mod aantal.
 var VOTD_PHOTOS=Array.from({length:49},function(_,i){return i+1}).filter(function(n){return n!==9});
 function pageToday(){
@@ -680,7 +680,7 @@ function pageToday(){
    (ANON?anonBlur(t('friendsread')):act.length?'<div class="yc"><div class="hd"><h3>'+t('friendsread')+'</h3></div>'+act.map(function(o){return '<a href="'+esc(o.a.href)+'" style="display:flex;gap:10px;align-items:center;margin-top:14px;text-decoration:none;color:inherit">'+avatar(o.x.author,'s36')+'<div style="font:400 15px/1.4 Inter"><b>'+esc(who(o.x.author))+'</b> '+esc(o.a.verb)+' <b>'+esc(o.a.obj)+'</b></div></a>'}).join('')+'<a class="lnk" href="#feed">'+t('openc')+'</a></div>':'')+'<div style="height:10px"></div>'}
 function invParse(x){var m=/\{\{plan:([^}|]+)\|([^}]*)\}\}/.exec(String(x||''));return m?{key:m[1],title:m[2]}:null}
 var PGML;function pgLoad(){if(PGML!==undefined||!window.OnkPgMineP)return;PGML=null;window.OnkPgMineP().then(function(l){PGML=l||[];render()}).catch(function(){PGML=[]})}window.addEventListener('onk-pg-changed',function(){PGML=undefined;try{render()}catch(e){}});function pgFind(k){return Array.isArray(PGML)?PGML.filter(function(g){return g.plan_key===k&&g.is_open!==false})[0]:null}
-function invHref(key){return RT+'leesplan/'+(N.plans&&N.plans[key]?'#plan='+key:'#samen')}
+function invHref(key){if(N.plans&&N.plans[key])return RT+'leesplan/#plan='+key;var g=pgFind(key);if(g&&g.config){try{var cf=g.config,pl={v:1,k:key,c:{scope:cf.scope,unit:cf.unit,pace:cf.pace,title:cf.title||'',photo:null}};var b64=btoa(unescape(encodeURIComponent(JSON.stringify(pl)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return RT+'leesplan/#plan-share='+b64}catch(e){}}return RT+'leesplan/#samen'}
 function isOldBuddy(x){return /^\s*Buddyverzoek:/i.test(String(x||''))}
 function msgKind(x){var t0=String(x||'');return /\{\{plan:[^}|]+\|[^}]*\}\}/.test(t0)?'inv':/We zijn nu buddy's|We zijn nu vrienden|We are buddies now|We are friends now|Ik volg je terug|I follow you back/i.test(t0)?'acc':/wil je volgen en buddy worden|wil je volgen en vriend worden|want to follow you and be buddies|want to follow you and be friends|volgt je\. Volg terug|follows you\. Follow back|Ik volg je\. Volg terug|I follow you\. Follow back/i.test(t0)?'req':/moedig je aan|moedigt je aan|encourage/i.test(t0)?'nud':null}
 function refParse(x){var m=/\{\{ref:([A-Z0-9]+)\.(\d+)(?:\.(\d+))?\}\}/.exec(String(x||''));return m&&N.books[m[1]]?{code:m[1],ch:+m[2],v:m[3]?+m[3]:0}:null}
@@ -777,6 +777,7 @@ function route(){switch(R.n){case'settings':return pageSettings();case'today':re
   case'channels':return pageChannels();case'channel':return pageChannel();case'newchannel':return pageNewChannel();case'following':return pageList(t('fol'),allItems().filter(function(o){return X.fol.has(o.x.author)}));case'saved':return pageSaved();default:return pageComm()}}
 function anonBlur(title){return '<div class="yc anon-blur"><div class="hd"><h3>'+esc(title)+'</h3></div><div class="anon-ph"><i></i><i></i><i></i></div><div class="anon-ov">'+(L==='en'?'Sign in to see this':'Meld je aan om dit te zien')+'</div></div>'}
 function anonBanner(){return '<div class="anon-bn"><div><b>'+(L==='en'?'You are viewing the community as a visitor':'Je bekijkt de gemeenschap als bezoeker')+'</b><span>'+(L==='en'?'Sign in to post, reply and see the activity of members.':'Meld je aan om te reageren en de activiteit van leden te zien.')+'</span></div><a class="anon-btn" href="'+RT+'accountinstellingen/">'+(L==='en'?'Log in':'Inloggen')+'</a></div>'}
+function anonFeed(){var en=L==='en';return '<div class="yc anon-feed"><div class="hd"><h3>'+t('tabmsg')+'</h3></div><div class="empty">'+(en?'Sign in to see the posts of the community. Posts inside a channel are visible to everyone.':'Meld je aan om de berichten van de gemeenschap te zien. Berichten in een kanaal kan iedereen lezen.')+'</div><div style="text-align:center;padding:4px 0 12px"><a class="anon-btn" href="'+RT+'accountinstellingen/">'+(en?'Log in':'Inloggen')+'</a></div></div>'}
 function page(){
   if(LOADING&&R.n==='today'&&!D)D={admin:false,topics:[],cats:[],nm:{},un:{},av:{},fp:[],self:null,mem:[]};
   if(LOADING&&R.n!=='today')return loadingShell();
@@ -942,8 +943,7 @@ function onClick(e){
   if(q('[data-unfclose]')&&(!q('[data-stop]')||e.target.closest('button[data-unfclose]'))){UNF=null;render();return}
   if(b=q('[data-unfok]')){e.preventDefault();var u2=b.dataset.unfok;UNF=null;X.fol.delete(u2);render();
     act(async function(){try{await req('DELETE','bible_forum_member_follows?follower_id=eq.'+D.self+'&followee_id=eq.'+u2)}catch(err){X.fol.add(u2);render();throw err}});return}
-  if(b=q('[data-pginv]')){var pg0=pgFind(b.dataset.pginv);if(pg0&&window.OnkPgAnswer){e.preventDefault();window.OnkPgAnswer(pg0,true);return}}
-  if(b=q('[data-pgacc],[data-pgno]')){e.preventDefault();var pk=b.dataset.pgacc||b.dataset.pgno,pok=!!b.dataset.pgacc,pg=pgFind(pk);if(pg&&window.OnkPgAnswer)window.OnkPgAnswer(pg,pok);else location.href=invHref(pk);return}
+    if(b=q('[data-pgacc],[data-pgno]')){e.preventDefault();var pk=b.dataset.pgacc||b.dataset.pgno,pok=!!b.dataset.pgacc,pg=pgFind(pk);if(pg&&window.OnkPgAnswer)window.OnkPgAnswer(pg,pok);else location.href=invHref(pk);return}
   if(b=q('[data-fnee]')){e.preventDefault();neeAdd(b.dataset.fnee);render();return}
   if(b=q('[data-follow]')){e.preventDefault();var u=b.dataset.follow;
     /* nooit per ongeluk ontvolgen: een tweede tik (dubbeltik) binnen 1,5 s telt niet, en een bestaande volgrelatie stoppen vraagt eerst bevestiging */

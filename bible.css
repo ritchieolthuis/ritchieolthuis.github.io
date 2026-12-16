@@ -3920,3 +3920,33 @@ html:not(.onk-dark) .onk-page-hdr,html:not(.onk-dark) [class*="bible-hdr"],html:
 /* Focus zonder kop op telefoon (2026-12-15): ook de statusbalk is pagina-kleur; de gloedregels hierboven (strip en html::before) mogen daar niet overheen. */
 @media (max-width:767px){html:not(#a):not(#b).onk-focus-tel div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:none!important;background-color:var(--onk-top-bg,var(--paper,#f4f6f7))!important}}
 @media (display-mode:standalone) and (pointer:coarse){html:not(#a):not(#b).onk-focus-tel::before{background-image:none!important;background-color:var(--onk-top-bg,var(--paper,#f4f6f7))!important}}
+/*onk-voettekst-niet-selecteerbaar*/
+[data-onk-foot],[data-onk-foot] *{-webkit-user-select:none;user-select:none}
+/*onk-selectie-op-markering*/
+.bible-selection.onk-sel-hl{background-color:var(--onk-hlc)!important}
+/*onk-actiepaneel-raster*/
+/* Actiepaneel: de acties als raster (icoon boven label) in plaats van een lange lijst. Alleen opmaak. */
+div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 16px calc(14px + env(safe-area-inset-bottom))}
+div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2>*{grid-column:auto}
+div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2>div:not(.relative){grid-column:1/-1}
+div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2>div.relative{display:flex;min-width:0}
+div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2 button{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:0!important;border-radius:14px;background:var(--paper-deep,#eaeef0);padding:12px 4px!important;min-height:76px;font-size:12.5px;line-height:1.2;text-align:center;overflow-wrap:anywhere;hyphens:none}
+div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2 button:hover{background:color-mix(in srgb,var(--ink,#1d2b33) 9%,var(--paper-deep,#eaeef0))}
+div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2 button svg{width:22px;height:22px;flex:none}
+@media (max-width:359px){div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/*onk-titel-selectie*/
+.onk-sel-title{width:fit-content;max-width:100%}
+
+/*onk-meer-hoogte*/
+/* Meer-menu: met de extra rij Verkennen mag het menu scrollen op lage schermen (telefoon liggend). */
+.onk-mm{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}
+
+/*onk-opengroups-plaats*/
+/* Een kolom (onder 900 px): kaart bovenaan. Computer (900 px en breder): rechterkolom, onder de voortgangskaart. */
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-og-top{order:-1!important;margin:0 0 14px!important}
+.onk-lp.onk-lp.onk-lp.onk-lp.onk-lp-detail>.onk-og-bottom{order:4}
+@media (min-width:900px){
+.onk-lp-detail>.onk-og-top{display:none!important}
+.onk-lp-detail>.onk-og-bottom{grid-column:2!important;grid-row:2 / span 7!important;align-self:start;margin-top:calc(var(--onk-prog-h,83px) + 20px)!important}
+}
+@media (max-width:899px){.onk-lp-detail>.onk-og-bottom{display:none!important}}

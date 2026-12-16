@@ -37,6 +37,7 @@ button.ver{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transp
 .top-res{background:#fff;border-radius:16px;padding:22px 24px;margin-bottom:36px}
 .top-res .ref{font-size:18px;font-weight:700;color:var(--ink);margin-bottom:8px}
 .top-res .tekst{font-size:18px;line-height:1.6}
+.top-res.topboek{padding:6px 8px}.top-res.topboek .ond{padding:12px 12px}
 a.top-res{display:block;color:inherit;text-decoration:none;border:1px solid transparent;transition:border-color .15s,box-shadow .15s}
 a.top-res:hover{border-color:#d5dde1;box-shadow:0 2px 10px rgba(29,43,51,.08)}
 a.top-res:hover .ref{color:var(--accent)}
@@ -205,7 +206,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
 .ond:not([data-bk]) .n{font-size:15px;font-weight:600;color:#4d5f69}
 @media (max-width:640px){.ond:not([data-bk]){padding:14px 16px}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261215h">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261216a">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
 <body>
 <header>
@@ -493,8 +494,11 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
     if(state.tab!=='bijbel')return;
     if(!q.trim()){bk.innerHTML=bladerHtml();return;}
     if(parseRef(q))return;
-    var bis=boekenVoor(q);bk.innerHTML=bis.length?boekenHtml(bis):'';
+    var bis=boekenVoor(q);bk.innerHTML=boekenBlokHtml(bis);var tb0=document.getElementById('topBlok');if(tb0&&bis.length)tb0.innerHTML=topBoekHtml(bis);
   }
+  /* Past de zoekterm bij een boek ('hebreen'), dan is het eerste boek het Top resultaat; andere boeken staan eronder bij Boeken. Is een boek geopend (hoofdstukken), dan staat alles in het blok Boeken. */
+  function topBoekHtml(bis){if(!bis.length||(state.open>=0&&bis.indexOf(state.open)>=0))return '';return '<p class="kop met-ico">'+ikoon('top')+T('Top resultaat','Top result')+'</p><div class="top-res topboek"><div class="ondlijst">'+boekRij(bis[0])+'</div></div>';}
+  function boekenBlokHtml(bis){if(state.open>=0&&bis.indexOf(state.open)>=0)return boekenHtml(bis);return bis.length>1?boekenHtml(bis.slice(1)):'';}
   function naarBoven(){var el=document.querySelector('.bkview,.pk-inline');if(!el)return;var r=el.getBoundingClientRect();if(r.top>=60&&r.top<window.innerHeight*0.5)return; /*staat al goed in beeld*/ el.scrollIntoView({block:'start'});}
   document.addEventListener('click',function(e){
     var t=e.target.closest?e.target:null;if(!t)return;
@@ -565,7 +569,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
       return;
     }
     var bis=boekenVoor(q);
-    bk.innerHTML=bis.length?boekenHtml(bis):'';
+    bk.innerHTML=boekenBlokHtml(bis);
     if(res.tot>0)filterHtml(res);else filt.innerHTML='';
     var lijst=res.treffers.filter(function(v){return !state.boek||DATA[v.bi].name===state.boek;});
     var topV=lijst[0];
@@ -573,7 +577,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
     var tot=lijst.length;
     if(res.tot===0){
       sam.innerHTML=bis.length?'':T('Geen resultaten voor ','No results for ')+'<b>'+esc(q)+'</b>';
-      topBlok.innerHTML='';lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;meer.hidden=true;
+      topBlok.innerHTML=topBoekHtml(bis);lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;meer.hidden=true;
       leeg.hidden=bis.length>0;leeg.textContent=T('Geen verzen gevonden. Probeer andere woorden.','No verses found. Try other words.');
       return;
     }
@@ -582,7 +586,8 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
     if(tot===0){topBlok.innerHTML='';lijstEl.innerHTML='<div class="leeg">'+T('Geen treffers in dit boek.','No matches in this book.')+'</div>';document.getElementById('versRij').hidden=true;meer.hidden=true;return;}
     var top=topV;
     document.getElementById('versKop').innerHTML=ikoon('vers')+T('Verzen','Verses');
-    topBlok.innerHTML='<p class="kop met-ico">'+ikoon('top')+T('Top resultaat','Top result')+'</p><a class="top-res" href="'+vHref(top)+'"><div class="ref">'+esc(top.ref)+'</div><div class="tekst">'+markeer(top.tekst,res.w,res.laatstePrefix)+'</div></a>';
+    /* Past de zoekterm bij een boek ('hebreen'), dan is dat boek het eerste resultaat (blok Boeken hierboven). Een los vers met dat woord is dan geen 'Top resultaat'. */
+    topBlok.innerHTML=bis.length?topBoekHtml(bis):'<p class="kop met-ico">'+ikoon('top')+T('Top resultaat','Top result')+'</p><a class="top-res" href="'+vHref(top)+'"><div class="ref">'+esc(top.ref)+'</div><div class="tekst">'+markeer(top.tekst,res.w,res.laatstePrefix)+'</div></a>';
     document.getElementById('versRij').hidden=false;
     renderTitels(q);
     var einde=Math.max(PER,state.getoond||PER);
@@ -805,7 +810,7 @@ input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appea
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261215h"></script>
-<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261209d';document.body.appendChild(s);})();</script>
+<script src="/onk-tabs.js?v=20261216a"></script>
+<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261215b';document.body.appendChild(s);})();</script>
 </body>
 </html>
