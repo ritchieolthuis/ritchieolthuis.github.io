@@ -284,6 +284,8 @@
       if (/(?:level|niveau)\s*[:#-]?\s*\d{1,3}\b/.test(raw.slice(lineStart, lineEnd))) continue;
       var num = /^[1il|!]$/.test(m[1]) ? "1" : (m[1] === "2" ? "2" : (m[1] === "3" ? "3" : ""));
       var nm = m[2], cands = [];
+      /* Het woord zelf lijkt op "level" of "niveau" (OCR: Levei, Lavel, Leve1): nooit een boeknaam, ook als het cijfer op een andere regel staat. */
+      var nmq = nm.replace(/\s+/g, ""); if ((nmq.length >= 5 && (editLE(nmq, "level", 1) || editLE(nmq, "niveau", 2))) || /^lvl$/.test(nmq)) continue;
       if (num) cands = findBooks(map, num + nm, true);
       if (!cands.length && /^[il|!]$/.test(m[1])) { cands = findBooks(map, (m[1] === "|" || m[1] === "!" ? "l" : m[1]) + nm, false); if (cands.length) num = ""; }   /* Isaiah, Lamentations: de eerste letter is geen cijfer */
       if (!cands.length) cands = findBooks(map, nm, false);   /* cijfer onleesbaar ("4 Korintiers"): alle boeken met die naam */
@@ -319,6 +321,12 @@
           rest = rest.slice(em[0].length); re.lastIndex += em[0].length;
         }
       }
+    }
+    /* Een hoofdstuk zonder vers ("Daniel 12") tussen veel andere tekst dat nergens op dat hoofdstuk lijkt, is geen Bijbeltekst:
+       OCR leest op een ledenkaart of scherm soms "Level 12" als een boeknaam. Dan geldt het niet als verwijzing. */
+    if (out.length && tok(raw).length >= 5) {
+      var ixs0 = idxs.filter(function (x) { return x.ver.key === "sv"; })[0] || idxs[0];
+      out = out.filter(function (r) { return r.vs || support(ixs0, r, text) >= 12; });
     }
     return out;
   }
@@ -631,7 +639,7 @@
     }
     return out;
   }
-  W.__onkScan = { _t: { semPick: semPick, decideMany: decideMany, shortHit: shortHit, paraHit: paraHit, lineRange: lineRange, tok: tok, build: build, query: query, decide: decide, refsFromText: refsFromText, refLabel: refLabel, segments: segments, span: span, VERS: VERS, prep: prep, prepAuto: prepAuto, linePitch: linePitch, textScore: textScore, getPool: getPool, recognize: recognize, guessLang: guessLang } };
+  W.__onkScan = { _t: { semPick: semPick, decideMany: decideMany, shortHit: shortHit, paraHit: paraHit, lineRange: lineRange, tok: tok, build: build, query: query, decide: decide, refsFromText: refsFromText, support: support, refLabel: refLabel, segments: segments, span: span, VERS: VERS, prep: prep, prepAuto: prepAuto, linePitch: linePitch, textScore: textScore, getPool: getPool, recognize: recognize, guessLang: guessLang } };
   if (typeof document === "undefined") return;
 
   /* ---------- Gegevens laden ---------- */
@@ -995,7 +1003,7 @@
     ".osc-shot::after{inset:8px;background:radial-gradient(circle at 35% 30%,#8adcff,#11a6f7 55%,#0a7fdc)}" +
     ".osc-bar{grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);column-gap:16px}" +
     ".osc-retry{border:1.5px solid var(--tl);color:var(--sl)}" +
-    ".osc-sp .osc-pick{justify-self:end;margin-left:auto}.osc-retry:not([hidden])+.osc-take{display:none}" +
+    ".osc-sp .osc-pick{justify-self:stretch;margin:0;width:100%;box-sizing:border-box}.osc-bar>.osc-pick{justify-self:stretch;width:100%;box-sizing:border-box}.osc-sp{display:block}.osc-sp .osc-retry{width:100%}.osc-retry:not([hidden])+.osc-take{display:none}" +
     "@media (max-width:430px){.osc-bar .osc-pick{gap:5px;padding-left:6px;padding-right:6px;font-size:11.5px}}" +
     "@media (max-height:700px) and (orientation:portrait){.osc-bar .osc-shot{width:64px;height:64px;min-width:64px}.osc-bar{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}.osc-multi{max-height:220px}.osc-top h2{font-size:20px}}" +
     "@media (orientation:landscape) and (max-height:500px){.osc-frame{border-radius:20px;width:auto}.osc-bar .osc-shot{width:56px;height:56px;min-width:56px}.osc-bar{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)}.osc-multi{max-width:300px;align-self:center;max-height:240px}.osc-top h2{font-size:20px}}" +
@@ -1025,8 +1033,33 @@
   function stopStream(stream) {
     try { stream && stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
   }
-  function keepCam(stream) { stopStream(stream); W.__onkCamKeep = null; }
-  function takeKept() { return null; }
+  /* iPhone en iPad (Safari) vragen opnieuw om de camera zodra de opname eerst helemaal gestopt is. Daarom blijft daar de
+     toestemming bewaard: bij sluiten zetten we de sporen UIT (de camera en de indicator gaan uit, geen beeld), en bij het
+     volgende openen binnen 10 minuten gaan ze weer aan zonder nieuwe vraag. Daarna stoppen we de opname echt.
+     Over een nieuwe paginalading heen kan alleen de instelling van de browser zelf het onthouden (Websiteinstellingen > Camera: Sta toe). */
+  /* Dit toestel gaf eerder toestemming (bewaard per account op dit toestel): meteen live starten, geen eigen tussenstap. */
+  function camAllowedBefore() { try { return localStorage.getItem("onk-cam-ok") === "1"; } catch (e) { return false; } }
+  function isIosDev() { var ua = navigator.userAgent || ""; return /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1); }
+  function liveTracks(st) { try { return st && st.getTracks().filter(function (t) { return t.readyState === "live"; }); } catch (e) { return []; } }
+  function dropKept() {
+    var k = W.__onkCamKeep; W.__onkCamKeep = null;
+    if (k) { clearTimeout(k.timer); stopStream(k.stream); }
+  }
+  function keepCam(stream) {
+    dropKept();
+    if (!stream) return;
+    if (!isIosDev() || !liveTracks(stream).length) { stopStream(stream); return; }
+    try { stream.getTracks().forEach(function (t) { t.enabled = false; }); } catch (e) { stopStream(stream); return; }
+    W.__onkCamKeep = { stream: stream, timer: setTimeout(dropKept, 10 * 60 * 1000) };
+  }
+  function takeKept() {
+    var k = W.__onkCamKeep; if (!k) return null;
+    if (!liveTracks(k.stream).length) { dropKept(); return null; }
+    clearTimeout(k.timer); W.__onkCamKeep = null;
+    try { k.stream.getTracks().forEach(function (t) { t.enabled = true; }); } catch (e) {}
+    return k.stream;
+  }
+  try { addEventListener("pagehide", dropKept); } catch (e) {}
 
   /* iPhone/iPad als app op het beginscherm: iOS vraagt daar bij elke start opnieuw om de camera en er is geen instelling voor.
      Daar beginnen we met de camera-app van het toestel (geen toestemming nodig); live scannen blijft een keuze. */
@@ -1078,9 +1111,9 @@
       '<div class="osc-multi" hidden><div class="osc-mh"><span class="osc-ok osc-okm">' + ICON.check + '</span><span class="osc-mt"></span></div><div class="osc-bulk" hidden></div><div class="osc-ml"></div></div>' +
       '<div class="osc-msg" hidden></div></div></div>' +
       '<div class="osc-linkbox"><form class="osc-linkbar" novalidate><span class="osc-linkic">' + ICON.link + '</span><input type="text" class="osc-linkin" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + L("Link plakken of typen", "Paste or type a link") + '" aria-label="' + L("Link", "Link") + '"><button type="submit" class="osc-linkgo" hidden>' + L("Lezen", "Read") + '</button></form></div>' +
-      '<div class="osc-bar"><label class="osc-pick" aria-label="' + L("Bestand kiezen", "Choose file") + '">' + ICON.image + '<span>' + L("Bestand kiezen", "Choose file") + '</span><input type="file"></label>' +
+      '<div class="osc-bar"><label class="osc-pick" aria-label="' + L("Bestand kiezen", "Choose file") + '">' + ICON.image + '<span>' + L("Bestand", "File") + '</span><input type="file"></label>' +
       '<button type="button" class="osc-shot" aria-label="' + L("Foto maken", "Take photo") + '"></button>' +
-      '<div class="osc-sp"><button type="button" class="osc-retry" hidden>' + L("Opnieuw", "Retry") + '</button><label class="osc-pick osc-take" aria-label="' + L("Foto maken met de camera-app", "Take a photo with the camera app") + '">' + ICON.cam + '<span>' + L("Foto maken", "Take photo") + '</span><input type="file" accept="image/*" capture="environment"></label></div></div>';
+      '<div class="osc-sp"><button type="button" class="osc-retry" hidden>' + L("Opnieuw", "Retry") + '</button><label class="osc-pick osc-take" aria-label="' + L("Foto maken met de camera-app", "Take a photo with the camera app") + '">' + ICON.cam + '<span>' + L("Foto", "Photo") + '</span><input type="file" accept="image/*" capture="environment"></label></div></div>';
     document.body.appendChild(root);
 
     var $ = function (q) { return root.querySelector(q); };
@@ -1791,7 +1824,7 @@
       var camP = getStream();
       camP.then(function (stream) {
         if (me.closed) { keepCam(stream); return; }
-        me.camBusy = false; me.stream = stream; video.srcObject = stream;
+        me.camBusy = false; me.stream = stream; video.srcObject = stream; try { localStorage.setItem("onk-cam-ok", "1"); } catch (e) {}
         /* Scherpte en resolutie zo goed mogelijk (niet elk toestel kan dit; dan gebeurt er niets). */
         try {
           var tr = stream.getVideoTracks()[0], caps = tr && tr.getCapabilities ? tr.getCapabilities() : {};
@@ -1803,6 +1836,7 @@
         if (me.engineReady) { status(L("Richt de camera op tekst", "Point the camera at text")); schedule(200); }
       }).catch(function (e) {
         me.camFailed = true; me.camBusy = false;
+        try { if (e && /NotAllowed|PermissionDenied|Security/.test(e.name || "")) localStorage.removeItem("onk-cam-ok"); } catch (x) {}
         var m = camError(e);
         frame.classList.add("osc-nocam", "osc-bad");
         $(".osc-et").textContent = m[0]; $(".osc-eh").textContent = m[1]; $(".osc-eh").hidden = false;
@@ -1831,7 +1865,7 @@
       $(".osc-eh").textContent = L("Kies een bestand of plak een afbeelding (Ctrl/Cmd+V).", "Choose a file or paste an image (Ctrl/Cmd+V).");
       $(".osc-eh").hidden = false;
       status(L("Kies of plak een foto", "Choose or paste a photo"));
-    } else if (isIosStandalone() && !(W.__onkCamKeep && W.__onkCamKeep.stream) && !W.__onkCamP) showPhotoFirst(); else startCamera();
+    } else if (isIosStandalone() && !(W.__onkCamKeep && W.__onkCamKeep.stream) && !W.__onkCamP && !camAllowedBefore()) showPhotoFirst(); else startCamera();
     enginePromise.then(function () {
       if (me.closed) return;
       me.engineReady = true;
