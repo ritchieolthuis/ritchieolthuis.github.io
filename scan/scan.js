@@ -277,6 +277,11 @@
     var re = /(?:^|[^a-z])([0-9il|!]?)[ \t]?([a-z]{3,}(?:[ \t][a-z]{2,})?)\.?[ \t]*(\d{1,3})(?:[ \t]*[:.,;][ \t]*(\d{1,3})(?:[ \t]*[-\u2013\u2014][ \t]*(\d{1,3}))?)?/g;
     var raw = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     while ((m = re.exec(raw))) {
+      /* Een ledenkaart of profiel toont bijvoorbeeld "Level 12". Dat is geen Bijbelverwijzing;
+         OCR kan het label soms vervormen tot een boeknaam, dus onderdruk kandidaten op dezelfde regel. */
+      var lineStart = raw.lastIndexOf("\n", m.index) + 1, lineEnd = raw.indexOf("\n", m.index);
+      if (lineEnd < 0) lineEnd = raw.length;
+      if (/(?:level|niveau)\s*[:#-]?\s*\d{1,3}\b/.test(raw.slice(lineStart, lineEnd))) continue;
       var num = /^[1il|!]$/.test(m[1]) ? "1" : (m[1] === "2" ? "2" : (m[1] === "3" ? "3" : ""));
       var nm = m[2], cands = [];
       if (num) cands = findBooks(map, num + nm, true);
@@ -988,9 +993,10 @@
     ".osc-pick{height:44px;border:1.5px solid var(--tl);color:var(--sl);padding:0 10px}.osc-pick svg{color:var(--sl)}" +
     ".osc-bar .osc-shot{width:80px;height:80px;min-width:80px;border:5px solid var(--sl);box-shadow:0 10px 24px rgba(43,86,110,.22)}" +
     ".osc-shot::after{inset:8px;background:radial-gradient(circle at 35% 30%,#8adcff,#11a6f7 55%,#0a7fdc)}" +
-    ".osc-bar{grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr)}" +
+    ".osc-bar{grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);column-gap:16px}" +
     ".osc-retry{border:1.5px solid var(--tl);color:var(--sl)}" +
     ".osc-sp .osc-pick{justify-self:end;margin-left:auto}.osc-retry:not([hidden])+.osc-take{display:none}" +
+    "@media (max-width:430px){.osc-bar .osc-pick{gap:5px;padding-left:6px;padding-right:6px;font-size:11.5px}}" +
     "@media (max-height:700px) and (orientation:portrait){.osc-bar .osc-shot{width:64px;height:64px;min-width:64px}.osc-bar{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}.osc-multi{max-height:220px}.osc-top h2{font-size:20px}}" +
     "@media (orientation:landscape) and (max-height:500px){.osc-frame{border-radius:20px;width:auto}.osc-bar .osc-shot{width:56px;height:56px;min-width:56px}.osc-bar{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)}.osc-multi{max-width:300px;align-self:center;max-height:240px}.osc-top h2{font-size:20px}}" +
     ".osc-import-only .osc-shot,.osc-import-only .osc-take{display:none!important}.osc-import-only .osc-bar{grid-template-columns:1fr}.osc-import-only .osc-pick{width:100%}.osc-import-only .osc-bar .osc-pick{box-sizing:border-box;height:48px;justify-content:flex-start;gap:8px;padding:0 16px;border:1px solid rgba(29,43,51,.15);color:var(--ink-soft,#29546C);font:600 16px Inter,sans-serif}.osc-import-only .osc-bar .osc-pick svg{width:18px;height:18px;color:var(--ink-soft,#29546C)}.osc-import-only .osc-bar{padding-left:20px;padding-right:20px}.osc-root:has(.osc-retry:not([hidden])) .osc-linkbox{display:none}.osc-import-only:has(.osc-retry:not([hidden])) .osc-bar>.osc-pick{display:none}.osc-import-only:has(.osc-retry:not([hidden])) .osc-sp{justify-content:center}.osc-import-only .osc-tips{display:none}.osc-import-only .osc-frame{flex:none;height:min(340px,46vh);min-height:300px}.osc-empty>*{flex:none}.osc-empty{gap:10px;padding:20px}" +
@@ -1265,9 +1271,14 @@
     /* Tekst -> resultaat. */
     function process(text, manual, steady) {
       if (manual) me.logged = false; /* elke nieuwe foto telt als een scan */
+      /* Op een gefotografeerd scherm zijn level- en niveaugetallen UI, geen hoofdstukverwijzingen.
+         Haal zulke OCR-regels weg vóór zowel herkenning als de semantische vangnetzoektocht. */
+      var scanText = String(text || "").split(/\r?\n/).filter(function (line) {
+        return !/(?:level|niveau)\s*[:#-]?\s*\d{1,3}\b/i.test(line);
+      }).join("\n");
       return loadAll().then(function () {
-        var all0 = decideMany(text, loaded, me.prefer);
-        return (!all0.length && (manual || steady)) ? semantic(text).then(function (sr) { return sr || all0; }) : all0;
+        var all0 = decideMany(scanText, loaded, me.prefer);
+        return (!all0.length && (manual || steady)) ? semantic(scanText).then(function (sr) { return sr || all0; }) : all0;
       }).then(function (all) {
         var r = all[0] || null;
         W.__onkScan._last = { text: text, result: r, all: all };
