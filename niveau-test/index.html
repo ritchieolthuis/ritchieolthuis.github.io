@@ -11,9 +11,10 @@ h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9aa7af;ma
 <p style="color:#9aa7af">Schild voor gewone niveaus, lint voor 10, 20 ... 90 en 100.</p>
 <h2>A. foto 1</h2><div class="g" id="A"></div>
 <h2>B. foto 2</h2><div class="g" id="B"></div>
+<h2>C. foto 3</h2><div class="g" id="C"></div>
 <script>
-var SETS={A:{s:['schild1.png',510/600,50,41.5,'#fff',.30,.34],l:['lint1.png',470/560,44.7,37,'#fff',.28,.345]},B:{s:['schild.png',450/490,49.8,43.3,'#fff',.33,.29],l:['lint.png',460/490,45,45,'#1f3f56',.33,.26]}};
-function lvl(S,L,n){if(L>=100)return '<img src="img/lvl100.png" height="'+(n*1.15)+'" style="display:block">';var C=(L>=10&&L%10===0)?S.l:S.s,h=n*1.15,w=h*C[1],fs=Math.min(h*C[5],w*C[6]*(String(L).length>2?.78:1)/(String(L).length*.64));
- return '<span style="position:relative;display:inline-block;width:'+w+'px;height:'+h+'px"><img src="img/'+C[0]+'" width="'+w+'" height="'+h+'" style="display:block"><b style="position:absolute;left:'+C[2]+'%;top:'+C[3]+'%;transform:translate(-50%,-50%);font:700 '+fs+'px/1 \'DM Sans\',Inter,sans-serif;color:'+C[4]+'">'+L+'</b></span>';}
-['A','B'].forEach(function(k){var h='';for(var i=1;i<=100;i++)h+='<div>'+lvl(SETS[k],i,64)+'<br>'+i+'</div>';document.getElementById(k).innerHTML=h;});
+var SETS={A:{s:['schild1.png',510/600,50,41.5,'#fff',.30,.34],l:['lint1.png',470/560,44.7,37,'#fff',.28,.345]},B:{s:['schild.png',450/490,49.8,43.3,'#fff',.33,.29],l:['lint.png',460/490,45,45,'#1f3f56',.33,.26]},C:{s:['c_schild.png',431/540,49.9,44.8,'#fff',.27,.34,{1:[.27,44.8],2:[.20,44.4]}],l:['c_lint.png',480/526,46.6,33.1,'#fff',.2,.3,{2:[.20,33.1]}],x:['c_100.png',520/486]}};
+function lvl(S,L,n){var X=S.x||['lvl100.png',520/495];if(L>=100)return '<img src="img/'+X[0]+'" height="'+(n*1.15)+'" style="display:block">';var C=(L>=10&&L%10===0)?S.l:S.s,h=n*1.15,w=h*C[1],P=C[7]&&C[7][String(L).length],fs=P?h*P[0]:Math.min(h*C[5],w*C[6]*(String(L).length>2?.78:1)/(String(L).length*.64));
+ return '<span style="position:relative;display:inline-block;width:'+w+'px;height:'+h+'px"><img src="img/'+C[0]+'" width="'+w+'" height="'+h+'" style="display:block"><b style="position:absolute;left:'+C[2]+'%;top:'+(P?P[1]:C[3])+'%;transform:translate(-50%,-50%);font:700 '+fs+'px/1 \'DM Sans\',Inter,sans-serif;color:'+C[4]+'">'+L+'</b></span>';}
+['A','B','C'].forEach(function(k){var h='';for(var i=1;i<=100;i++)h+='<div>'+lvl(SETS[k],i,64)+'<br>'+i+'</div>';document.getElementById(k).innerHTML=h;});
 </script></body></html>

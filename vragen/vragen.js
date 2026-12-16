@@ -2646,7 +2646,7 @@ function zoekpagina(){
     fSig=blok.innerHTML;
   }
   f_klik();
-  function f_klik(){var f=document.getElementById('filters');if(!f)return;f.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fb');if(!b)return;e.preventDefault();fBoek=b.getAttribute('data-boek')||'';fBouw();
+  function f_klik(){var f=document.getElementById('filters');if(!f)return;f.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fb');if(!b)return;if(!blok.querySelector('a.onk-antw-v'))return;/* geen antwoord op de pagina: de Bijbel-filters van zoeken/index.html doen het werk */e.preventDefault();fBoek=b.getAttribute('data-boek')||'';fBouw();
     /* gekozen boek: meteen naar de eerste vondst scrollen, zodat je niet zelf omlaag of omhoog hoeft */
     if(fBoek){var lijst=blok.querySelector('.onk-fl'),eerste=lijst&&lijst.querySelector('a');if(eerste){eerste.style.scrollMarginTop='110px';eerste.scrollIntoView({behavior:'smooth',block:'start'});}}
   });}
