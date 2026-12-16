@@ -221,6 +221,29 @@
     });
     return n === 1 ? found : -1;
   }
+  /* Bijna-gelijke woorden (OCR leest "ISAIAN" of "J SAIAH" i.p.v. "ISAIAH"): afstand hoogstens 1 (2 bij lange namen). */
+  function editLE(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return false;
+    var prev = [], i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var cur = [i], mn = i;
+      for (j = 1; j <= b.length; j++) { cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); if (cur[j] < mn) mn = cur[j]; }
+      if (mn > max) return false;
+      prev = cur;
+    }
+    return prev[b.length] <= max;
+  }
+  function fuzzyBooks(map, g) {
+    g = squash(g).replace(/^\d/, "");
+    if (g.length < 5) return [];
+    var max = g.length >= 8 ? 2 : 1, out = [];
+    map.forEach(function (bi, name) {
+      var nm = name.replace(/^\d/, "");
+      if (nm.length >= 5 && editLE(g, nm, max) && out.indexOf(bi) < 0) out.push(bi);
+    });
+    return out.length === 1 ? out : [];
+  }
   function stemsOf(ix) {
     if (!ix._st) { ix._st = []; ix.words.forEach(function (id, w) { ix._st[id] = w.slice(0, 5); }); }
     return ix._st;
@@ -257,11 +280,18 @@
       var num = /^[1il|!]$/.test(m[1]) ? "1" : (m[1] === "2" ? "2" : (m[1] === "3" ? "3" : ""));
       var nm = m[2], cands = [];
       if (num) cands = findBooks(map, num + nm, true);
+      if (!cands.length && /^[il|!]$/.test(m[1])) { cands = findBooks(map, (m[1] === "|" || m[1] === "!" ? "l" : m[1]) + nm, false); if (cands.length) num = ""; }   /* Isaiah, Lamentations: de eerste letter is geen cijfer */
       if (!cands.length) cands = findBooks(map, nm, false);   /* cijfer onleesbaar ("4 Korintiers"): alle boeken met die naam */
       if (!cands.length && nm.indexOf(" ") > 0) {
         var parts = nm.split(/\s/);
         cands = findBooks(map, parts[parts.length - 1], false);   /* "zie romeinen 11" */
         if (!cands.length) cands = findBooks(map, parts[0], false);
+      }
+      if (!cands.length) {
+        /* OCR-fouten in de boeknaam: ook met de losse letters ervoor ("J SAIAH") en met kleine spelfouten. */
+        var st = m.index + m[0].indexOf(nm), before = raw.slice(Math.max(0, st - 4), st).replace(/[^a-z]/g, "");
+        var tries = [nm.replace(/\s+/g, ""), before.slice(-1) + nm, before.slice(-2) + nm];
+        for (var ti = 0; ti < tries.length && !cands.length; ti++) cands = fuzzyBooks(map, tries[ti]);
       }
       if (!cands.length) continue;
       var grp = cands.map(function (bi) { return { bi: bi, chapter: +m[3], vs: m[4] ? +m[4] : 0, ve: m[5] ? +m[5] : 0, pos: pos }; });
@@ -276,6 +306,14 @@
         else if (grp.length > 1) grp.forEach(function (r) { r.amb = true; });
       }
       grp.forEach(function (r) { out.push(r); });
+      /* "Psalm 34:4-5, 8" en "Johannes 3:16, 18": de losse verzen na de komma horen bij hetzelfde hoofdstuk. */
+      if (grp.length === 1 && m[4]) {
+        var rest = raw.slice(re.lastIndex), em;
+        while ((em = /^[ \t]*(?:,|&|and|en)[ \t]*(\d{1,3})(?:[ \t]*[-\u2013\u2014][ \t]*(\d{1,3}))?(?![\d:a-z])/.exec(rest))) {
+          out.push({ bi: grp[0].bi, chapter: grp[0].chapter, vs: +em[1], ve: em[2] ? +em[2] : 0, pos: pos });
+          rest = rest.slice(em[0].length); re.lastIndex += em[0].length;
+        }
+      }
     }
     return out;
   }
@@ -438,17 +476,83 @@
     var x = span(a), y = span(b);
     return !(x[1] + 2 < y[0] || y[1] + 2 < x[0]);
   }
+  /* Korte tekst of quote (een halve zin, een quote-kaart zonder verwijzing): zoek de langste reeks woorden die letterlijk in een vers staat.
+     Alleen als (bijna) de hele tekst in die reeks zit en de woorden zeldzaam genoeg zijn, zodat "and the lord said" niets oplevert. */
+  function shortHit(loaded, text) {
+    var best = null;
+    loaded.forEach(function (ix) {
+      var qo = [], unk = 0;
+      tok(text).forEach(function (w) { var id = ix.words.get(w); if (id === undefined) unk++; else qo.push(id); });
+      var tot = qo.length + unk;
+      if (qo.length < 3 || tot > 40) return;
+      var rare = qo.slice().sort(function (a, b) { return ix.post[a].length - ix.post[b].length; }).slice(0, 3), seen = new Set();
+      rare.forEach(function (id) {
+        var pl = ix.post[id];
+        if (pl.length > 3000) return;
+        pl.forEach(function (v) {
+          if (seen.has(v)) return; seen.add(v);
+          var vo = ix.vo[v], bestRun = 0, bestEnd = 0, i, j, prev = new Int16Array(vo.length + 1), cur;
+          for (i = 1; i <= qo.length; i++) {
+            cur = new Int16Array(vo.length + 1);
+            for (j = 1; j <= vo.length; j++) if (qo[i - 1] === vo[j - 1]) { cur[j] = prev[j - 1] + 1; if (cur[j] > bestRun) { bestRun = cur[j]; bestEnd = j; } }
+            prev = cur;
+          }
+          if (bestRun < 3 || bestRun / tot < 0.75) return;
+          var idf = 0;
+          for (j = bestEnd - bestRun; j < bestEnd; j++) idf += Math.log(ix.N / Math.max(1, ix.post[vo[j]].length));
+          if (idf < 7) return;
+          var sc = bestRun * 10 + idf;
+          if (!best || sc > best.sc) best = { sc: sc, ix: ix, v: v };
+        });
+      });
+    });
+    if (!best) return null;
+    var ix2 = best.ix;
+    return pack(ix2, ix2.vB[best.v], ix2.vC[best.v], ix2.vN[best.v], ix2.vN[best.v], "text", 45);
+  }
+  /* Andere vertaling dan in de app (NIV, NBV, ESV...): dezelfde zeldzame woorden staan in hetzelfde vers, ook als de zinnen anders lopen.
+     Telt per vers het gewicht van de gedeelde zeldzame woorden; het beste vers moet duidelijk beter zijn dan het tweede. */
+  function paraHit(loaded, text) {
+    var best = null;
+    loaded.forEach(function (ix) {
+      var q = [], seen = new Set(), sq = 0;
+      tok(text).forEach(function (w) { var id = ix.words.get(w); if (id !== undefined && ix.wt[id] > 0 && !seen.has(id)) { seen.add(id); q.push(id); sq += ix.wt[id]; } });
+      if (q.length < 4 || q.length > 60) return;
+      var mw = new Map(), cnt = new Map();
+      q.forEach(function (id) { var pl = ix.post[id]; if (pl.length > 4000) return; pl.forEach(function (v) { mw.set(v, (mw.get(v) || 0) + ix.wt[id]); cnt.set(v, (cnt.get(v) || 0) + 1); }); });
+      var top = [];
+      mw.forEach(function (w, v) { if (cnt.get(v) >= 4) top.push([v, w]); });
+      top.sort(function (a, b) { return b[1] - a[1]; });
+      if (!top.length) return;
+      var v = top[0][0], w = top[0][1], second = top[1] ? top[1][1] : 0;
+      if (ix.tw[v] && w / ix.tw[v] >= 0.5 && w / sq >= 0.4 && w >= 1.3 * second && (!best || w > best.w)) best = { w: w, ix: ix, v: v };
+    });
+    if (!best) return null;
+    return pack(best.ix, best.ix.vB[best.v], best.ix.vC[best.v], best.ix.vN[best.v], best.ix.vN[best.v], "text", 35);
+  }
   function decideMany(text, loaded, prefer) {
     var out = [], ixp = loaded.filter(function (x) { return x.ver.key === prefer; })[0] || loaded[0];
     if (!ixp) return out;
     /* 1. Verwijzingen die in de tekst staan ("1 Korintiërs 13:4-5") zijn betrouwbaar: die komen eerst. */
     var seenR = {};
     var allRefs = refsFromText(text, loaded).filter(function (r) { var b = loaded[0].books[r.bi]; return b && r.chapter >= 1 && r.chapter <= b.ch.length && (!r.vs || r.vs <= b.ch[r.chapter - 1]); });
-    var useRefs = allRefs.some(function (r) { return r.vs; }) ? allRefs.filter(function (r) { return r.vs; }) : allRefs;
+    /* Verzen en hoofdstukken: een hoofdstuk zonder vers ("Spreuken 3") is een hoofdstuk en telt altijd mee, ook als er in dezelfde tekst een vers uit dat hoofdstuk staat ("Spreuken 3:1-7"). */
+    var useRefs = allRefs;
+    (function () {
+      var cnt = {}, order = [];
+      useRefs.forEach(function (r) { var k = r.bi + ":" + r.chapter + ":" + r.vs; if (!cnt[k]) { cnt[k] = 0; order.push(k); } cnt[k]++; });
+      order.sort(function (x, y) { return cnt[y] - cnt[x]; });
+      if (order.length > 1 && cnt[order[0]] >= 3 && cnt[order[0]] >= 3 * cnt[order[1]]) {
+        /* Het hoofdonderwerp van de tekst: het hoofdstuk zelf en de verzen uit dat hoofdstuk (hoofdstuk eerst); losse verzen uit andere hoofdstukken vallen weg. */
+        var tp = order[0].split(":");
+        useRefs = useRefs.filter(function (r) { return r.bi === +tp[0] && r.chapter === +tp[1]; });
+        useRefs = useRefs.filter(function (r) { return !r.vs; }).concat(useRefs.filter(function (r) { return r.vs; }));
+      }
+    })();
     useRefs.forEach(function (r) {
       var b = loaded[0].books[r.bi];
       var key = r.bi + ":" + r.chapter + ":" + r.vs;
-      if (seenR[key] || out.length >= 6) return;
+      if (seenR[key] || out.length >= 60) return;
       seenR[key] = 1;
       out.push(r.vs ? pack(ixp, r.bi, r.chapter, r.vs, r.ve && r.ve >= r.vs ? Math.min(r.ve, b.ch[r.chapter - 1]) : r.vs, "ref", 30) : pack(ixp, r.bi, r.chapter, 0, 0, "ref", 20));
     });
@@ -459,7 +563,7 @@
     if (out.length) return out; /* met verwijzing is de tekst niet nodig */
     /* 2. Daarna de tekst zelf: de beste passage, de regels ervan weg, de rest opnieuw. Een tweede of derde treffer moet sterk zijn. */
     var lines = String(text || "").split(/\n+/).filter(function (l) { return l.trim(); }), guard = 0;
-    while (lines.length && guard++ < 5 && out.length < 6) {
+    while (lines.length && guard++ < 12 && out.length < 60) {
       var r = decide(lines.join("\n"), loaded, prefer);
       if (!r || r.how !== "text") break;
       if ((out.length || guard > 1) && r.score < 25) break;
@@ -470,6 +574,7 @@
       if (rest.length === lines.length || rest.length < 1) break;
       lines = rest;
     }
+    if (!out.length) { var sh = shortHit(loaded, text) || paraHit(loaded, text); if (sh) out.push(sh); }
     return out;
   }
   function verseText(r) {
@@ -521,7 +626,7 @@
     }
     return out;
   }
-  W.__onkScan = { _t: { semPick: semPick, decideMany: decideMany, lineRange: lineRange, tok: tok, build: build, query: query, decide: decide, refsFromText: refsFromText, refLabel: refLabel, segments: segments, span: span, VERS: VERS, prep: prep, prepAuto: prepAuto, linePitch: linePitch, textScore: textScore, getPool: getPool, recognize: recognize, guessLang: guessLang } };
+  W.__onkScan = { _t: { semPick: semPick, decideMany: decideMany, shortHit: shortHit, paraHit: paraHit, lineRange: lineRange, tok: tok, build: build, query: query, decide: decide, refsFromText: refsFromText, refLabel: refLabel, segments: segments, span: span, VERS: VERS, prep: prep, prepAuto: prepAuto, linePitch: linePitch, textScore: textScore, getPool: getPool, recognize: recognize, guessLang: guessLang } };
   if (typeof document === "undefined") return;
 
   /* ---------- Gegevens laden ---------- */
@@ -630,7 +735,7 @@
   }
 
   /* Beeld voorbereiden: uitsnede, schalen en omzetten naar een schone zwart-wit pagina. */
-  function prep(src, sw, sh, crop, maxSide) {
+  function prep(src, sw, sh, crop, maxSide, opt) {
     var cx = crop ? crop.x : 0, cy = crop ? crop.y : 0, cw = crop ? crop.w : sw, ch = crop ? crop.h : sh;
     var scale = Math.min(1, (maxSide || 1500) / Math.max(cw, ch));
     var c = document.createElement("canvas");
@@ -638,7 +743,14 @@
     var g = c.getContext("2d", { willReadFrequently: true });
     g.drawImage(src, cx, cy, cw, ch, 0, 0, c.width, c.height);
     var w = c.width, h = c.height, im = g.getImageData(0, 0, w, h), d = im.data, n = w * h, gray = new Uint8Array(n), i, x, y;
-    for (i = 0; i < n; i++) gray[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000 | 0;
+    var gsum = 0, gl = 0, gh = 0;
+    for (i = 0; i < n; i++) { gray[i] = (d[i * 4] * 299 + d[i * 4 + 1] * 587 + d[i * 4 + 2] * 114) / 1000 | 0; gsum += gray[i]; }
+    /* Lichte tekst op een donkere achtergrond (quote-afbeeldingen, donkere foto's): omkeren, zodat de tekst inkt wordt.
+       Beslist op het gemiddelde en op het aandeel zeer lichte pixels (tekst) tegenover zeer donkere (achtergrond). */
+    for (i = 0; i < n; i += 3) { if (gray[i] > 200) gh++; else if (gray[i] < 90) gl++; }
+    var inv = (gsum / n < 110 && gh * 3 < gl * 2) || (opt && opt.invert === true);
+    if (opt && opt.invert === false) inv = false;
+    if (inv) for (i = 0; i < n; i++) gray[i] = 255 - gray[i];
     /* Lokale drempel (Bradley): haalt schaduw, ongelijk licht en korrel weg, zoals een documentscanner. */
     var ii = new Uint32Array((w + 1) * (h + 1)), W1 = w + 1, dark = new Uint32Array(h);
     for (y = 0; y < h; y++) {
@@ -657,7 +769,7 @@
       }
     }
     g.putImageData(im, 0, 0);
-    c.__dark = dark;
+    c.__dark = dark; c.__inv = inv;
     return c;
   }
 
@@ -705,12 +817,12 @@
   }
 
   /* Tekst die groot in beeld staat hoeft niet op volle grootte gelezen te worden: schaal naar ca. 26 px regelafstand (getest: tot 23 px geen verlies). */
-  function prepAuto(src, sw, sh, crop, maxSide) {
-    var c = prep(src, sw, sh, crop, maxSide), p = linePitch(c.__dark);
+  function prepAuto(src, sw, sh, crop, maxSide, opt) {
+    var c = prep(src, sw, sh, crop, maxSide, opt), p = linePitch(c.__dark);
     c.__pitch = p;
     if (p && p > 30) {
       var f = Math.max(0.55, 26 / p);   /* hoogstens 45% kleiner: de meting kan ernaast zitten */
-      var c2 = prep(src, sw, sh, crop, Math.max(560, Math.round(Math.max(c.width, c.height) * f)));
+      var c2 = prep(src, sw, sh, crop, Math.max(560, Math.round(Math.max(c.width, c.height) * f)), { invert: c.__inv });
       c2.__pitch = p; c2.__scaled = true;
       return c2;
     }
@@ -799,6 +911,12 @@
     ".osc-bar>*{min-width:0}" +
     ".osc-pick{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(29,43,51,.12);background:var(--surface,#fff);color:var(--ink,#1d2b33);border-radius:999px;padding:10px 8px;font:600 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}" +
     ".osc-pick svg{color:var(--terracotta,#29546C)}.osc-pick:active{background:var(--paper-deep,#eaeef0)}" +
+    ".osc-linkbox{display:flex;flex-direction:column;gap:8px;width:100%;flex:none;padding:6px 20px 0;box-sizing:border-box}" +
+    ".osc-linkbar{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;height:48px;padding:0 5px 0 16px;border:1px solid rgba(29,43,51,.15);border-radius:999px;background:var(--surface,#fff);color:var(--ink-soft,#29546C)}" +
+    ".osc-linkbar:focus-within{border-color:rgba(41,84,108,.5);box-shadow:0 0 0 3px rgba(41,84,108,.18)}" +
+    ".osc-linkic{flex:none;display:flex}.osc-linkic svg{width:18px;height:18px}" +
+    ".osc-linkin{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0;font:600 16px Inter,sans-serif;color:var(--ink,#1d2b33)}.osc-linkin::placeholder{color:var(--ink-soft,#29546C);font-weight:600;opacity:.85}" +
+    ".osc-linkgo{flex:none;height:38px;border:0;border-radius:999px;background:var(--terracotta,#29546C);color:#fff;font:600 14px Inter,sans-serif;padding:0 20px;cursor:pointer}.osc-linkgo[hidden]{display:none}.osc-linkgo:active{background:var(--terracotta-deep,#2c4757)}" +
     ".osc-pick input{display:none}" +
     ".osc-bar .osc-shot{flex:none;min-width:68px;width:68px;height:68px;border-radius:999px;border:4px solid var(--am);background:var(--surface,#fff);padding:0;cursor:pointer;position:relative;box-shadow:0 8px 20px rgba(232,163,61,.4)}" +
     ".osc-shot::after{content:'';position:absolute;inset:5px;border-radius:999px;background:var(--am);transition:transform .15s}" +
@@ -875,10 +993,13 @@
     ".osc-sp .osc-pick{justify-self:end;margin-left:auto}.osc-retry:not([hidden])+.osc-take{display:none}" +
     "@media (max-height:700px) and (orientation:portrait){.osc-bar .osc-shot{width:64px;height:64px;min-width:64px}.osc-bar{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}.osc-multi{max-height:220px}.osc-top h2{font-size:20px}}" +
     "@media (orientation:landscape) and (max-height:500px){.osc-frame{border-radius:20px;width:auto}.osc-bar .osc-shot{width:56px;height:56px;min-width:56px}.osc-bar{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)}.osc-multi{max-width:300px;align-self:center;max-height:240px}.osc-top h2{font-size:20px}}" +
-    ".osc-import-only .osc-shot,.osc-import-only .osc-take{display:none!important}.osc-import-only .osc-bar{grid-template-columns:1fr}.osc-import-only .osc-pick{width:100%}.osc-import-only .osc-tips{display:none}.osc-import-only .osc-frame{min-height:150px}" +
-    "@media (max-width:350px){.osc-tip .osc-o{display:none}}";
+    ".osc-import-only .osc-shot,.osc-import-only .osc-take{display:none!important}.osc-import-only .osc-bar{grid-template-columns:1fr}.osc-import-only .osc-pick{width:100%}.osc-import-only .osc-bar .osc-pick{box-sizing:border-box;height:48px;justify-content:flex-start;gap:8px;padding:0 16px;border:1px solid rgba(29,43,51,.15);color:var(--ink-soft,#29546C);font:600 16px Inter,sans-serif}.osc-import-only .osc-bar .osc-pick svg{width:18px;height:18px;color:var(--ink-soft,#29546C)}.osc-import-only .osc-bar{padding-left:20px;padding-right:20px}.osc-root:has(.osc-retry:not([hidden])) .osc-linkbox{display:none}.osc-import-only:has(.osc-retry:not([hidden])) .osc-bar>.osc-pick{display:none}.osc-import-only:has(.osc-retry:not([hidden])) .osc-sp{justify-content:center}.osc-import-only .osc-tips{display:none}.osc-import-only .osc-frame{flex:none;height:min(340px,46vh);min-height:300px}.osc-empty>*{flex:none}.osc-empty{gap:10px;padding:20px}" +
+    "@media (max-width:350px){.osc-tip .osc-o{display:none}}" +
+    /* Meerdere verzen: de camera of het kiesvlak maakt plaats en de hele pagina scrolt (geen scrollvak in een scrollvak), zodat elk vers bereikbaar is. */
+    "@media not all and (orientation:landscape) and (max-height:500px){.osc-root.osc-has-multi{overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.osc-root.osc-has-multi .osc-frame,.osc-root.osc-has-multi .osc-status,.osc-root.osc-has-multi .osc-intro{display:none}.osc-root.osc-has-multi .osc-main{flex:none;min-height:0;overflow:visible;padding-top:8px}.osc-root.osc-has-multi .osc-below{flex:none;min-height:0;max-height:none}.osc-root.osc-has-multi .osc-multi{flex:none;max-height:none}.osc-root.osc-has-multi .osc-ml{flex:none;overflow:visible}.osc-root.osc-has-multi .osc-linkbox,.osc-root.osc-has-multi .osc-bar{flex:none}}";
 
   var ICON = {
+    link: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
     back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>',
     cam: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
     image: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z"/><path d="M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M4 16l5-5 4 4 3-3 4 4"/></svg>',
@@ -933,9 +1054,9 @@
     root.setAttribute("aria-label", L("Bijbel scannen", "Scan the Bible"));
     root.innerHTML =
       '<div class="osc-top"><button type="button" class="osc-x" aria-label="' + L("Terug", "Back") + '">' + ICON.back + '</button><h2>' + L("Bijbel scannen", "Scan the Bible") + '</h2></div>' +
-      '<div class="osc-intro"><span class="osc-tile am">' + ICON.scanS + '</span><p class="osc-hint">' + L(importOnly ? "Kies of plak een foto van een stukje uit de Bijbel. Wij zoeken het vers op." : "Richt de camera op een stukje uit de Bijbel. Wij zoeken het vers op.", importOnly ? "Choose or paste a photo of a Bible passage. We find the verse." : "Point the camera at a part of the Bible. We find the verse.") + '</p></div>' +
+      '<div class="osc-intro"><span class="osc-tile am">' + ICON.scanS + '</span><p class="osc-hint">' + L(importOnly ? "Kies of plak een foto, quote, video (kort), pdf, tekst of link. Wij zoeken de verzen op." : "Richt de camera op een stukje uit de Bijbel. Wij zoeken het vers op.", importOnly ? "Choose or paste a photo, quote, short video, PDF, text or link. We find the verses." : "Point the camera at a part of the Bible. We find the verse.") + '</p></div>' +
       '<div class="osc-main"><div class="osc-frame osc-idle"><video playsinline muted autoplay></video><canvas class="osc-still" hidden></canvas>' +
-      '<div class="osc-empty"><span class="osc-ei"><i class="osc-o b"></i><i class="osc-o y"></i><i class="osc-o g"></i><span class="osc-es">' + ICON.scan + '</span></span><span class="osc-et">' + L(importOnly ? "Kies een foto\u2026" : "Camera starten\u2026", importOnly ? "Choose a photo\u2026" : "Starting camera\u2026") + '</span><span class="osc-eh" hidden></span><button type="button" class="osc-er" hidden>' + L("Opnieuw proberen", "Try again") + '</button><button type="button" class="osc-eb"' + (importOnly ? "" : " hidden") + '>' + L("Foto kiezen", "Choose photo") + '</button></div>' +
+      '<div class="osc-empty"><span class="osc-ei"><i class="osc-o b"></i><i class="osc-o y"></i><i class="osc-o g"></i><span class="osc-es">' + ICON.scan + '</span></span><span class="osc-et">' + L(importOnly ? "Kies een foto\u2026" : "Camera starten\u2026", importOnly ? "Choose a photo\u2026" : "Starting camera\u2026") + '</span><span class="osc-eh" hidden></span><button type="button" class="osc-er" hidden>' + L("Opnieuw proberen", "Try again") + '</button><button type="button" class="osc-eb"' + (importOnly ? "" : " hidden") + '>' + L("Bestand kiezen", "Choose file") + '</button></div>' +
       '<i class="osc-c tl"></i><i class="osc-c tr"></i><i class="osc-c bl"></i><i class="osc-c br"></i><div class="osc-line"></div>' +
       '</div>' +
       '<div class="osc-status"><span class="osc-dot"></span><span class="osc-st"></span></div>' +
@@ -950,7 +1071,8 @@
       '<button type="button" class="osc-go">' + L("Openen", "Open") + '</button></div>' +
       '<div class="osc-multi" hidden><div class="osc-mh"><span class="osc-ok osc-okm">' + ICON.check + '</span><span class="osc-mt"></span></div><div class="osc-bulk" hidden></div><div class="osc-ml"></div></div>' +
       '<div class="osc-msg" hidden></div></div></div>' +
-      '<div class="osc-bar"><label class="osc-pick" aria-label="' + L("Foto kiezen", "Choose photo") + '">' + ICON.image + '<span>' + L("Foto kiezen", "Choose photo") + '</span><input type="file" accept="image/*"></label>' +
+      '<div class="osc-linkbox"><form class="osc-linkbar" novalidate><span class="osc-linkic">' + ICON.link + '</span><input type="text" class="osc-linkin" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + L("Link plakken of typen", "Paste or type a link") + '" aria-label="' + L("Link", "Link") + '"><button type="submit" class="osc-linkgo" hidden>' + L("Lezen", "Read") + '</button></form></div>' +
+      '<div class="osc-bar"><label class="osc-pick" aria-label="' + L("Bestand kiezen", "Choose file") + '">' + ICON.image + '<span>' + L("Bestand kiezen", "Choose file") + '</span><input type="file"></label>' +
       '<button type="button" class="osc-shot" aria-label="' + L("Foto maken", "Take photo") + '"></button>' +
       '<div class="osc-sp"><button type="button" class="osc-retry" hidden>' + L("Opnieuw", "Retry") + '</button><label class="osc-pick osc-take" aria-label="' + L("Foto maken met de camera-app", "Take a photo with the camera app") + '">' + ICON.cam + '<span>' + L("Foto maken", "Take photo") + '</span><input type="file" accept="image/*" capture="environment"></label></div></div>';
     document.body.appendChild(root);
@@ -960,7 +1082,7 @@
       card = $(".osc-card"), multiEl = $(".osc-multi"), tips = $(".osc-tips"), msg = $(".osc-msg"), retry = $(".osc-retry"), pips = root.querySelectorAll(".osc-pips i");
 
     S = { root: root, stream: null, closed: false, busy: false, frozen: false, timer: 0, last: null, stable: 0, prefer: "sv", reduced: false };
-    try { var dv = localStorage.getItem("bible-default-version"); if (dv && VERS.some(function (v) { return v.key === dv; })) S.prefer = dv; } catch (e) {}
+    try { var dv = localStorage.getItem("bible-default-version"); if (dv && VERS.some(function (v) { return v.key === dv; })) S.prefer = dv; else if (isEn()) S.prefer = "kjv"; } catch (e) {}
     var me = S;
 
     function status(t) { stEl.textContent = t; }
@@ -969,6 +1091,7 @@
     var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(setH) : null;
     ro && ro.observe(frame);
 
+    var onPaste = null, onKey = null;
     function close() {
       if (me.closed) return; me.closed = true;
       clearTimeout(me.timer);
@@ -976,6 +1099,8 @@
       ro && ro.disconnect();
       document.removeEventListener("visibilitychange", vis);
       window.removeEventListener("pagehide", suspendCam);
+      if (onPaste) document.removeEventListener("paste", onPaste, true);
+      if (onKey) document.removeEventListener("keydown", onKey, true);
       root.remove(); if (S === me) S = null;
     }
     /* Open één deel (de lezer toont een bereik binnen één hoofdstuk). */
@@ -1018,15 +1143,16 @@
     };
     /* Snel bewaren of markeren zonder de Bijbel te openen (alleen als de app dat kan: favorieten alleen ingelogd). */
     function Q() { return W.__onkQuick || null; }
-    function qOk(r) { return !!(r && r.verseStart && !isMulti(r) && Q()); }
-    function qSeg(r) { return segments(r)[0]; }
+    function qOk(r) { return !!(r && !isMulti(r) && Q()); }
+    /* Een heel hoofdstuk (geen vers genoemd) is vers 1 tot en met het laatste vers. */
+    function qSeg(r) { if (!r.verseStart) { var n = r.counts && r.counts[r.chapter - 1]; return { chapter: r.chapter, vs: 1, ve: n || 1 }; } return segments(r)[0]; }
     function qState(r) {
       var q = Q(), sg = qSeg(r);
-      return { fav: !!(q && q.signedIn && q.isFav(r.code, sg.chapter, sg.vs, sg.ve)), hl: !!(q && q.isHl(r.version, r.code, sg.chapter, sg.vs, sg.ve)) };
+      return { fav: !!(q && q.signedIn && (r.verseStart ? q.isFav(r.code, sg.chapter, sg.vs, sg.ve) : (q.isFavC && q.isFavC(r.code, r.chapter)))), hl: !!(q && q.isHl(r.version, r.code, sg.chapter, sg.vs, sg.ve)) };
     }
     function qAct(r, a, want) {
       var q = Q(), sg = qSeg(r); if (!q || !qOk(r)) return;
-      if (a === "fav") { if (!q.signedIn) return; var cur = q.isFav(r.code, sg.chapter, sg.vs, sg.ve); if (want === undefined || want !== cur) q.fav(r.code, sg.chapter, sg.vs, sg.ve, refLabel(r)); }
+      if (a === "fav") { if (!q.signedIn) return; if (!r.verseStart) { if (!q.isFavC) return; var cc = q.isFavC(r.code, r.chapter); if (want === undefined || want !== cc) q.favC(r.code, r.chapter, refLabel(r)); return; } var cur = q.isFav(r.code, sg.chapter, sg.vs, sg.ve); if (want === undefined || want !== cur) q.fav(r.code, sg.chapter, sg.vs, sg.ve, refLabel(r)); }
       else q.hl(r.version, r.code, sg.chapter, sg.vs, sg.ve, want === undefined ? !qState(r).hl : want);
     }
     function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
@@ -1115,15 +1241,25 @@
     /* Betekenis-vangnet: alleen na een handmatige foto of bij stil gehouden camera, en nooit meer dan 40 keer per dag per bezoeker. */
     var SEMURL = "https://bijbel-ai.bijbel-ai-worker.workers.dev", semIdx = null;
     function semLimit() { try { var k = "onk-scan-sem-" + new Date().toISOString().slice(0, 10), n = +localStorage.getItem(k) || 0; if (n >= 40) return false; localStorage.setItem(k, String(n + 1)); } catch (e) {} return true; }
+    /* Een vers dat via betekenis gevonden is (andere taal: Duits, Frans, Spaans...) wordt getoond in de vertaling van de gebruiker
+       (de standaardvertaling van het account, anders Statenvertaling of KJV naar de taal van de site), nooit in de taal van het papier. */
+    function inPreferred(r) {
+      var ixp = loaded.filter(function (x) { return x.ver.key === me.prefer; })[0];
+      if (!ixp || r.version === ixp.ver.key) return r;
+      var bi = -1; ixp.books.forEach(function (b, i) { if (b.code === r.code) bi = i; });
+      if (bi < 0 || r.chapter > ixp.books[bi].ch.length) return r;
+      var n = ixp.books[bi].ch[r.chapter - 1], vs = Math.min(r.verseStart || 1, n), ve = Math.min(r.verseEnd || vs, n);
+      var o = pack(ixp, bi, r.chapter, vs, ve, r.how, r.score); return o;
+    }
     function semantic(text) {
       var svx = loaded.filter(function (x) { return x.ver.key === "sv"; })[0];
       var q = String(text || "").replace(/\s+/g, " ").trim();
-      if (!svx || tok(q).length < 5 || !semLimit()) return Promise.resolve(null);
+      if (!svx || tok(q).length < 3 || !semLimit()) return Promise.resolve(null);
       var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
       var pv = fetch(SEMURL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: q.slice(0, 200) }), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { if (!r.ok) throw new Error("sem " + r.status); return r.json(); });
       var pi = semIdx || (semIdx = fetch(ROOT + "vragen/index/cf-sv.bin").then(function (r) { if (!r.ok) throw new Error("index"); return r.arrayBuffer(); }).then(function (b) { return new Int8Array(b); }).catch(function (e) { semIdx = null; throw e; }));
-      return Promise.all([pv, pi]).then(function (a) { clearTimeout(tm); if (!(a[0].v && a[0].v.length === 256)) return null; var sp = semPick(a[0].v, a[1], svx, q); return sp ? [sp].concat(sp.alts || []) : null; }, function () { clearTimeout(tm); return null; });
+      return Promise.all([pv, pi]).then(function (a) { clearTimeout(tm); if (!(a[0].v && a[0].v.length === 256)) return null; var sp = semPick(a[0].v, a[1], svx, q); return sp ? [sp].concat(sp.alts || []).map(inPreferred) : null; }, function () { clearTimeout(tm); return null; });
     }
 
     /* Tekst -> resultaat. */
@@ -1157,11 +1293,36 @@
           status(L("Kies hieronder een deel om te openen", "Choose a part below to open"));
         }
         /* Over meerdere hoofdstukken: niet zelf openen, want de lezer toont maar één hoofdstuk tegelijk; de gebruiker kiest een deel. */
-        if (r && !me.editing && !isMulti(r) && (manual || me.stable >= 2)) me.openT = setTimeout(function () { if (!me.closed && !me.editing) openVerse(me.cur || r); }, manual ? 250 : 450);
+        /* Niet meer zelf openen: het resultaat blijft op de scanpagina staan, de gebruiker opent het vers met de knop. */
+        if (r && !me.editing && !isMulti(r) && (manual || me.stable >= 2)) {
+          me.frozen = true; clearTimeout(me.timer); retry.hidden = false;
+          if (!me.logged) { try { var sg2 = segments(r)[0]; me.logged = true; logScan(r.code, sg2.chapter, sg2.vs, sg2.ve); } catch (e) {} }
+          status(L("Gevonden. Tik op openen om het vers te lezen.", "Found. Tap open to read the verse."));
+        }
         return r;
       });
     }
 
+    /* Niets gevonden na het verkleinen: kleine tekst (een bronvermelding onder een quote) kan daarbij verloren gaan. Lees dan nog
+       eens op volle grootte, in dezelfde polariteit, en zoek in beide teksten samen. */
+    function retryFull(c, src, sw, sh, crop, maxSide, t1, manual, steady) {
+      if (me.closed) return null;
+      /* Volle grootte in dezelfde polariteit (alleen als er verkleind was), daarna de omgekeerde polariteit (donkere kaart op een
+         lichte pagina, of andersom): de eerste keuze is op het gemiddelde van het hele beeld gebaseerd. */
+      var steps = [];
+      if (c.__scaled) steps.push(!!c.__inv);
+      steps.push(!c.__inv);
+      var acc = t1;
+      function next(k) {
+        if (k >= steps.length || me.closed) return null;
+        var c2 = prep(src, sw, sh, crop, maxSide, { invert: steps[k] });
+        return readCanvas(c2).then(function (t2) {
+          acc += "\n" + t2;
+          return process(acc, manual, steady).then(function (r) { return r || next(k + 1); });
+        });
+      }
+      return next(0);
+    }
     /* Lees een beeld; klopt het taalmodel niet (Engelse tekst met het Nederlandse model of andersom), lees opnieuw. */
     function readCanvas(c) {
       return recognize(c, me.lang).then(function (t) {
@@ -1222,7 +1383,7 @@
       readCanvas(c).then(function (t) {
         W.__onkScan._ms = Date.now() - t0; W.__onkScan._pitch = c.__pitch;
         var steady = sigDiff(s0, sig(video, video.videoWidth, video.videoHeight, cropFor(video.videoWidth, video.videoHeight))) < 12;
-        return process(t, false, steady).then(function (r) { me.noHit = r ? null : s0; return r; });
+        return process(t, false, steady).then(function (r) { return r || retryFull(c, video, vw, vh, cropFor(vw, vh), 1280, t, false, steady); }).then(function (r) { me.noHit = r ? null : s0; return r; });
       }).catch(function () {
         status(L("Scannen lukt niet. Kies een foto.", "Scanning failed. Choose a photo."));
       }).then(function () {
@@ -1242,7 +1403,7 @@
       var c = prepAuto(src, sw, sh, crop, 1600);
       me.langSwitched = false;
       var wait = function () { return me.busy ? new Promise(function (r) { setTimeout(r, 200); }).then(wait) : 0; };
-      Promise.resolve(wait()).then(function () { me.busy = true; return readCanvas(c); }).then(function (t) { return process(t, true, false); }).then(function (r) {
+      Promise.resolve(wait()).then(function () { me.busy = true; return readCanvas(c); }).then(function (t) { return process(t, true, false).then(function (r) { return r || retryFull(c, src, sw, sh, crop, 1600, t, true, false); }); }).then(function (r) {
         status(me.multi && me.multi.length > 1 && !multiEl.hidden ? L("Kies een vers om te openen", "Choose a verse to open") : isMulti(r) ? L("Kies hieronder een deel om te openen", "Choose a part below to open") : r ? L("Gevonden", "Found") : L("Niets herkend", "Nothing recognised"));
         if (!r) showMsg(L("Geen vers herkend. Kom dichterbij, zorg voor licht en houd de tekst recht in beeld.", "No verse recognised. Move closer, add light and keep the text straight."));
       }).catch(function () {
@@ -1287,20 +1448,298 @@
       im.onerror = function () { showMsg(L("Deze foto kan niet worden gelezen.", "This photo cannot be read.")); URL.revokeObjectURL(url); };
       im.src = url;
     };
+
+    /* ---------- Elk bestand: foto, video (kort), pdf, tekst ---------- */
+    function mergeInto(list, add) { add.forEach(function (r) { if (!list.some(function (x) { return near(x, r); })) list.push(r); }); }
+    function finishMany(all, what) {
+      all = all.slice(0, 60);
+      me.multi = null; me.last = all[0] || null;
+      if (!all.length) { status(L("Niets herkend", "Nothing recognised")); showMsg(L("Geen verzen herkend in " + what + ".", "No verses recognised in " + what + ".")); return; }
+      W.__onkScan._last = { text: "", result: all[0], all: all };
+      me.frozen = true; clearTimeout(me.timer); retry.hidden = false;
+      if (all.length > 1) { showMulti(all); status(L(all.length + " verzen gevonden. Kies er een.", all.length + " verses found. Choose one.")); }
+      else { showResult(all[0]); status(L("Gevonden. Tik op openen om het vers te lezen.", "Found. Tap open to read the verse.")); }
+      if (!me.logged) { try { var sg = segments(all[0])[0]; me.logged = true; logScan(all[0].code, sg.chapter, sg.vs, sg.ve); } catch (e) {} }
+    }
+    function showStill(src, sw, sh) {
+      still.width = sw; still.height = sh; still.getContext("2d").drawImage(src, 0, 0, sw, sh);
+      still.hidden = false; frame.classList.remove("osc-idle");
+    }
+    /* Eén beeld (frame of pagina): lees het, zoek verzen; vindt het niets, lees dan nog eens op volle grootte. */
+    function readOne(src, sw, sh, crop, maxSide) {
+      var c = prepAuto(src, sw, sh, crop, maxSide);
+      return readCanvas(c).then(function (t) {
+        var r = decideMany(t, loaded, me.prefer);
+        if (r.length || !c.__scaled) return r;
+        var c2 = prep(src, sw, sh, crop, maxSide, { invert: !!c.__inv });
+        return readCanvas(c2).then(function (t2) { return decideMany(t + "\n" + t2, loaded, me.prefer); });
+      });
+    }
+    function waitIdle() { return me.busy ? new Promise(function (r) { setTimeout(r, 200); }).then(waitIdle) : 0; }
+    function beginFile() { me.frozen = true; clearTimeout(me.timer); me.langSwitched = false; me.logged = false; me.noHit = null; retry.hidden = false; }
+    function processVideo(f) {
+      beginFile(); status(L("Video laden…", "Loading video…"));
+      var url = URL.createObjectURL(f), v = document.createElement("video"), all = [];
+      v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+      function seek(t) { return new Promise(function (res) { var done = false, to = setTimeout(fin, 3000); function fin() { if (done) return; done = true; clearTimeout(to); v.removeEventListener("seeked", fin); res(); } v.addEventListener("seeked", fin); v.currentTime = t; }); }
+      new Promise(function (res, rej) { v.onloadeddata = res; v.onerror = rej; })
+        .then(function () { return Promise.all([waitIdle(), loadAll()]); })
+        .then(function () {
+          me.busy = true;
+          var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 1, n = Math.min(30, Math.max(2, Math.ceil(d / (d > 20 ? 2 : 0.8)))), i = 0, lastSig = null;
+          function step() {
+            if (me.closed || i >= n) return null;
+            var k = i++;
+            return seek(Math.min(d - 0.05, (k + 0.5) * d / n)).then(function () {
+              var vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null;
+              if (k === 0) showStill(v, vw, vh);
+              var sg = sig(v, vw, vh, null);
+              if (lastSig && sigDiff(lastSig, sg) < 3) return null; /* bijna gelijk aan het vorige beeld */
+              lastSig = sg;
+              status(L("Beeld " + (k + 1) + " van " + n + " lezen…", "Reading frame " + (k + 1) + " of " + n + "…"));
+              return readOne(v, vw, vh, null, 1280).then(function (r) { mergeInto(all, r); });
+            }).then(step);
+          }
+          return step();
+        })
+        .then(function () { finishMany(all, L("deze video", "this video")); })
+        .catch(function () { showMsg(L("Deze video kan niet worden gelezen.", "This video cannot be read.")); })
+        .then(function () { me.busy = false; URL.revokeObjectURL(url); });
+    }
+    function processPdf(f) {
+      beginFile(); status(L("PDF laden…", "Loading PDF…"));
+      var all = [], pdfDoc = null, lib = null;
+      Promise.all([waitIdle(), loadAll(), (W.pdfjsLib ? Promise.resolve() : loadScript(ROOT + "scan/pdf/pdf.min.js"))])
+        .then(function () {
+          me.busy = true; lib = W.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = ROOT + "scan/pdf/pdf.worker.min.js";
+          return f.arrayBuffer();
+        })
+        .then(function (buf) { return lib.getDocument({ data: buf }).promise; })
+        .then(function (doc) {
+          pdfDoc = doc; var n = Math.min(doc.numPages, 30), i = 1, ocrLeft = 8;
+          function step() {
+            if (me.closed || i > n) return null;
+            var pn = i++;
+            status(L("Pagina " + pn + " van " + n + "…", "Page " + pn + " of " + n + "…"));
+            return doc.getPage(pn).then(function (page) {
+              return page.getTextContent().then(function (tc) {
+                var txt = tc.items.map(function (it) { return it.str + (it.hasEOL ? "\n" : " "); }).join("");
+                if (tok(txt).length >= 5) { mergeInto(all, decideMany(txt, loaded, me.prefer)); return null; }
+                if (ocrLeft-- <= 0) return null;   /* gescande pagina: lezen met OCR, hoogstens 8 pagina's */
+                var vp0 = page.getViewport({ scale: 1 }), sc = Math.min(2.5, 1600 / Math.max(vp0.width, vp0.height)), vp = page.getViewport({ scale: sc });
+                var cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+                return page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise.then(function () {
+                  if (pn === 1) showStill(cv, cv.width, cv.height);
+                  return readOne(cv, cv.width, cv.height, null, 1600).then(function (r) { mergeInto(all, r); });
+                });
+              });
+            }).then(step);
+          }
+          return step();
+        })
+        .then(function () { finishMany(all, L("deze pdf", "this PDF")); })
+        .catch(function () { showMsg(L("Deze pdf kan niet worden gelezen.", "This PDF cannot be read.")); })
+        .then(function () { me.busy = false; try { pdfDoc && pdfDoc.destroy(); } catch (e) {} });
+    }
+    function processText(f) {
+      beginFile(); status(L("Tekst lezen…", "Reading text…"));
+      Promise.all([waitIdle(), loadAll(), f.text()]).then(function (a) {
+        var t = String(a[2] || ""); if (/\.html?$/i.test(f.name) || /html/.test(f.type)) t = t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, "\n");
+        t = t.replace(/\{\\[^}]*\}|\\[a-z]+-?\d* ?/gi, " ");   /* rtf-codes */
+        var r = decideMany(t.slice(0, 400000), loaded, me.prefer);
+        finishMany(r, L("dit bestand", "this file"));
+      }).catch(function () { showMsg(L("Dit bestand kan niet worden gelezen.", "This file cannot be read.")); });
+    }
+    /* Link plakken: de Worker haalt de pagina op (de browser mag dat zelf niet, CORS) en geeft tekst, een pdf of een afbeelding terug. */
+    var URLRE = /^\s*((?:https?:\/\/|www\.)[^\s<>"]+\.[^\s<>"]+)\s*$/i;
+    function asUrl(t) { var m = URLRE.exec(String(t || "")); if (!m) return null; var u = m[1]; if (!/^https?:/i.test(u)) u = "https://" + u; return u.replace(/^http:/i, "https:"); }
+    /* Google Docs, Slides, Sheets en Drive-bestanden: de gewone link is een inlogpagina; de exportlink geeft tekst of het bestand
+       (werkt als het bestand is gedeeld met "iedereen met de link"). */
+    function googleExport(u) {
+      var m;
+      if ((m = /^https:\/\/docs\.google\.com\/document\/d\/([\w-]+)/.exec(u))) return "https://docs.google.com/document/d/" + m[1] + "/export?format=txt";
+      if ((m = /^https:\/\/docs\.google\.com\/presentation\/d\/([\w-]+)/.exec(u))) return "https://docs.google.com/presentation/d/" + m[1] + "/export/txt";
+      if ((m = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/.exec(u))) return "https://docs.google.com/spreadsheets/d/" + m[1] + "/export?format=csv";
+      if ((m = /^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?[^#]*id=)([\w-]+)/.exec(u))) return "https://drive.google.com/uc?export=download&id=" + m[1];
+      return u;
+    }
+    function googlePrivMsg() { return L("Google vraagt hier een login. Dit bestand is dus niet gedeeld met \"iedereen met de link\" (of je hebt een ander account gebruikt). Deel het zo, of download het als pdf en kies die pdf hier.", "Google asks for a login here, so this file is not shared with \"anyone with the link\" (or you used another account). Share it that way, or download it as a PDF and choose that PDF here."); }
+    function vidsMsg() { return L("Google Vids kan ik niet lezen, ook niet als het gedeeld is: de pagina bouwt alles met JavaScript en bevat geen tekst. Download de video (Bestand, Downloaden, MP4-video) en kies die hier, dan lees ik de beelden. Of exporteer de tekst als pdf.", "I cannot read Google Vids, even when shared: the page builds everything with JavaScript and holds no text. Download the video (File, Download, MP4 video) and choose it here, then I read the frames. Or export the text as PDF."); }
+    function isGoogle(u) { return /^https:\/\/(docs|drive)\.google\.com\//.test(u); }
+    /* Een webpagina heeft naast het hoofdvers vaak een "willekeurige tekst", "populair" of een zijbalk met andere verzen. Staat een vers 3 keer of vaker
+       in de pagina (vaak in meerdere vertalingen) en de rest hooguit 1 keer, dan is dat het hoofdvers en laten we de losse verzen weg. */
+    function mainOnly(t, all) {
+      try {
+        if (!all || all.length < 2) return all;
+        var cnt = {}, best = null, bc = 0;
+        refsFromText(t, loaded).forEach(function (r) { if (!r.vs) return; var k = r.bi + ":" + r.chapter + ":" + r.vs; cnt[k] = (cnt[k] || 0) + 1; });
+        Object.keys(cnt).forEach(function (k) { if (cnt[k] > bc) { bc = cnt[k]; best = k; } });
+        if (bc < 3) return all;
+        var others = Object.keys(cnt).filter(function (k) { return k !== best && cnt[k] >= bc - 1; });
+        if (others.length) return all;
+        var pt = best.split(":"), code = loaded[0].books[+pt[0]].code;
+        var keep = all.filter(function (o) { return o.code === code && o.chapter === +pt[1] && o.verseStart === +pt[2]; });
+        return keep.length ? keep : all;
+      } catch (e) { return all; }
+    }
+    function processLink(u0) {
+      var u = googleExport(u0), google = isGoogle(u0);
+      beginFile();
+      if (/^https:\/\/docs\.google\.com\/videos\//.test(u0)) { showMsg(vidsMsg()); status(L("Niets herkend", "Nothing recognised")); return; } status(L("Link lezen\u2026", "Reading link\u2026"));
+      var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+      Promise.all([waitIdle(), loadAll()]).then(function () {
+        return fetch(SEMURL + "/lees", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ u: u }), signal: ctl ? ctl.signal : undefined });
+      }).then(function (r) {
+        clearTimeout(tm);
+        if (r.status === 429) { showMsg(L("Te veel links gelezen. Probeer het later opnieuw of kies een bestand.", "Too many links read. Try again later or choose a file.")); return null; }
+        if (r.status === 400) { showMsg(L("Deze link kan niet gelezen worden. Alleen openbare https-links.", "This link cannot be read. Public https links only.")); return null; }
+        if (!r.ok && google) { return r.json().then(function (j) { showMsg(j && j.error === "login" ? googlePrivMsg() : L("Google gaf dit bestand niet vrij. Download het als pdf en kies die pdf hier.", "Google did not release this file. Download it as a PDF and choose that PDF here.")); status(L("Niets herkend", "Nothing recognised")); return null; }, function () { showMsg(L("Google gaf dit bestand niet vrij. Download het als pdf en kies die pdf hier.", "Google did not release this file. Download it as a PDF and choose that PDF here.")); return null; }); }
+        if (!r.ok) { showMsg(L("De link kon niet worden geopend. Staat hij achter een login of blokkeert de site dit? Kies dan een bestand.", "The link could not be opened. Is it behind a login, or does the site block this? Choose a file instead.")); return null; }
+        var ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (ct.indexOf("application/pdf") >= 0) return r.blob().then(function (b) { processPdf(new File([b], "link.pdf", { type: "application/pdf" })); return null; });
+        if (ct.indexOf("image/") === 0) return r.blob().then(function (b) { processPhoto(new File([b], "link", { type: ct.split(";")[0] })); return null; });
+        if (ct.indexOf("video/") === 0) return r.blob().then(function (b) { processVideo(new File([b], "link", { type: ct.split(";")[0] })); return null; });
+        return r.json().then(function (j) {
+          var t = String(j.text || ""), all = mainOnly(t.slice(0, 400000), decideMany(t.slice(0, 400000), loaded, me.prefer));
+          if (!all.length && j.kind === "video") { showMsg(j.ondertitels ? L("Geen verzen herkend in deze video.", "No verses recognised in this video.") : L("YouTube gaf de ondertitels nu niet vrij (dat gebeurt soms, probeer het zo nog eens). Lukt het niet: download de video en kies hem als bestand (korte video's tot ongeveer 30 seconden), dan lees ik de beelden.", "YouTube did not release the subtitles this time (it sometimes does that, try again in a moment). If it keeps failing: download the video and choose it as a file (short videos up to about 30 seconds), then I read the frames.")); status(L("Niets herkend", "Nothing recognised")); return null; }
+          if (!all.length && (j.kort || t.length < 300)) { showMsg(L("Deze pagina laadt zijn tekst met JavaScript (zoals Gemini, Instagram of een app) en is daardoor niet te lezen. Kopieer de tekst en plak die, of maak een screenshot.", "This page loads its text with JavaScript (like Gemini, Instagram or an app) so it cannot be read. Copy the text and paste it, or take a screenshot.")); status(L("Niets herkend", "Nothing recognised")); return null; }
+          finishMany(all, L("deze link", "this link"));
+          return null;
+        });
+      }).catch(function () { clearTimeout(tm); showMsg(L("De link kon niet worden gelezen. De leesdienst is niet bereikbaar of je verbinding valt weg. Probeer het later opnieuw, of kies het bestand zelf.", "The link could not be read. The reading service is unreachable or your connection dropped. Try again later, or choose the file itself.")); status(L("Niets herkend", "Nothing recognised")); });
+    }
+    /* Snelkoppelingsbestanden (Google Drive .gslides, .gvid, .gdoc; .url van Windows; .webloc van de Mac): daarin staat alleen een link. */
+    function processShortcut(f) {
+      beginFile();
+      if (!f.size) { showMsg(L("Dit bestand staat alleen in de cloud (het wolkje in Finder) en is nog niet op deze computer. Klik in Finder op het wolkje om het te downloaden, of open het in Google Drive en plak de link.", "This file is only in the cloud (the cloud icon in Finder) and not on this computer yet. Click the cloud icon in Finder to download it, or open it in Google Drive and paste the link.")); status(L("Niets herkend", "Nothing recognised")); return; }
+      if (/\.gvid$/i.test(f.name)) { showMsg(vidsMsg()); status(L("Niets herkend", "Nothing recognised")); return; }
+      f.slice(0, 20000).text().then(function (t) {
+        var u = null, id = null, j = null;
+        try { j = JSON.parse(t); } catch (e) {}
+        if (j) { u = j.url || j.doc_url || null; id = j.doc_id || (j.resource_id && String(j.resource_id).split(":").pop()) || null; }
+        if (!u) { var m = /URL=(\S+)/i.exec(t) || /<string>(https?:[^<]+)<\/string>/i.exec(t) || /(https?:\/\/[^\s"'<>]+)/.exec(t); u = m && m[1]; }
+        if (!u && id) u = "https://drive.google.com/open?id=" + id;
+        var lu = asUrl(u && String(u).replace(/\\u0026/g, "&").replace(/&amp;/g, "&"));
+        if (lu) processLink(lu); else { showMsg(L("In dit snelkoppelingsbestand staat geen link. Een .gvid of .gslides is geen echte video of presentatie, alleen een verwijzing naar Google Drive. Open het in Google Drive en plak de link, of download het echte bestand.", "This shortcut file contains no link. A .gvid or .gslides is not a real video or presentation, only a pointer to Google Drive. Open it in Google Drive and paste the link, or download the real file.")); status(L("Niets herkend", "Nothing recognised")); }
+      }, function () { showMsg(L("Dit bestand kan niet worden gelezen.", "This file cannot be read.")); });
+    }
+    /* Zip-bestanden die tekst bevatten: Word, PowerPoint, Excel, OpenDocument, EPUB. Zonder bibliotheek: de zip zelf lezen en met de browser uitpakken. */
+    function unzipText(f) {
+      return f.arrayBuffer().then(function (buf) {
+        var dv = new DataView(buf), u8 = new Uint8Array(buf), i, eocd = -1;
+        for (i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+        if (eocd < 0) throw new Error("zip");
+        var n = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true), ents = [], td = new TextDecoder();
+        for (i = 0; i < n && off + 46 <= buf.byteLength && dv.getUint32(off, true) === 0x02014b50; i++) {
+          var nl = dv.getUint16(off + 28, true), el = dv.getUint16(off + 30, true), cl = dv.getUint16(off + 32, true);
+          ents.push({ name: td.decode(u8.subarray(off + 46, off + 46 + nl)), method: dv.getUint16(off + 10, true), csize: dv.getUint32(off + 20, true), lho: dv.getUint32(off + 42, true) });
+          off += 46 + nl + el + cl;
+        }
+        var want = ents.filter(function (e) { return /^(word\/(document|footnotes)\.xml|ppt\/(slides\/slide|notesSlides\/notesSlide)\d+\.xml|xl\/sharedStrings\.xml|content\.xml|.*\.(x?html?|xhtml))$/i.test(e.name) && !/^META-INF/.test(e.name); }).slice(0, 80);
+        want.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+        function inflate(e) {
+          var lh = e.lho, l2 = dv.getUint16(lh + 26, true) + dv.getUint16(lh + 28, true), data = u8.subarray(lh + 30 + l2, lh + 30 + l2 + e.csize);
+          if (e.method === 0) return Promise.resolve(td.decode(data));
+          if (e.method !== 8 || typeof DecompressionStream === "undefined") return Promise.resolve("");
+          var ds = new DecompressionStream("deflate-raw");
+          return new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer().then(function (ab) { return td.decode(ab); }, function () { return ""; });
+        }
+        var out = [], total = 0;
+        return want.reduce(function (p, e) {
+          return p.then(function () { if (total > 2000000) return null; return inflate(e).then(function (x) { total += x.length; out.push(x.replace(/<\/(w:p|a:p|text:p|text:h|p|div|h\d|li|row|si)>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#?\w+;/g, " ")); }); });
+        }, Promise.resolve()).then(function () { return out.join("\n"); });
+      });
+    }
+    function processZipDoc(f) {
+      beginFile(); status(L("Bestand lezen…", "Reading file…"));
+      Promise.all([waitIdle(), loadAll(), unzipText(f)]).then(function (a) {
+        if (!a[2] || tok(a[2]).length < 3) throw new Error("leeg");
+        finishMany(decideMany(a[2].slice(0, 400000), loaded, me.prefer), L("dit bestand", "this file"));
+      }).catch(function () { showMsg(L("Dit bestand kan niet worden gelezen. Sla het op als pdf of tekst en kies dat.", "This file cannot be read. Save it as PDF or text and choose that.")); });
+    }
+    /* Elk ander bestand: lijkt het op tekst, lees het als tekst; anders haal de leesbare stukken eruit (oude .doc, onbekende formaten). */
+    function processAnyBinary(f) {
+      beginFile(); status(L("Bestand lezen…", "Reading file…"));
+      f.slice(0, 8000000).arrayBuffer().then(function (buf) {
+        var u8 = new Uint8Array(buf), a = [], run = [], i, text;
+        var head = new TextDecoder("utf-8").decode(u8.subarray(0, Math.min(u8.length, 4000)));
+        var bad = (head.match(/[\u0000-\u0008\u000e-\u001f�]/g) || []).length;
+        if (bad / Math.max(1, head.length) < 0.02) text = new TextDecoder("utf-8").decode(u8);
+        else {
+          for (i = 0; i < u8.length; i++) { var c = u8[i]; if ((c >= 32 && c < 127) || c === 10 || c === 13 || c === 9) run.push(String.fromCharCode(c)); else { if (run.length >= 6) a.push(run.join("")); run = []; } }
+          if (run.length >= 6) a.push(run.join(""));
+          text = a.join("\n");
+          if (tok(text).length < 3) { /* UTF-16 (oude Word-bestanden) */ text = new TextDecoder("utf-16le").decode(u8.subarray(0, u8.length - (u8.length % 2))).replace(/[^ -ɏ\n\r]+/g, "\n"); }
+        }
+        return Promise.all([loadAll(), waitIdle()]).then(function () { finishMany(decideMany(text.slice(0, 400000), loaded, me.prefer), L("dit bestand", "this file")); });
+      }).catch(function () { showMsg(L("Dit bestand kan niet worden gelezen. Kies een foto, video, pdf of tekstbestand.", "This file cannot be read. Choose a photo, video, PDF or text file.")); });
+    }
+    var processFile = function (f) {
+      if (!f) return;
+      var n = (f.name || "").toLowerCase(), t = f.type || "";
+      if (t.indexOf("video/") === 0 || /\.(mp4|mov|m4v|webm|3gp)$/.test(n)) return processVideo(f);
+      if (t === "application/pdf" || /\.pdf$/.test(n)) return processPdf(f);
+      if (t.indexOf("text/") === 0 || /\.(txt|md|html?|json|csv|rtf)$/.test(n)) return processText(f);
+      if (t.indexOf("image/") === 0 || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif|tiff?|svg)$/.test(n)) return processPhoto(f);
+      if (/\.(gvid|gslides|gdoc|gsheet|gform|gdraw|gjam|gsite|url|webloc|desktop)$/.test(n)) return processShortcut(f);
+      if (/\.(docx|dotx|pptx|ppsx|xlsx|odt|odp|ods|epub|zip)$/.test(n)) return processZipDoc(f);
+      return processAnyBinary(f);
+    };
+    root.addEventListener("dragover", function (e) { if (e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0) e.preventDefault(); });
+    root.addEventListener("drop", function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); processFile(f); return; } var u = e.dataTransfer && (e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain")); u = asUrl(String(u || "").split("\n")[0]); if (u) { e.preventDefault(); processLink(u); } });
+    (function () {
+      var row = $(".osc-linkbar"), inp = $(".osc-linkin"), go = $(".osc-linkgo");
+      inp.oninput = function () { go.hidden = !inp.value.trim(); };
+      row.onsubmit = function (e) {
+        e.preventDefault();
+        var u = asUrl(inp.value);
+        if (!u) { inp.setCustomValidity && inp.setCustomValidity(""); showMsg(L("Dat is geen link. Plak een adres dat met https:// begint.", "That is not a link. Paste an address that starts with https://")); return; }
+        inp.blur(); processLink(u);
+      };
+    })();
     var onPhoto = function (e) {
       var f = e.target.files && e.target.files[0]; e.target.value = "";
-      processPhoto(f);
+      processFile(f);
     };
     root.querySelectorAll(".osc-pick input").forEach(function (inp) { inp.onchange = onPhoto; });
-    root.addEventListener("paste", function (e) {
-      var items = e.clipboardData && e.clipboardData.items;
-      if (!items) return;
-      for (var i = 0; i < items.length; i++) {
-        if (items[i].type && items[i].type.indexOf("image/") === 0) {
-          e.preventDefault(); processPhoto(items[i].getAsFile()); return;
-        }
-      }
-    });
+    /* Plakken (Ctrl/Cmd+V): het plak-event komt bij het element met focus of bij de body, niet bij dit scherm. Daarom luisteren op het
+       hele document zolang de scanner open is. Plakt iemand een bestand (foto, pdf, video) of tekst, dan wordt dat gelezen. */
+    function pasteText(t) { t = String(t || ""); var lu = asUrl(t); if (lu) return processLink(lu); if (tok(t).length < 3) return; processText(new File([t], "geplakt.txt", { type: "text/plain" })); }
+    function fromClipboardItems(items) {
+      var i, f, txt = null;
+      for (i = 0; i < items.length; i++) { if (items[i].kind === "file") { f = items[i].getAsFile(); if (f) { processFile(f); return true; } } }
+      for (i = 0; i < items.length; i++) { if (items[i].kind === "string" && items[i].type === "text/plain") { txt = items[i]; } }
+      if (txt) { txt.getAsString(pasteText); return true; }
+      return false;
+    }
+    onPaste = function (e) {
+      if (me.closed) return;
+      var tg = e.target, tn = tg && tg.tagName;
+      if (tn === "INPUT" || tn === "TEXTAREA" || (tg && tg.isContentEditable)) return;   /* in een invulveld gewoon plakken */
+      me.pasted = Date.now();
+      var cd = e.clipboardData; if (!cd) return;
+      var files = cd.files && cd.files.length ? cd.files : null;
+      if (files) { e.preventDefault(); processFile(files[0]); return; }
+      if (cd.items && fromClipboardItems(cd.items)) e.preventDefault();
+    };
+    /* Terugval: als het browser-event niet komt (focus in een iframe of een app-scherm), lees het klembord zelf. */
+    onKey = function (e) {
+      if (me.closed || !(e.ctrlKey || e.metaKey) || String(e.key).toLowerCase() !== "v") return;
+      var tn = e.target && e.target.tagName; if (tn === "INPUT" || tn === "TEXTAREA") return;
+      var t0 = Date.now();
+      setTimeout(function () {
+        if (me.closed || (me.pasted && me.pasted >= t0) || !navigator.clipboard || !navigator.clipboard.read) return;
+        navigator.clipboard.read().then(function (its) {
+          var k, m, pending = null;
+          for (k = 0; k < its.length && !pending; k++) for (m = 0; m < its[k].types.length && !pending; m++) {
+            (function (item, type) { if (type.indexOf("image/") === 0 || type === "application/pdf" || type.indexOf("video/") === 0) pending = item.getType(type).then(function (b) { processFile(new File([b], "geplakt." + (type.split("/")[1] || "bin"), { type: type })); }); })(its[k], its[k].types[m]);
+          }
+          if (!pending && navigator.clipboard.readText) navigator.clipboard.readText().then(pasteText, function () {});
+        }, function () { showMsg(L("Plakken is niet gelukt. Sta plakken toe in de browser, of kies een bestand.", "Pasting failed. Allow pasting in the browser, or choose a file.")); });
+      }, 180);
+    };
+    document.addEventListener("paste", onPaste, true);
+    document.addEventListener("keydown", onKey, true);
     /* Camera starten, tegelijk de scanner en de vertalingen laden. */
     status(L("Scanner laden…", "Loading scanner…"));
     loadAll();
@@ -1378,7 +1817,7 @@
     }
     if (importOnly) {
       frame.classList.add("osc-import-only");
-      $(".osc-eh").textContent = L("Kies een foto of plak een afbeelding (Ctrl/Cmd+V).", "Choose a photo or paste an image (Ctrl/Cmd+V).");
+      $(".osc-eh").textContent = L("Kies een bestand of plak een afbeelding (Ctrl/Cmd+V).", "Choose a file or paste an image (Ctrl/Cmd+V).");
       $(".osc-eh").hidden = false;
       status(L("Kies of plak een foto", "Choose or paste a photo"));
     } else if (isIosStandalone() && !(W.__onkCamKeep && W.__onkCamKeep.stream) && !W.__onkCamP) showPhotoFirst(); else startCamera();

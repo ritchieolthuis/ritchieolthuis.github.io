@@ -3962,3 +3962,5 @@ div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2 button svg{w
   .onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card>:nth-child(3){grid-column:3!important;grid-row:1!important;justify-self:center!important}
   .onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card>button:last-child:not(:nth-of-type(2)){grid-column:3!important;grid-row:2!important;justify-self:center!important;align-self:start!important;margin:0!important;width:100px!important;min-width:0!important;height:40px;padding:0 10px!important;font-size:15px!important}
 }
+
+/*onk-sneltoetsen-pagina*/.onk-keys-page{background:#fff;border:1px solid #e3e8eb;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.06);overflow:hidden}.onk-keys-page .onk-keys>button{display:none}.onk-keys-page .onk-keys-list{padding:14px 20px 18px}
