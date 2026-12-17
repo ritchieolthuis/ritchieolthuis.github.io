@@ -1294,6 +1294,11 @@
       var svx = loaded.filter(function (x) { return x.ver.key === "sv"; })[0];
       var q = String(text || "").replace(/\s+/g, " ").trim();
       if (!svx || tok(q).length < 3 || !semLimit()) return Promise.resolve(null);
+      /* De betekenis-zoekopdracht is alleen voor echte tekst. Een scherm met knoppen en namen (ledenkaart, app, profiel) geeft
+         anders een willekeurig vers (zo werd "Level 12 / Vrienden" ooit Daniel 12): dan niets zoeken. Twee of meer scherm-woorden
+         (vrienden, leden, level, volgen, ...) in de tekst betekent een scherm. */
+      var uiN = (q.toLowerCase().match(/\b(vrienden|vriend|volgen|volgend|volgers|leden|friends|following|followers|members|level|niveau|inloggen|login|profiel|instellingen|settings|gemeenschap|community|berichten|samenkomst|openen|annuleren|opslaan|delen)\b/g) || []).length;
+      if (uiN >= 2) return Promise.resolve(null);
       var ctl = typeof AbortController !== "undefined" ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
       var pv = fetch(SEMURL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: q.slice(0, 200) }), signal: ctl ? ctl.signal : undefined })
         .then(function (r) { if (!r.ok) throw new Error("sem " + r.status); return r.json(); });
