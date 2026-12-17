@@ -1331,20 +1331,20 @@
         if (all.length > 1 && !me.editing) {
           showMulti(all);
           if (manual && !me.logged && r) { try { var sg1 = segments(r)[0]; me.logged = true; logScan(r.code, sg1.chapter, sg1.vs, sg1.ve); } catch (e) {} }
-          if (manual || me.stable >= 2) { me.frozen = true; clearTimeout(me.timer); retry.hidden = false; status(L("Kies een vers om te openen", "Choose a verse to open")); }
+          if (manual || me.stable >= 2) { me.frozen = true; clearTimeout(me.timer); retry.hidden = false; freezeCam(); status(L("Kies een vers om te openen", "Choose a verse to open")); }
           return r;
         }
         showResult(r);
         if (r && manual && !me.logged) { try { var sg0 = segments(r)[0]; me.logged = true; logScan(r.code, sg0.chapter, sg0.vs, sg0.ve); } catch (e) {} }
         /* Meerdere hoofdstukken: stop met doorlezen, de gebruiker kiest een deel (of leest opnieuw). */
         if (r && isMulti(r) && me.stable >= 2 && !me.editing) {
-          me.frozen = true; clearTimeout(me.timer); retry.hidden = false;
+          me.frozen = true; clearTimeout(me.timer); retry.hidden = false; freezeCam();
           status(L("Kies hieronder een deel om te openen", "Choose a part below to open"));
         }
         /* Over meerdere hoofdstukken: niet zelf openen, want de lezer toont maar één hoofdstuk tegelijk; de gebruiker kiest een deel. */
         /* Niet meer zelf openen: het resultaat blijft op de scanpagina staan, de gebruiker opent het vers met de knop. */
         if (r && !me.editing && !isMulti(r) && (manual || me.stable >= 2)) {
-          me.frozen = true; clearTimeout(me.timer); retry.hidden = false;
+          me.frozen = true; clearTimeout(me.timer); retry.hidden = false; freezeCam();
           if (!me.logged) { try { var sg2 = segments(r)[0]; me.logged = true; logScan(r.code, sg2.chapter, sg2.vs, sg2.ve); } catch (e) {} }
           status(L("Gevonden. Tik op openen om het vers te lezen.", "Found. Tap open to read the verse."));
         }
@@ -1465,6 +1465,14 @@
       if (me.camSuspended) { me.camSuspended = false; startCamera(); }
       else if (me.stream) { frame.classList.remove("osc-idle"); schedule(100); }
     }
+    /* Is er iets gevonden (of een bestand gekozen), dan stopt de opname meteen: de camera-indicator gaat uit en het laatste beeld blijft staan.
+       Met "Opnieuw" of door de scanner weer te openen begint het scannen opnieuw (resume en startCamera). */
+    function freezeCam() {
+      if (!me.stream) return;
+      try { if (video.videoWidth && still.hidden) showStill(video, video.videoWidth, video.videoHeight); } catch (e) {}
+      keepCam(me.stream); me.stream = null; me.camSuspended = true;
+      try { video.srcObject = null; } catch (e) {}
+    }
     function suspendCam() {
       if (!me.stream) return;
       stopStream(me.stream); me.stream = null; me.camSuspended = true;
@@ -1505,7 +1513,7 @@
       me.multi = null; me.last = all[0] || null;
       if (!all.length) { status(L("Niets herkend", "Nothing recognised")); showMsg(L("Geen verzen herkend in " + what + ".", "No verses recognised in " + what + ".")); return; }
       W.__onkScan._last = { text: "", result: all[0], all: all };
-      me.frozen = true; clearTimeout(me.timer); retry.hidden = false;
+      me.frozen = true; clearTimeout(me.timer); retry.hidden = false; freezeCam();
       if (all.length > 1) { showMulti(all); status(L(all.length + " verzen gevonden. Kies er een.", all.length + " verses found. Choose one.")); }
       else { showResult(all[0]); status(L("Gevonden. Tik op openen om het vers te lezen.", "Found. Tap open to read the verse.")); }
       if (!me.logged) { try { var sg = segments(all[0])[0]; me.logged = true; logScan(all[0].code, sg.chapter, sg.vs, sg.ve); } catch (e) {} }
@@ -1525,7 +1533,7 @@
       });
     }
     function waitIdle() { return me.busy ? new Promise(function (r) { setTimeout(r, 200); }).then(waitIdle) : 0; }
-    function beginFile() { me.frozen = true; clearTimeout(me.timer); me.langSwitched = false; me.logged = false; me.noHit = null; retry.hidden = false; }
+    function beginFile() { freezeCam(); me.frozen = true; clearTimeout(me.timer); me.langSwitched = false; me.logged = false; me.noHit = null; retry.hidden = false; }
     function processVideo(f) {
       beginFile(); status(L("Video laden…", "Loading video…"));
       var url = URL.createObjectURL(f), v = document.createElement("video"), all = [];

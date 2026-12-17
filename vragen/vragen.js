@@ -754,7 +754,7 @@ Het bloed van het Lam~The blood of the Lamb~1PE.1.18-19
 Het Lam bij de troon~The Lamb at the throne~REV.5.6 REV.5.12
 #Wie is de goede Herder?
 Ik ben de goede Herder~I am the good Shepherd~JHN.10.11 JHN.10.14
-De HEERE is mijn Herder~The LORD is my Shepherd~PSA.23.1
+De Heere is mijn Herder~The Lord is my Shepherd~PSA.23.1
 De grote en overste Herder~The great and chief Shepherd~HEB.13.20 1PE.5.4
 #Wie is het Licht?
 Het licht der wereld~The light of the world~JHN.8.12 JHN.9.5
@@ -1044,7 +1044,7 @@ Nieuwe kracht~New strength~ISA.40.29-31
 Rust en slaap~Rest and sleep~PSA.23.1-3 PSA.127.2
 #Wat als ik ziek ben?
 Gebed voor zieken~Prayer for the sick~JAS.5.14-15
-De HEERE geneest~The LORD heals~PSA.103.2-3 EXO.15.26 PSA.41.4
+De Heere geneest~The Lord heals~PSA.103.2-3 EXO.15.26 PSA.41.4
 Genoeg genade~Sufficient grace~2CO.12.9
 #Wat als ik twijfel?
 Roepen om hulp~Crying for help~MRK.9.24 MAT.14.31
@@ -1058,7 +1058,7 @@ Waakt en bidt~Watch and pray~MAT.26.41
 Jezus is verzocht geweest~Jesus was tempted~HEB.4.15-16
 #Hoe krijg ik wijsheid?
 Bidden~Ask~JAS.1.5
-De vreze des HEEREN~The fear of the LORD~PRO.9.10
+De vreze des Heeren~The fear of the Lord~PRO.9.10
 Zoeken~Seek~PRO.2.1-6 PRO.4.7
 #Wat is hoop?
 De God der hoop~The God of hope~ROM.15.13 JER.29.11
@@ -1165,7 +1165,7 @@ Geest en licht~Spirit and light~JHN.4.24 1JN.1.5
 #Wie is de satan?
 Zijn namen~His names~MAT.12.24 2CO.4.4 2CO.6.15 REV.12.9 REV.9.11
 In den hof~In the garden~GEN.3.1-5 2CO.11.3
-Voor het aangezicht des HEEREN~Before the LORD~JOB.1.6-12 JOB.2.1-7 ZEC.3.1-2
+Voor het aangezicht des Heeren~Before the Lord~JOB.1.6-12 JOB.2.1-7 ZEC.3.1-2
 Als verzoeker~As the tempter~1CH.21.1 MAT.4.1-11 1TH.3.5
 Als moordenaar en vader der leugen~As murderer and father of lies~JHN.8.44 1JN.3.8
 Als engel des lichts~As an angel of light~2CO.11.14
@@ -1354,7 +1354,7 @@ In de gemeente~In the church~1CO.11.23-29 1CO.10.16-17 ACT.2.42
 Beloofd en gebeurd~Promised and happening~MRK.16.17 ACT.2.1-11 ACT.10.44-46 ACT.19.6
 Onderwijs van Paulus~Paul's teaching~1CO.12.10 1CO.13.1 1CO.14.1-5 1CO.14.27-28 1CO.14.39-40
 #Wat zegt de Bijbel over genezing?
-De HEERE geneest~The LORD heals~EXO.15.26 PSA.103.2-3
+De Heere geneest~The Lord heals~EXO.15.26 PSA.103.2-3
 Door de striemen~By His stripes~ISA.53.4-5 MAT.8.16-17 1PE.2.24
 Gebed voor zieken~Prayer for the sick~JAS.5.14-16 MRK.16.18
 Niet altijd weggenomen~Not always removed~2CO.12.7-9 2TI.4.20
@@ -1537,7 +1537,7 @@ function onderwerp(q,topics,idx){
 /* delen: {BOEK:[[titelNL,titelEN,[[hoofdstuk,van,tot],..]],..]}. Alleen wat echt over de vraag gaat:
    een deel telt als er een getoond vers in staat (vast), of de titel het onderwerp noemt, of het onderwerp er een flink deel van vult
    (minstens 2 verzen en een kwart). Een losse vermelding is niet genoeg. Bij zeldzame namen (hooguit 40 verzen) telt elke vermelding. */
-/* Eigennaam (persoon of plaats): staat in de Statenvertaling bijna altijd met een hoofdletter. God en HEERE tellen niet mee:
+/* Eigennaam (persoon of plaats): staat in de Statenvertaling bijna altijd met een hoofdletter. God en Heere tellen niet mee:
    die staan overal. Woorden als vader, woord, lam of licht zijn geen naam. */
 function eigennaam(zin,idx){
   var c=idx.hoofd;
@@ -1674,7 +1674,7 @@ var VERHALEN=[
 ].map(function(r){var it=[r[1],r[2],'',r[3]];SECTIES[r[1]]=SECTIES[r[1]]||[[r[1],r[2],r[3]]];return [new RegExp("\\b(?:"+r[0]+")"),it];});
 function verhaal(q){var n=norm(q);if(/^(wie|who) (is|was) (de |the )?[a-z]+$/.test(n)&&!/(antichrist|samaritaan|zaaier)/.test(n))return null;for(var i=0;i<VERHALEN.length;i++)if(VERHALEN[i][0].test(n))return VERHALEN[i][1];return null;}
 /* Aanvullingen: ook gedeeltes die het onderwerp omschrijven zonder het woord te noemen. */
-(function(){var k='';"#Wie is Jezus?\nAls Schepper~As Creator~JHN.1.3 COL.1.16-17 HEB.1.2\nAls het beeld Gods~As the image of God~COL.1.15 HEB.1.3\nEer Abraham was, ben Ik~Before Abraham was, I am~JHN.8.58\nAls het Zaad~As the Seed~GEN.3.15 GAL.3.16\nAls Immanuël~As Immanuel~ISA.7.14 MAT.1.21-23\nAls de Knecht des HEEREN~As the servant of the LORD~ISA.53.1-12 MAT.12.17-21\nAls de Zoon van David~As the Son of David~MAT.1.1 MAT.21.9 ROM.1.3\nAls Zaligmaker~As Saviour~LUK.2.11 JHN.4.42 ACT.4.12\nAls Profeet~As Prophet~DEU.18.15 ACT.3.22\nAls Hogepriester~As High Priest~HEB.4.14-16 HEB.7.24-27\nAls Middelaar~As Mediator~1TI.2.5\nAls Koning~As King~ZEC.9.9 JHN.18.36-37 REV.19.16\nAls het Brood des levens~As the bread of life~JHN.6.35 JHN.6.48-51\nAls de Deur~As the door~JHN.10.7-9\nAls de ware Wijnstok~As the true vine~JHN.15.1-5\nAls de Opstanding en het Leven~As the resurrection and the life~JHN.11.25-26\nAls de Rots~As the Rock~1CO.10.4\nAls de Hoeksteen~As the corner stone~EPH.2.20 1PE.2.6-7\nAls Hoofd der gemeente~As head of the church~EPH.5.23 COL.1.18\nAls de Bruidegom~As the Bridegroom~MAT.9.15 JHN.3.29\nAls de laatste Adam~As the last Adam~1CO.15.45\nAls de Leeuw uit Juda en de Morgenster~As the Lion of Judah and the morning star~REV.5.5 REV.22.16\nAls Eerstgeborene uit de doden~As firstborn from the dead~COL.1.18 REV.1.5\nAls Rechter~As Judge~ACT.10.42 2TI.4.1\n#Wat is de opname?\nEerst de doden, daarna de levenden~First the dead, then the living~1TH.4.13-18 1CO.15.50-58\nDe bazuin en de uitverkorenen~The trumpet and the elect~MAT.24.29-31\nAls in de dagen van Noach en Lot~As in the days of Noah and Lot~LUK.17.26-37\nOnze toevergadering tot Hem~Our gathering together unto Him~2TH.2.1-4\nVeranderd en Hem gelijk~Changed and like Him~PHP.3.20-21 COL.3.3-4 1JN.3.2\nZijn Zoon uit de hemelen verwachten~Waiting for His Son from heaven~1TH.1.10 TIT.2.13\nVerlost van de toorn en bewaard~Delivered from wrath and kept~1TH.5.1-11 REV.3.10\nHenoch en Elia opgenomen~Enoch and Elijah taken up~GEN.5.24 HEB.11.5 2KI.2.11\nAnderen opgenomen of opgetrokken~Others caught up~ACT.1.9-11 2CO.12.2-4 REV.11.12 REV.12.5\n#Wie is de Heilige Geest?\nBij de schepping~At the creation~GEN.1.2\nAls een duif~As a dove~MAT.3.16\nWind en levend water~Wind and living water~JHN.3.8 JHN.7.37-39\nAls onderpand en verzegeling~As earnest and seal~EPH.1.13-14\nVrucht en gaven~Fruit and gifts~GAL.5.22-23 1CO.12.4-11\n#Wat is de gemeente?\nAls bruid~As bride~EPH.5.25-27 REV.19.7-8\nAls tempel en huis Gods~As temple and house of God~1CO.3.16 EPH.2.19-22 1TI.3.15\nAls uitverkoren geslacht~As a chosen generation~1PE.2.9-10\nAls kudde~As a flock~JHN.10.16 ACT.20.28\nChristus het Hoofd~Christ the head~COL.1.18\n#Wie is het Lam?\nGod zal Zich een lam voorzien~God will provide a lamb~GEN.22.7-8\nHet paaslam~The passover lamb~EXO.12.3-13 1CO.5.7\nIn Openbaring~In Revelation~REV.7.14 REV.7.17 REV.13.8 REV.19.7 REV.21.22-23\n#Wie is het Woord?\nAlle dingen door Hetzelve~All things made by Him~JHN.1.2-3\n#Wie is de satan?\nDe overste dezer wereld~The prince of this world~JHN.12.31 JHN.14.30 EPH.2.2\n#Wanneer komt Jezus terug?\nNa de verdrukking~After the tribulation~MAT.24.29-31\nAls een dief in den nacht~As a thief in the night~1TH.5.1-3 2PE.3.10 REV.16.15\n#Wat is de hemel?\nIn het paradijs~In paradise~LUK.23.43 2CO.12.4\nDe troon Gods en des Lams~The throne of God and of the Lamb~REV.22.1-5\n#Wat is de hel?\nEeuwig verderf~Everlasting destruction~2TH.1.8-9\n#Hoe word ik behouden?\nNiet uit werken~Not by works~TIT.3.5 ROM.5.1".split('\n').forEach(function(r){if(r.charAt(0)==='#'){k=r.slice(1);return;}(SECTIES[k]=SECTIES[k]||[]).push(r.split('~'));});})();
+(function(){var k='';"#Wie is Jezus?\nAls Schepper~As Creator~JHN.1.3 COL.1.16-17 HEB.1.2\nAls het beeld Gods~As the image of God~COL.1.15 HEB.1.3\nEer Abraham was, ben Ik~Before Abraham was, I am~JHN.8.58\nAls het Zaad~As the Seed~GEN.3.15 GAL.3.16\nAls Immanuël~As Immanuel~ISA.7.14 MAT.1.21-23\nAls de Knecht des Heeren~As the servant of the Lord~ISA.53.1-12 MAT.12.17-21\nAls de Zoon van David~As the Son of David~MAT.1.1 MAT.21.9 ROM.1.3\nAls Zaligmaker~As Saviour~LUK.2.11 JHN.4.42 ACT.4.12\nAls Profeet~As Prophet~DEU.18.15 ACT.3.22\nAls Hogepriester~As High Priest~HEB.4.14-16 HEB.7.24-27\nAls Middelaar~As Mediator~1TI.2.5\nAls Koning~As King~ZEC.9.9 JHN.18.36-37 REV.19.16\nAls het Brood des levens~As the bread of life~JHN.6.35 JHN.6.48-51\nAls de Deur~As the door~JHN.10.7-9\nAls de ware Wijnstok~As the true vine~JHN.15.1-5\nAls de Opstanding en het Leven~As the resurrection and the life~JHN.11.25-26\nAls de Rots~As the Rock~1CO.10.4\nAls de Hoeksteen~As the corner stone~EPH.2.20 1PE.2.6-7\nAls Hoofd der gemeente~As head of the church~EPH.5.23 COL.1.18\nAls de Bruidegom~As the Bridegroom~MAT.9.15 JHN.3.29\nAls de laatste Adam~As the last Adam~1CO.15.45\nAls de Leeuw uit Juda en de Morgenster~As the Lion of Judah and the morning star~REV.5.5 REV.22.16\nAls Eerstgeborene uit de doden~As firstborn from the dead~COL.1.18 REV.1.5\nAls Rechter~As Judge~ACT.10.42 2TI.4.1\n#Wat is de opname?\nEerst de doden, daarna de levenden~First the dead, then the living~1TH.4.13-18 1CO.15.50-58\nDe bazuin en de uitverkorenen~The trumpet and the elect~MAT.24.29-31\nAls in de dagen van Noach en Lot~As in the days of Noah and Lot~LUK.17.26-37\nOnze toevergadering tot Hem~Our gathering together unto Him~2TH.2.1-4\nVeranderd en Hem gelijk~Changed and like Him~PHP.3.20-21 COL.3.3-4 1JN.3.2\nZijn Zoon uit de hemelen verwachten~Waiting for His Son from heaven~1TH.1.10 TIT.2.13\nVerlost van de toorn en bewaard~Delivered from wrath and kept~1TH.5.1-11 REV.3.10\nHenoch en Elia opgenomen~Enoch and Elijah taken up~GEN.5.24 HEB.11.5 2KI.2.11\nAnderen opgenomen of opgetrokken~Others caught up~ACT.1.9-11 2CO.12.2-4 REV.11.12 REV.12.5\n#Wie is de Heilige Geest?\nBij de schepping~At the creation~GEN.1.2\nAls een duif~As a dove~MAT.3.16\nWind en levend water~Wind and living water~JHN.3.8 JHN.7.37-39\nAls onderpand en verzegeling~As earnest and seal~EPH.1.13-14\nVrucht en gaven~Fruit and gifts~GAL.5.22-23 1CO.12.4-11\n#Wat is de gemeente?\nAls bruid~As bride~EPH.5.25-27 REV.19.7-8\nAls tempel en huis Gods~As temple and house of God~1CO.3.16 EPH.2.19-22 1TI.3.15\nAls uitverkoren geslacht~As a chosen generation~1PE.2.9-10\nAls kudde~As a flock~JHN.10.16 ACT.20.28\nChristus het Hoofd~Christ the head~COL.1.18\n#Wie is het Lam?\nGod zal Zich een lam voorzien~God will provide a lamb~GEN.22.7-8\nHet paaslam~The passover lamb~EXO.12.3-13 1CO.5.7\nIn Openbaring~In Revelation~REV.7.14 REV.7.17 REV.13.8 REV.19.7 REV.21.22-23\n#Wie is het Woord?\nAlle dingen door Hetzelve~All things made by Him~JHN.1.2-3\n#Wie is de satan?\nDe overste dezer wereld~The prince of this world~JHN.12.31 JHN.14.30 EPH.2.2\n#Wanneer komt Jezus terug?\nNa de verdrukking~After the tribulation~MAT.24.29-31\nAls een dief in den nacht~As a thief in the night~1TH.5.1-3 2PE.3.10 REV.16.15\n#Wat is de hemel?\nIn het paradijs~In paradise~LUK.23.43 2CO.12.4\nDe troon Gods en des Lams~The throne of God and of the Lamb~REV.22.1-5\n#Wat is de hel?\nEeuwig verderf~Everlasting destruction~2TH.1.8-9\n#Hoe word ik behouden?\nNiet uit werken~Not by works~TIT.3.5 ROM.5.1".split('\n').forEach(function(r){if(r.charAt(0)==='#'){k=r.slice(1);return;}(SECTIES[k]=SECTIES[k]||[]).push(r.split('~'));});})();
 /* Andere benamingen: [titel NL, titel EN, woorden of woordgroepen (SV en KJV), alleen Nieuwe Testament]. Elk vers met die woorden, zonder filter. */
 var ALIAS={'Wie is Jezus?':[
 ['Christus','Christ',['christus','christi','christum','christo','christ','christs']],
@@ -1707,7 +1707,7 @@ var KENMERK={
 ['Liefde','Love','1JN.4.8'],['Licht','Light','1JN.1.5'],['Geest','Spirit','JHN.4.24'],['Eén','One','DEU.6.4'],['Heilig','Holy','ISA.6.3'],
 ['Rechtvaardig en waar','Just and true','DEU.32.4'],['Eeuwig','Everlasting','PSA.90.2'],['Onveranderlijk','Unchanging','MAL.3.6'],['Overal','Everywhere','PSA.139.7-10'],
 ['Alwetend','All-knowing','1JN.3.20'],['Niets is Hem te wonderlijk','Nothing too hard for Him','JER.32.17'],['Barmhartig en genadig','Merciful and gracious','PSA.103.8'],
-['De Almachtige','The Almighty','GEN.17.1'],['IK ZAL ZIJN','I AM','EXO.3.14'],['De HEERE, uw Heelmeester','The Lord that healeth','EXO.15.26'],['De HEERE zal voorzien','The Lord will provide','GEN.22.14'],['De HEERE is vrede','The Lord is peace','JDG.6.24'],['Herder','Shepherd','PSA.23.1']],
+['De Almachtige','The Almighty','GEN.17.1'],['IK ZAL ZIJN','I AM','EXO.3.14'],['De Heere, uw Heelmeester','The Lord that healeth','EXO.15.26'],['De Heere zal voorzien','The Lord will provide','GEN.22.14'],['De Heere is vrede','The Lord is peace','JDG.6.24'],['Herder','Shepherd','PSA.23.1']],
 'Wie is de Heilige Geest?':[
 ['Trooster','Comforter','JHN.14.16-17 JHN.14.26 JHN.15.26'],['Geest der waarheid','Spirit of truth','JHN.15.26 JHN.16.13'],['Geest der aanneming','Spirit of adoption','ROM.8.15'],['Helpt en bidt','Helps and intercedes','ROM.8.26'],
 ['Verzegeling','Seal','EPH.1.13 EPH.4.30'],['Geest der heiligmaking','Spirit of holiness','ROM.1.4'],['Geest der genade','Spirit of grace','HEB.10.29'],['Geest der heerlijkheid','Spirit of glory','1PE.4.14'],['Geest der wijsheid, des raads en der sterkte','Spirit of wisdom, counsel and might','ISA.11.2'],['Liegen tegen de Heilige Geest','Lying to the Holy Ghost','ACT.5.3-4']],
