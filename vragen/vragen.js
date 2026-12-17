@@ -45,7 +45,7 @@ var Q=[
 ['Wie is de Heilige Geest?','Who is the Holy Spirit?','geest|spirit|ghost','JHN.14.16-17 JHN.14.26 JHN.16.13 ACT.2.1-4 ACT.5.3-4 ROM.8.26 1CO.3.16'],
 ['Wie is Johannes de Doper?','Who is John the Baptist?','johannes|john;doper|baptist','LUK.1.13-17 MAT.3.1-3 JHN.1.6-8 JHN.1.29 MAT.11.11'],
 ['Wie is Johannes?','Who is John?','johannes|john','MAT.3.1 JHN.1.6 MAT.4.21 JHN.13.23 JHN.21.20-24 LUK.1.13 REV.1.9'],
-['Wie is gans Israël?','Who is all Israel?','israel;gans|geheel|heel|all|hele|alle','ROM.11.25 ROM.11.26 ROM.11.27 ROM.11.28 ROM.11.29 EZK.37.21-22 JER.31.35-36 ZEC.12.10'],
+['Wie is gans Israël?','Who is all Israel?','israel;gans','ROM.11.25 ROM.11.26 ROM.11.27 ROM.11.28 ROM.11.29 EZK.37.21-22 JER.31.35-36 ZEC.12.10 1CO.10.18'],
 ['Wie is Israël?','Who is Israel?','israel','GEN.32.28 GEN.35.10 EXO.1.7 DEU.7.6 ROM.9.6 ROM.11.1 GAL.3.29'],
 ['Wie is Abraham?','Who is Abraham?','abraham|abram','GEN.12.1-3 GEN.17.5 ROM.4.3 GAL.3.6-9 HEB.11.8 JAS.2.23'],
 ['Wie is Mozes?','Who is Moses?','mozes|moses','EXO.2.10 EXO.3.10 NUM.12.3 DEU.34.10 HEB.11.24-26'],
@@ -464,7 +464,7 @@ function telVraag(q,D,src,ver){
   if(mb){woorden=content(mb[1]).filter(function(x){return !RAND[x];});groepen=woorden.map(function(x){return groep(x,idx);});if(!woorden.length||groepen.some(function(g){return !g.length;}))mb=null;else{l=metAlle(groepen,idx);if(!l.length)mb=null;}}
   if(mb){
     var per={};l.forEach(function(v){(per[v.code]=per[v.code]||[]).push(v);});
-    var vormen=Object.create(null);groepen.forEach(function(g){g.forEach(function(x){vormen[norm(x)]=1;});});woorden.forEach(function(x){vormen[norm(x)]=1;});
+    var vormen=Object.create(null);/* alleen de getypte woorden worden geel (geen synoniemen uit de groepen) */woorden.forEach(function(x){vormen[norm(x)]=1;});
     var blokken=D.data.map(function(b,i){var lb=per[b.code];if(!lb)return '';var sl=norm(D.sv[i].name).replace(/ /g,'-');
       return blokje(b.name,lb.length,function(){return lb.map(function(v){return vers(v.code,v.c,v.a,v.a,sl,b.name,vormen);}).join('');});}).join('');
     var kop=q.trim().replace(/\?*$/,'');kop=kop.charAt(0).toUpperCase()+kop.slice(1);
@@ -659,7 +659,8 @@ function maakSyn(lijst){
   return m;
 }
 function forms(idx,w){
-  var base=SYN[w]||[w],out=Object.create(null);
+  /* alleen het getypte woord: geen synoniemen (gans staat niet in de tekst, dus geen geheel) */
+  var base=[w],out=Object.create(null);
   base.forEach(function(b){
     if(idx.df[b])out[b]=1;
     var stem=b.length>4?b.replace(/(en|e|s|t)$/,''):b;
@@ -789,8 +790,9 @@ De discipel dien Jezus liefhad~The disciple whom Jesus loved~JHN.13.23 JHN.21.20
 Johannes op Patmos~John on Patmos~REV.1.9
 #Wie is gans Israël?
 Geheel Israël zal zalig worden~All Israel shall be saved~ROM.11.25 ROM.11.26 ROM.11.27
-Geliefden om der vaderen wil~Beloved for the fathers' sakes~ROM.11.28 ROM.11.29
+Aangaande het evangelie en de verkiezing~Beloved for the fathers' sakes~ROM.11.28 ROM.11.29
 Bijeenvergaderd tot één volk~Gathered as one nation~EZK.37.21-22
+Israël naar het vlees~Israel after the flesh~1CO.10.18
 Zo lang als zon en maan~As long as sun and moon~JER.31.35-36
 Zij zullen Hem aanschouwen~They shall look upon Him~ZEC.12.10
 #Wie is Israël?
@@ -1577,6 +1579,11 @@ function compleet(d,fixed,list,delen,data,idx){
     d.subs=fixed?[]:d.subs;
   }
   d.delen=koppel(bron,delen,vast);d.alle=delen;
+  /* vaste verzen die in geen enkel deel vallen (bijv. 1 Korintiërs 10:18) worden als eigen blok getoond, anders verdwijnen ze */
+  if(fixed&&list&&list.length){
+    var dek=function(v){return (d.delen[v.code]||[]).some(function(x){return x[2].some(function(r){return v.c===r[0]&&v.a<=r[2]&&(v.z||v.a)>=r[1];});});};
+    list.forEach(function(v){if(!dek(v)){(d.delen[v.code]=d.delen[v.code]||[]).push(['Overige verzen','',[[v.c,v.a,v.z||v.a]]]);}});
+  }
   return d;
 }
 var OUD={duivel:'satan duivel verzoeker boze',satan:'satan duivel verzoeker boze',duivels:'satan duivelen',verzoeker:'satan duivel',messias:'christus gezalfde',christus:'messias gezalfde',heilige:'heilige heiligen',liep:'wandelde wandelende wandelen',lopen:'wandelen wandelde',boot:'schip scheepje ark',schip:'schip scheepje',storm:'storm onweder',slaapt:'sliep slapende',sliep:'sliep slapende',
@@ -1927,7 +1934,11 @@ function markeer(t,woorden){
   return h(t).split(/([A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)*)/).map(function(d,i){
     if(!(i%2))return d;
     var k=norm(d);
-    return woorden[k]||(k.charAt(k.length-1)==='s'&&woorden[k.slice(0,-1)])?'<mark>'+d+'</mark>':d;
+    var ok=woorden[k]||(k.charAt(k.length-1)==='s'&&woorden[k.slice(0,-1)]);
+    /* alleen de woorden die je zelf typt (geen synoniemen, geen woorden uit de omringende tekst) */
+    var ty=window.__onkTyped;
+    if(ok&&ty&&ty.indexOf(k)<0&&!ty.some(function(t){return t.length>=5&&k.indexOf(t)===0;}))ok=false;
+    return ok?'<mark>'+d+'</mark>':d;
   }).join('');
 }
 /* de aangehaalde woorden achter elkaar (bijv. "die niet werkt") als een geel blok, de rest zoals gewoonlijk */
@@ -1938,12 +1949,12 @@ function markeerRun(t,woorden,run){
     for(j=0;j<n;j++){if(at>=parts.length||norm(parts[at])!==run[j]){ok=false;break;}at+=2;}
     if(ok)s=i;
   }
-  if(s<0)return markeer(t,woorden);
+  if(s<0||(window.__onkTyped&&!run.every(function(w){return window.__onkTyped.indexOf(w)>=0;})))return markeer(t,woorden);
   var e=s+2*(n-1);
   return parts.map(function(d,i){
     if(i<s||i>e){
       if(!(i%2))return d;var k=norm(d);
-      return woorden[k]||(k.charAt(k.length-1)==='s'&&woorden[k.slice(0,-1)])?'<mark>'+d+'</mark>':d;
+      return markeer(d,woorden);
     }
     return i===s?'<mark>'+parts.slice(s,e+1).join('')+'</mark>':'';
   }).join('');
@@ -2408,7 +2419,23 @@ function svLetterlijk(D,q){
     uit.push({code:v.code,c:v.c,a:v.a,z:v.z,text:v.text,hl:hl,phr:runsVan(v.k,hl)});}});
   if(uit.length&&uit.length<=80){uit.lit=true;return uit;}return null;
 }
-function vrij(D,q,max){
+/* Geel alleen voor de woorden die je zelf typt: synoniemen en woorden uit de context vallen weg (zalig, der vaderen) */
+function filtHl(list,q){
+  if(!Array.isArray(list))return list;
+  var typed=content(q).map(function(x){return norm(x);});
+  var keep=function(w){return typed.some(function(t){return w===t||(t.length>=5&&w.indexOf(t)===0);});};
+  list.forEach(function(v){
+    if(!v||!v.text)return;
+    v.hl=(v.hl||[]).filter(keep);
+    var runs=[],cur=[];
+    norm(v.text).split(' ').forEach(function(w){if(keep(w))cur.push(w);else{if(cur.length)runs.push(cur.join(' '));cur=[];}});
+    if(cur.length)runs.push(cur.join(' '));
+    v.phr=runs;
+  });
+  return list;
+}
+function vrij(D,q,max){window.__onkTyped=content(q).map(function(x){return norm(x);});return Promise.resolve(vrijRaw(D,q,max)).then(function(l){return filtHl(l,q);});}
+function vrijRaw(D,q,max){
   var cit=citaat(D,q);if(cit)return Promise.resolve(cit);
   /* Staat het getypte (Engelse) woord zelf in de KJV maar niet in de Nederlandse tekst, dan zijn de verzen met dat woord het antwoord (reprobate: Rom 1:28, Jer 6:30, 2 Kor 13:5-7, 2 Tim 3:8, Tit 1:16), geen verwante gedachten. */
   var lit=kjvLetterlijk(D,q)||svLetterlijk(D,q);if(lit)return Promise.resolve(lit);
@@ -2534,6 +2561,7 @@ function render(box){
   function put(antw,note){view.innerHTML=(antw?antw:'<div class="onk-vq-leeg">'+note+'</div>')+head;}
   /* tijdens het zoeken alleen "Verzen zoeken…": geen voorstellen of oude antwoorden die even zichtbaar zijn */
   function laad(){view.innerHTML='<div class="onk-vq-leeg">'+tx('Verzen zoeken…','Searching verses…')+'</div>';}
+  window.__onkTyped=content(q).map(function(x){return norm(x);});
   var jz=jezusVraag(q);
   if(jz){
     view.setAttribute('data-stamp',q+'|'+en);laad();
@@ -2659,6 +2687,7 @@ function zoekpagina(){
   var last='';
   function toon(){
     var q=inp.value.trim(),tab=document.getElementById('tabOnd');
+    window.__onkTyped=content(q).map(function(x){return norm(x);});
     var fixed=curated(q);
     /* Een herkende intentie mag ook een natuurlijk zoekfragment activeren ("God werd mens"),
        ook als de gebruiker geen vraagwoord of vraagteken typt. */
@@ -2673,7 +2702,8 @@ function zoekpagina(){
     if(!vraag)return;
     blok.innerHTML='<p class="kop">'+tx('Verzen zoeken…','Searching verses…')+'</p>';
     var ver=versie();
-    var jz=jezusVraag(q);
+    window.__onkTyped=content(q).map(function(x){return norm(x);});
+  var jz=jezusVraag(q);
     if(jz){load().then(function(D){if(key===last)blok.innerHTML=jezusHtml(D,jz,ver);});return;}
     new Promise(function(ok){setTimeout(ok,fixed?0:300);}).then(function(){if(key!==last)return;
     return Promise.all([load(),bron(ver),loadOnd(),loadDelen()]).then(function(r){

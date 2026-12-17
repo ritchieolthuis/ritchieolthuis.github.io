@@ -210,8 +210,8 @@ html[data-ord] main{display:flex;flex-direction:column}
 html[data-ord] main>.tabs{order:-4}
 html[data-ord] main>#samenvat{order:-3}
 html[data-ord] #onkVraag{order:-2}
-html[data-ord] #boekenBlok{order:1}
-html[data-ord] #topBlok{order:2}
+html[data-ord] #topBlok{order:1}
+html[data-ord] #boekenBlok{order:2}
 html[data-ord] #titelBlok{order:3}
 html[data-ord] #versRij{order:4}
 html[data-ord] #lijst{order:5}
@@ -219,8 +219,8 @@ html[data-ord] #meer,html[data-ord] #leeg{order:6}
 html[data-ord=v] #versRij{order:1}
 html[data-ord=v] #lijst{order:2}
 html[data-ord=v] #meer,html[data-ord=v] #leeg{order:3}
-html[data-ord=v] #boekenBlok{order:4}
-html[data-ord=v] #topBlok{order:5}
+html[data-ord=v] #topBlok{order:4}
+html[data-ord=v] #boekenBlok{order:5}
 html[data-ord=v] #titelBlok{order:6}
 /* Vragen gekozen (t=q): alleen het antwoord en de Filters; geen topresultaten, hoofdstukken, boeken of losse verzen */
 /* Telefoon: filters als pop-up die van onderaf omhoog komt. De knop blijft staan, ook als er een filter aan staat (dan staat de keuze op de knop). Op de computer staan ze naast de resultaten. */
@@ -246,8 +246,9 @@ html[data-ord=v] #titelBlok{order:6}
   aside .fb.on{background:#e7ecef;font-weight:700}
 }
 html.onk-vraag-modus #samenvat,html.onk-vraag-modus #boekenBlok,html.onk-vraag-modus #topBlok,html.onk-vraag-modus #titelBlok,html.onk-vraag-modus #versRij,html.onk-vraag-modus #lijst,html.onk-vraag-modus #meer,html.onk-vraag-modus #leeg{display:none!important}
+/*zoeken-telefoon-ruimte*/@media (max-width:767px){#topBlok:not(:empty),#boekenBlok:not(:empty),#titelBlok:not(:empty),#versRij:not([hidden]),#lijst:not(:empty){margin-bottom:22px}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261217q">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261217y">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
 <body>
 <header>
@@ -277,8 +278,8 @@ html.onk-vraag-modus #samenvat,html.onk-vraag-modus #boekenBlok,html.onk-vraag-m
     <div class="tabs"><button type="button" class="tab on" id="tabBijbel">Bijbel</button><button type="button" class="tab" id="tabOnd">Onderwerpen</button></div>
     <p class="samenvat" id="samenvat">Laden…</p>
     <button type="button" class="fopen" id="fopen" aria-controls="fsheet" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span class="lbl">Filters</span></button>
-    <div id="boekenBlok"></div>
     <div id="topBlok"></div>
+    <div id="boekenBlok"></div>
     <div id="titelBlok"></div><div class="versrij" id="versRij" hidden><p class="kop met-ico" id="versKop">Verzen</p><div class="sorteer" role="group" aria-label="Sorteren"><button type="button" data-s="rel" class="on">Relevantie</button><button type="button" data-s="az">A→Z</button><button type="button" data-s="za">Z→A</button></div></div>
     <div class="lijst" id="lijst"></div>
     <button type="button" class="meer" id="meer" hidden>Meer resultaten</button>
@@ -862,7 +863,7 @@ html.onk-vraag-modus #samenvat,html.onk-vraag-modus #boekenBlok,html.onk-vraag-m
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261217q"></script>
-<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261216h';document.body.appendChild(s);})();</script>
+<script src="/onk-tabs.js?v=20261217y"></script>
+<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261217j';document.body.appendChild(s);})();</script>
 </body>
 </html>

@@ -626,7 +626,9 @@ p.verse::selection,p.verse *::selection,p.verse ::selection{background:transpare
 
 /*onk-kolom-selectie*/
 /* De kolom waar je zelf selecteert: geen app-markering erbij, alleen jouw blauw. De andere kolom blijft gemarkeerd. */
-html:not(.onk-sel-done) .bible-verse-flow.onk-col-sel .bible-selection{background:transparent!important}
+html:not(.onk-sel-done) .bible-verse-flow.onk-col-sel .bible-selection{background-color:transparent!important}
+/*onk-klik-stippen*/ /* Klikken per vers: alleen de stippen, geen blauwe vulling. Slepen: stippen + blauw. */
+.bible-selection.onk-tap:not(.onk-sel-hl){background-color:transparent!important}
 
 /*onk-vers-nummer-geen-gat*/
 /* Versnummer: geen marge rechts, die kleurt de arcering niet mee (witte streep). De spatie zit al in de tekst. */
@@ -3998,6 +4000,24 @@ div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2 button svg{w
 .onk-lv-head{display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px;padding:0 12px 8px;border-bottom:1px solid rgba(29,43,51,.1);font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted,#9aa7af)}
 .onk-lv-row{padding:9px 12px}.onk-lv-n{font:600 14px Inter,sans-serif;color:var(--ink,#1d2b33)}.onk-lv-row.is-done .onk-lv-n{opacity:.6}
 @media (max-width:520px){.onk-lv-head{padding:0 8px 8px}}
+
+/*onk-niveau-lijst-stijl*/
+.onk-lv-card{max-width:460px;padding:22px 18px 18px;border-radius:24px}
+.onk-lv-card .onk-ri-title{font:700 20px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 14px}
+.onk-lv-head{margin:0 4px 6px;padding:0 12px 8px;border-bottom:1px solid rgba(29,43,51,.08);font:600 12px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--ink-muted,#8a979e)}
+.onk-lv-list{margin:0;padding:4px 0 4px}
+.onk-lv-row{border-radius:14px;border-bottom:0;padding:9px 12px;margin:2px 0;transition:background .15s}
+.onk-lv-row:hover{background:var(--paper,#f4f6f7)}
+.onk-lv-row.is-now{background:#eef3f6;box-shadow:inset 0 0 0 1.5px rgba(41,84,108,.28)}
+.onk-lv-t b{font-size:15px;font-weight:600}
+.onk-lv-n b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.onk-lv-row.is-done .onk-lv-t b{color:var(--ink-soft,#29546C)}
+.onk-lv-you{font:700 11.5px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#29546C;background:#fff;border:1px solid rgba(41,84,108,.3);border-radius:8px;padding:4px 9px;box-shadow:0 1px 2px rgba(29,43,51,.06)}
+.onk-lv-card .onk-ri-close{flex:none;display:block;width:100%;height:48px;margin:12px 0 0;border-radius:14px;font:600 16px Inter,system-ui,sans-serif;letter-spacing:0;box-shadow:0 6px 16px -8px rgba(41,84,108,.6);transition:background .15s}
+.onk-lv-card .onk-ri-close:hover{background:var(--terracotta-deep,#2c4757)}
+.onk-lv-card .onk-ri-close:focus-visible{outline:2px solid #29546C;outline-offset:2px}
+.onk-lv-row .onk-lv-t{order:0}.onk-lv-you{order:1;margin-left:auto;margin-right:10px}.onk-lv-n{order:2;margin-left:0}
+@media (max-width:520px){.onk-lv-card{max-width:none;padding:20px 14px calc(16px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0}.onk-lv-row{padding:8px 8px}.onk-lv-you{font-size:11px;padding:3px 8px}.onk-lv-card .onk-ri-close{height:50px}}
 
 /*onk-reactie-voet*/.onk-sl-rfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px}.onk-sl-rfoot .onk-sl-addv{margin:0;text-align:left}.onk-sl-rfoot .onk-lp-btn{margin:0 0 0 auto;flex:none}
 /*onk-teller-midden*/ /* De teller van een leesplan met meer dan 8 open dagen (tekst "10/10"): op telefoon en tablet een horizontale pil midden tussen de hoofdstukpijltjes, op dezelfde hoogte; op de computer rechts in de hoek. De stipjes van 8 of minder dagen blijven zoals ze waren. */
