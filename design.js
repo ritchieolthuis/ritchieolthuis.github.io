@@ -895,9 +895,10 @@
   /* ───────── stijl ───────── */
   var CSS = [
     '.odz,.odz-view,.odz-toast,.odz-gal-top,.odz-card,.odz-empty{--o-paper:var(--paper,#f4f6f7);--o-deep:var(--paper-deep,#eaeef0);--o-surface:var(--surface,#fff);--o-ink:var(--ink,#1d2b33);--o-muted:var(--ink-muted,#9aa7af);--o-soft:var(--ink-soft,#29546C);--o-acc:var(--terracotta,#29546C);--o-acc-deep:var(--terracotta-deep,#2c4757);--o-line:rgba(29,43,51,.1);--o-line2:rgba(29,43,51,.15);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}',
-    '.odz-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);z-index:2147483600;background:var(--o-surface);color:var(--o-ink);border:1px solid var(--o-line);border-radius:14px;padding:12px 16px;font-size:13.5px;font-weight:500;line-height:1.35;max-width:min(92vw,440px);display:flex;align-items:center;gap:12px;text-align:left;box-shadow:0 8px 30px rgba(0,0,0,.18)}',
-    '.odz-toast button{flex:none;border:0;background:var(--o-acc);color:#fff;border-radius:999px;padding:8px 14px;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer}',
+    '.odz-toast{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);z-index:2147483600;background:var(--o-surface);color:var(--o-ink);border:1px solid var(--o-line);border-radius:16px;padding:12px 12px 12px 18px;font-size:14px;font-weight:500;line-height:1.4;max-width:min(92vw,440px);display:flex;align-items:center;gap:14px;text-align:left;box-shadow:0 10px 30px rgba(29,43,51,.16),0 1px 2px rgba(29,43,51,.08)}',
+    '.odz-toast button{flex:none;border:0;background:var(--o-acc);color:#fff;border-radius:10px;padding:10px 14px;font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}',
     '.odz-toast button:hover{background:var(--o-acc-deep)}',
+    '@media (max-width:767px){.odz-toast{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}}',
     '.odz{position:fixed;inset:0;z-index:2147483000;background:var(--o-paper);color:var(--o-ink);display:flex;flex-direction:column;font-size:14px;line-height:1.4;-webkit-user-select:none;user-select:none}',
     '.odz *{box-sizing:border-box}',
     '.odz-head{display:flex;align-items:center;gap:8px;padding:12px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--o-surface);border-bottom:1px solid var(--o-line);flex:none}',
