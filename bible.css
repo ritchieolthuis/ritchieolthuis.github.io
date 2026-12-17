@@ -3978,3 +3978,23 @@ div[class*="z-[70]"][class*="max-h-[85dvh]"]>div.flex.flex-col.pb-2 button svg{w
   html.onk-focus-kop.onk-has-side.onk-side-closed .fixed.inset-0,
   html.onk-focus-kop.onk-side-right.onk-has-side.onk-side-closed .fixed.inset-0{left:0!important;right:0!important}
 }
+
+/*onk-niveau-lijst*/
+.onk-lv-card{max-width:440px;max-height:min(84dvh,740px);display:flex;flex-direction:column;text-align:left;padding:24px 18px 16px}
+.onk-lv-card .onk-ri-title{margin:0 0 6px;text-align:center;font-size:19px}
+.onk-lv-sub{margin:0 8px 14px;font:400 13.5px/1.45 Inter,sans-serif;color:var(--ink-soft,#29546C);text-align:center}
+.onk-lv-list{list-style:none;margin:0 0 14px;padding:0;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.onk-lv-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border-bottom:1px solid rgba(29,43,51,.06)}
+.onk-lv-row.is-now{background:rgba(41,84,108,.08);border-bottom-color:transparent}
+.onk-lv-t{flex:1 1 auto;min-width:0}
+.onk-lv-t b{display:block;font:600 14.5px Inter,sans-serif;color:var(--ink,#1d2b33)}
+.onk-lv-t small{display:block;font:400 12px Inter,sans-serif;color:var(--ink-muted,#9aa7af);margin-top:1px}
+.onk-lv-n{flex:none;text-align:right;white-space:nowrap}
+.onk-lv-n b{display:block;font:600 13.5px Inter,sans-serif;color:var(--ink,#1d2b33)}
+.onk-lv-n small{display:block;font:400 11.5px Inter,sans-serif;color:var(--ink-muted,#9aa7af);margin-top:1px}
+.onk-lv-you{flex:none;font:700 10.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--terracotta,#29546C);border-radius:999px;padding:4px 9px}
+.onk-lv-row.is-done .onk-lv-n b{opacity:.6}
+@media (max-width:520px){.onk-lv-card{max-width:none;max-height:88dvh}.onk-lv-row{gap:10px;padding:10px 8px}.onk-lv-you{padding:3px 7px;font-size:9.5px}.onk-lv-t small{font-size:11.5px}}
+.onk-lv-head{display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px;padding:0 12px 8px;border-bottom:1px solid rgba(29,43,51,.1);font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted,#9aa7af)}
+.onk-lv-row{padding:9px 12px}.onk-lv-n{font:600 14px Inter,sans-serif;color:var(--ink,#1d2b33)}.onk-lv-row.is-done .onk-lv-n{opacity:.6}
+@media (max-width:520px){.onk-lv-head{padding:0 8px 8px}}
