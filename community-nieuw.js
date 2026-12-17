@@ -667,8 +667,8 @@ function pageComm(){
    (people.length||fmExtra().length?'<div class="ppl'+(ANON?' anon-ppl':'')+'">'+people.map(function(m){var a=D.av[m.user_id];return '<div class="pp"><a class="ln2" href="#feed/member/'+m.user_id+'">'+'<div class="pav">'+avatar(m.user_id,'s64')+(ANON?'':'<span class="lvl-i" data-lvl="'+((a&&a.level)||1)+'" data-lvl-size="24"></span>')+'</div><b>'+(ANON?'Lid':esc(m.display_name))+'</b>'+'</a>'+(ANON?'':fbtn(m.user_id))+'</div>'}).join('')+fmExtra().map(fmCard).join('')+'</div>':'')+
    (ANON?anonFeed():(TABF==='msg'?schedBlock(null):'')+'<div class="tabs3"><button class="'+(TABF==='msg'?'on':'')+'" data-tabf="msg">'+t('tabmsg')+'</button><button class="'+(TABF==='act'?'on':'')+'" data-tabf="act">'+t('tabact')+'</button></div><div class="chips2"><button class="chip2 filt'+(nf?' on':'')+'" data-filtopen>'+ic('list')+' '+t('filt')+(nf?' '+nf:'')+'</button></div>'+
    (items.length?items.slice(0,SHOWN).map(feedItem).join('')+(total>SHOWN?'<div class="morew"><button class="fb" data-more>'+t('more')+' ('+(total-SHOWN)+')</button></div>':''):'<div class="empty">'+(TABF==='act'?t('noact'):t('none'))+'</div>'))+'<div style="height:10px"></div>'}
-// Zelfde foto als op de Home (bible.js OnkPhotoNo): 1 t/m 49 zonder 9, index = dag van het jaar mod aantal.
-var VOTD_PHOTOS=Array.from({length:49},function(_,i){return i+1}).filter(function(n){return n!==9});
+// Zelfde foto als op de Home (bible.js OnkPhotoNo): 1 t/m 49 zonder de verwijderde nummers (zie OnkPhotoNo), index = dag van het jaar mod aantal.
+var VOTD_PHOTOS=Array.from({length:49},function(_,i){return i+1}).filter(function(n){return [1,3,5,6,7,9,10,11,13,14,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49].indexOf(n)<0});
 function pageToday(){
   var h=new Date().getHours();var me=D?who(D.self):'';var displayName=me&&me!=='Lid'?me:'';var g=(h<12?t('g1'):h<18?t('g2'):t('g3'))+(displayName?', '+displayName:'');
   var d=Math.floor(Date.now()/864e5),v=VOTD.length?VOTD[d%VOTD.length]:null,photo=String(VOTD_PHOTOS[(d%365)%VOTD_PHOTOS.length]).padStart(2,'0');var rf=v?refOf(v[0]+':'+v[1]+':'+v[2]):null;
