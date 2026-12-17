@@ -317,7 +317,7 @@ body.ed .ed-only{display:inline-flex!important}
 
   /* ---------- gebeurtenissen ---------- */
   function draw(){
-    if(!sbSessie()&&location.pathname.indexOf('/gedeeld')<0){
+    if(!sbSessie()&&location.pathname.indexOf('/gedeeld')<0){location.replace('/?login=1');return;
       document.body.classList.remove('ed');
       if(mn)mn.style.display='none';
       if(fl)fl.innerHTML='';
@@ -378,5 +378,5 @@ body.ed .ed-only{display:inline-flex!important}
   draw();
 })();
 </script>
-</body>
+<script src="/onk-inlog-overlay.js?v=20261217b"></script></body>
 </html>

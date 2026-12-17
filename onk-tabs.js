@@ -58,7 +58,7 @@
       sheet.appendChild(row(J('Onderwerpen', 'Topics'), ['M4 6h16', 'M4 12h16', 'M4 18h10'], go('/zoeken/?t=o')));
       sheet.appendChild(row(J('Evangelie', 'Gospel'), ['M12 3v18', 'M5 9h14'], go(en() ? '/gospel/' : '/evangelie/')));
       sheet.appendChild(row(J('Extern', 'External'), ['M14 3h7v7', 'M10 14L21 3', 'M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5'], function () { view = 'ext'; renderSheet(); }));
-      if (!signedIn()) sheet.appendChild(row(J('Inloggen', 'Log in'), ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21c0-4 3.6-7 8-7s8 3 8 7'], go('/accountinstellingen/')));
+      if (!signedIn()) sheet.appendChild(row(J('Inloggen', 'Log in'), ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4 21c0-4 3.6-7 8-7s8 3 8 7'], go('/?login=1')));
     }
     document.body.appendChild(sheet);
   }
