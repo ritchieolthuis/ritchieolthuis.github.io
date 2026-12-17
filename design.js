@@ -118,7 +118,8 @@
     ['#1e3c72', '#2a5298', 160], ['#c33764', '#1d2671', 150], ['#f8f1e4', '#d9c7a3', 160], ['#0b0b0f', '#3a3a4a', 160]
   ];
   var SOLIDS = ['#ffffff', '#f6efe0', '#1d2b33', '#000000', '#3C5E70', '#8a3b2e', '#2f5d3a', '#7a5c2e', '#ffd98a', '#e8b4b8', '#cfe3ee', '#4a3b6b'];
-  var PHOTOS = 49;
+  var PHOTOS = 134;
+  function PHOTO_OK(n) { return n >= 101 ? n <= 134 : [2,4,5,7,8,12,14,15,21,22,26,31,33,37].indexOf(n) >= 0; }
   var DEFAULT_STYLE = {
     fmt: 'sq',
     bg: { type: 'gradient', c1: '#29546C', c2: '#1d2b33', angle: 160, photo: 1, custom: null, posX: 0.5, posY: 0.5, zoom: 1 },
@@ -194,9 +195,10 @@
   }
   function prefetchImg(src) { if (!(imgCache[src] && imgCache[src].complete)) loadImg(src, function () {}); }
   // de studio gebruikt de schonere 2x-versies (img/votd/hd/, gemaakt met make-hd-photos.py)
-  function photoUrl(n) { return ROOT + 'img/votd/hd/nature-' + (n < 10 ? '0' : '') + n + '.webp'; }
-  function photoUrlSd(n) { return ROOT + 'img/votd/nature-' + (n < 10 ? '0' : '') + n + '.webp'; }
-  function photoThumb(n) { return ROOT + 'img/votd/thumb/nature-' + (n < 10 ? '0' : '') + n + '.webp'; }
+  function photoFile(n) { return n >= 101 ? 'ja-' + ('0' + (n - 100)).slice(-2) : 'nature-' + ('0' + n).slice(-2); }
+  function photoUrl(n) { return ROOT + 'img/votd/hd/' + photoFile(n) + '.webp'; }
+  function photoUrlSd(n) { return ROOT + 'img/votd/' + (n >= 101 ? 'ja/' : '') + photoFile(n) + '.webp'; }
+  function photoThumb(n) { return ROOT + 'img/votd/thumb/' + photoFile(n) + '.webp'; }
   function bgSource(st) {
     if (st.bg.type === 'photo') return photoUrl(st.bg.photo || 1);
     if (st.bg.type === 'custom' && st.bg.custom) return st.bg.custom;
@@ -981,17 +983,17 @@
     '.odz-photos button{padding:0;border:2px solid transparent;border-radius:12px;overflow:hidden;cursor:pointer;aspect-ratio:1;background:var(--o-deep)}',
     '.odz-photos button.on{border-color:var(--o-acc)}',
     '.odz-photos img{width:100%;height:100%;object-fit:cover;display:block}',
-    '.odz-modal{border-radius:28px 28px 0 0;border:0;box-shadow:0 -10px 40px rgba(29,43,51,.22)}',
-    '@media (min-width:860px){.odz-modal{border-radius:28px;max-width:520px}}',
-    '.odz-modal-head h3{font-family:ui-serif,\'New York\',\'Iowan Old Style\',Georgia,serif;font-size:24px;font-weight:400}',
-    '.odz-opt{border:0!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(29,43,51,.05),0 8px 22px rgba(29,43,51,.07)}',
-    '.odz-btn{border-radius:999px}',
-    '.odz-tabs{gap:6px}.odz-tabs button{border-radius:999px;font-weight:600}',
-    '.odz-item,.odz-card,.odz-sec{border-radius:22px}',
-    '.odz-stage canvas{border-radius:22px;box-shadow:0 10px 34px rgba(29,43,51,.2)}',
-    '.odz-photos button{border-radius:16px}',
-    '.odz-seg{border-radius:999px}',
-    '.odz-title{font-family:ui-serif,\'New York\',\'Iowan Old Style\',Georgia,serif;font-weight:400}',
+    '.odz-modal{border-radius:16px 16px 0 0;border:0;box-shadow:0 -10px 40px rgba(29,43,51,.22)}',
+    '@media (min-width:860px){.odz-modal{border-radius:16px;max-width:520px}}',
+    '.odz-modal-head h3{font-family:\'DM Sans\',Inter,system-ui,sans-serif;font-size:20px;font-weight:600}',
+    '.odz-opt{border:0!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(29,43,51,.05),0 8px 22px rgba(29,43,51,.07)}',
+    '.odz-btn{border-radius:10px}',
+    '.odz-tabs{gap:6px}.odz-tabs button{border-radius:0;font-weight:600}',
+    '.odz-item,.odz-card,.odz-sec{border-radius:14px}',
+    '.odz-stage canvas{border-radius:14px;box-shadow:0 10px 34px rgba(29,43,51,.2)}',
+    '.odz-photos button{border-radius:12px}',
+    '.odz-seg{border-radius:10px}',
+    '.odz-title{font-family:\'DM Sans\',Inter,system-ui,sans-serif;font-weight:600}',
     '.odz-panel{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}',
     '@media (max-width:640px){.odz-photos{grid-template-columns:repeat(4,1fr)}.odz-fonts{grid-template-columns:repeat(2,1fr)}.odz-modal{max-height:92%}}',
     '.odz-fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}',
@@ -1363,7 +1365,7 @@
       }
       if (bg.type === 'photo') {
         var grid = el('div', { class: 'odz-photos' });
-        for (var n = 1; n <= PHOTOS; n++) if (n !== 9) (function (n) { // 9 = kraan met maan: uit het assortiment (besluit 2026-10-16)
+        for (var n = 1; n <= PHOTOS; n++) if (PHOTO_OK(n)) (function (n) { // 9 = kraan met maan: uit het assortiment (besluit 2026-10-16)
           var warm = function () { prefetchImg(photoUrl(n)); };
           grid.appendChild(el('button', { type: 'button', class: n === bg.photo ? 'on' : '', 'aria-label': t('Foto ', 'Photo ') + n,
             onpointerenter: warm, onfocus: warm, ontouchstart: warm, onclick: function () {
