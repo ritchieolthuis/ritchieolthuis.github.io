@@ -4080,3 +4080,7 @@ html.onk-lees-pijlen .onk-pbalk{left:0;right:0;margin:0 auto;width:max-content;a
 .onk-lg{clip-path:inset(0 round 24px)!important;-webkit-clip-path:inset(0 round 24px)!important;isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);overflow:hidden auto!important}
 /*onk-wereldbol-gelijk-kop*/
 button[data-onk-wereldbol]{border-radius:9999px!important;background:rgba(255,255,255,.14)!important;border:0.5px solid rgba(255,255,255,.3)!important}
+
+/*onk-login-statusbalk*/
+/* Alleen terwijl het inlogvenster open is (telefoon, app): de losse statusbalk-laag verdwijnt, zodat de kop tot bovenaan doorloopt en het donkere dekvlak statusbalk en kop samen even donker maakt. De kop zelf blijft ongewijzigd. Het venster wordt zo ook niet meer bovenaan afgekapt. */
+@media (display-mode:standalone) and (pointer:coarse){html:has(.onk-lg-ov)::before{display:none!important}}
