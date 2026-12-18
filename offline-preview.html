@@ -123,8 +123,8 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="./bible.js?v=20261218b"></script>
-    <link rel="stylesheet" crossorigin href="./bible.css?v=20261218b">
+    <script type="module" crossorigin src="./bible.js?v=20261218c"></script>
+    <link rel="stylesheet" crossorigin href="./bible.css?v=20261218c">
   <style id="onk-splash-css">
 #onk-splash{--ic:clamp(60px,17.7vmin,120px);--lg:clamp(96px,30vmin,170px);--fl:clamp(7px,2.2vmin,14px);display:none;position:fixed;top:0;left:0;right:0;bottom:0;inset:0;z-index:2147483000;background:#f4f6f7;color-scheme:light;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;-webkit-text-size-adjust:100%;animation:onk-sp-out .3s ease-in 12s forwards}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){#onk-splash{--ic:96px;--lg:150px;--fl:12px}}
@@ -144,6 +144,8 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
 #onk-splash.lt:not(.o){opacity:0;animation:onk-sp-late .01s .3s forwards,onk-sp-out .3s ease-in 12s forwards}
 @keyframes onk-sp-late{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#onk-splash.lt .i{animation:none}}
+#root:empty{min-height:100vh;min-height:100dvh;background:#f4f6f7}
+#root:empty::before{content:"";display:block;height:calc(76.5px + env(safe-area-inset-top,0px));background:#29546C}
 @media (max-width:767px){
 #root:empty::before{content:"";display:block;height:calc(76.5px + env(safe-area-inset-top,0px));background:#29546C}
 #root:empty::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(58.2px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid rgba(29,43,51,.1);box-shadow:0 -4px 18px rgba(0,0,0,.06)}
@@ -199,7 +201,7 @@ tip();
 var M=2200,P=window.__onkSpLate?0:2200,ready=0,gone=0;function close(){if(gone)return;if(window.__onkTipOpen){setTimeout(close,250);return}gone=1;i.style.animation='none';i.style.opacity='1';i.style.transform='none';sp.className=(window.__onkSpLate?'lt ':'')+'o';setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);d.documentElement.className=d.documentElement.className.replace(' onk-sp','')},470)}i.addEventListener('animationiteration',function(e){if(e.animationName==='onk-sp-float'&&ready&&Date.now()-(window.__onkSpShow||t0)>=M)close()});function end(){if(fin)return;fin=1;ready=1;window.__onkSpEnd=1;var f=0;try{var an=i.getAnimations();for(var k=0;k<an.length;k++)if(an[k].animationName==='onk-sp-float')f=1}catch(e){}var el=Date.now()-(window.__onkSpShow||t0);if(window.__onkSpLate){if(el<0){close();return}var fl=0;try{var a2=i.getAnimations();for(var k2=0;k2<a2.length;k2++)if(a2[k2].animationName==='onk-sp-float')fl=1}catch(e){}if(!fl){setTimeout(close,2200)}return}if(!f)setTimeout(close,P)}
 var r=d.getElementById('root');
 if(!r||r.firstChild)end();else if(window.MutationObserver){var mo=new MutationObserver(function(){if(r.firstChild){mo.disconnect();end()}});mo.observe(r,{childList:true})}
-setTimeout(end,10000)}catch(e){try{document.documentElement.className=document.documentElement.className.replace(' onk-sp','')}catch(_){}}})()</script>
+setTimeout(function(){if(r&&!r.firstChild){try{r.innerHTML='<div style="position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f4f6f7;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px"><p style="margin:0;font-weight:600">Laden duurt langer dan verwacht. / Loading is taking longer than expected.</p><button type="button" onclick="location.reload()" style="height:44px;padding:0 22px;border-radius:999px;border:0;background:#29546C;color:#fff;font:700 15px Inter,system-ui,sans-serif">Opnieuw laden / Reload</button></div>'}catch(e){}}end()},25000)}catch(e){try{document.documentElement.className=document.documentElement.className.replace(' onk-sp','')}catch(_){}}})()</script>
 
 
 

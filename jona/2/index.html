@@ -55,7 +55,7 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
     />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;800;900&family=Lexend:wght@400;500;600&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Literata:ital,wght@0,400;0,600;1,400&family=Nunito:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"Jona 2 — Jona’s gebed uit de vis","articleSection":"Jona","inLanguage":"nl","isPartOf":{"@type":"Book","name":"Jona","url":"https://deonlinebijbel.nl/jona/"},"mainEntityOfPage":"https://deonlinebijbel.nl/jona/2/","about":{"@type":"Thing","name":"Jona 2"},"publisher":{"@type":"Organization","name":"De Samenkomst","url":"https://desamenkomst.nl/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"De Bijbel online","item":"https://deonlinebijbel.nl/"},{"@type":"ListItem","position":2,"name":"Boeken","item":"https://deonlinebijbel.nl/boeken/"},{"@type":"ListItem","position":3,"name":"Jona","item":"https://deonlinebijbel.nl/jona/"},{"@type":"ListItem","position":4,"name":"Hoofdstuk 2","item":"https://deonlinebijbel.nl/jona/2/"}]}]}</script>
-<link rel="stylesheet" crossorigin href="../../bible.css?v=20261218b">
+<link rel="stylesheet" crossorigin href="../../bible.css?v=20261218c">
 <style>
   #seo-fallback{font-family:Georgia,"Times New Roman",serif;line-height:1.75;color:#28323a;background:#f4f6f7;max-width:46rem;margin:0 auto;padding:2rem 1.25rem 4rem}
   #seo-fallback a{color:#29546C}
@@ -94,6 +94,8 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
 #onk-splash.lt:not(.o){opacity:0;animation:onk-sp-late .01s .3s forwards,onk-sp-out .3s ease-in 12s forwards}
 @keyframes onk-sp-late{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#onk-splash.lt .i{animation:none}}
+#root:empty{min-height:100vh;min-height:100dvh;background:#f4f6f7}
+#root:empty::before{content:"";display:block;height:calc(76.5px + env(safe-area-inset-top,0px));background:#29546C}
 @media (max-width:767px){
 #root:empty::before{content:"";display:block;height:calc(76.5px + env(safe-area-inset-top,0px));background:#29546C}
 #root:empty::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(58.2px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid rgba(29,43,51,.1);box-shadow:0 -4px 18px rgba(0,0,0,.06)}
@@ -148,7 +150,7 @@ tip();
 var M=2200,P=window.__onkSpLate?0:2200,ready=0,gone=0;function close(){if(gone)return;if(window.__onkTipOpen){setTimeout(close,250);return}gone=1;i.style.animation='none';i.style.opacity='1';i.style.transform='none';sp.className=(window.__onkSpLate?'lt ':'')+'o';setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);d.documentElement.className=d.documentElement.className.replace(' onk-sp','')},470)}i.addEventListener('animationiteration',function(e){if(e.animationName==='onk-sp-float'&&ready&&Date.now()-(window.__onkSpShow||t0)>=M)close()});function end(){if(fin)return;fin=1;ready=1;window.__onkSpEnd=1;var f=0;try{var an=i.getAnimations();for(var k=0;k<an.length;k++)if(an[k].animationName==='onk-sp-float')f=1}catch(e){}var el=Date.now()-(window.__onkSpShow||t0);if(window.__onkSpLate){if(el<0){close();return}var fl=0;try{var a2=i.getAnimations();for(var k2=0;k2<a2.length;k2++)if(a2[k2].animationName==='onk-sp-float')fl=1}catch(e){}if(!fl){setTimeout(close,2200)}return}if(!f)setTimeout(close,P)}
 var r=d.getElementById('root');
 if(!r||r.firstChild)end();else if(window.MutationObserver){var mo=new MutationObserver(function(){if(r.firstChild){mo.disconnect();end()}});mo.observe(r,{childList:true})}
-setTimeout(end,10000)}catch(e){try{document.documentElement.className=document.documentElement.className.replace(' onk-sp','')}catch(_){}}})()</script>
+setTimeout(function(){if(r&&!r.firstChild){try{r.innerHTML='<div style="position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f4f6f7;font-family:Inter,system-ui,sans-serif;text-align:center;padding:24px"><p style="margin:0;font-weight:600">Laden duurt langer dan verwacht. / Loading is taking longer than expected.</p><button type="button" onclick="location.reload()" style="height:44px;padding:0 22px;border-radius:999px;border:0;background:#29546C;color:#fff;font:700 15px Inter,system-ui,sans-serif">Opnieuw laden / Reload</button></div>'}catch(e){}}end()},25000)}catch(e){try{document.documentElement.className=document.documentElement.className.replace(' onk-sp','')}catch(_){}}})()</script>
 
 
 
@@ -173,7 +175,7 @@ setTimeout(end,10000)}catch(e){try{document.documentElement.className=document.d
 <p class="verse"><span class="vn">10</span>De Heere nu sprak tot den vis; en hij spuwde Jona uit op het droge.</p>
 <!--versies--><h2>Jona 2 in andere vertalingen</h2><ul class="cols"><li><a href="https://deonlinebijbel.nl/herziene-statenvertaling/jona/2">Jona 2 in de Herziene Statenvertaling (HSV)</a></li><li><a href="https://deonlinebijbel.nl/nbg-1951/jona/2">Jona 2 in de NBG 1951 (NBG51)</a></li><li><a href="https://deonlinebijbel.nl/king-james-nederlands/jona/2">Jona 2 in de King James Version (KJV)</a></li></ul><div class="related"><strong>Verwante hoofdstukken:</strong> <a href="https://deonlinebijbel.nl/jona/1/">Jona 1</a><a href="https://deonlinebijbel.nl/jona/3/">Jona 3</a><a href="https://deonlinebijbel.nl/jona/4/">Jona 4</a></div><a class="cta" href="https://deonlinebijbel.nl/jona/2/">Lees Jona 2 in de interactieve Bijbel &rarr;</a><nav class="pager"><a href="https://deonlinebijbel.nl/jona/1/">&larr; Vorige</a><a href="https://deonlinebijbel.nl/jona/3/">Volgende &rarr;</a></nav>
 </div>
-<script type="module" crossorigin src="../../bible.js?v=20261218b"></script>
+<script type="module" crossorigin src="../../bible.js?v=20261218c"></script>
 <script>
   (function () {
     var tries = 0;
