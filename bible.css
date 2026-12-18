@@ -2680,7 +2680,7 @@ html:not(.onk-focus):not(.onk-focus-kop) div.fixed.inset-x-0.top-0.z-20[aria-hid
 /*onk-kop-gloed*/
 /* Voorstel D uit de mockup "Header één kleur blauw": zachte donkere gloed (#1F4256) onderin elke blauwe kop (Home, Leesplan, Community, leesbalk, Onderwerp). Weghalen = dit hele blok verwijderen (en de regel "background:radial-gradient" in de kop van zoeken, notities en accountinstellingen). */
 /* De kop heeft de opmaak van het donkerblauwe vlak van het app-icoon (2026-12-10): links lichter, rechts en onder donkerder. Kleuren gemeten uit apple-touch-icon.png. Donker leesthema houdt de oude gloed op de themakleur. */
-:root{--onk-kop-licht:linear-gradient(to bottom right,#395970 0%,#2c485e 100%);--onk-gloed:var(--onk-kop-licht)}
+:root{--onk-kop-licht:linear-gradient(#29546c,#29546c);--onk-gloed:var(--onk-kop-licht)}
 html.onk-dark{--onk-gloed:radial-gradient(ellipse 60% 115% at 50% 140%,rgba(31,66,86,.92) 0%,rgba(31,66,86,.6) 38%,rgba(31,66,86,0) 100%)}
 .onk-page-hdr,[class*="bible-hdr"],div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html.onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-image:var(--onk-gloed)!important}
 
