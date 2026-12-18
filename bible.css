@@ -2680,7 +2680,7 @@ html:not(.onk-focus):not(.onk-focus-kop) div.fixed.inset-x-0.top-0.z-20[aria-hid
 /*onk-kop-gloed*/
 /* Voorstel D uit de mockup "Header één kleur blauw": zachte donkere gloed (#1F4256) onderin elke blauwe kop (Home, Leesplan, Community, leesbalk, Onderwerp). Weghalen = dit hele blok verwijderen (en de regel "background:radial-gradient" in de kop van zoeken, notities en accountinstellingen). */
 /* De kop heeft de opmaak van het donkerblauwe vlak van het app-icoon (2026-12-10): links lichter, rechts en onder donkerder. Kleuren gemeten uit apple-touch-icon.png. Donker leesthema houdt de oude gloed op de themakleur. */
-:root{--onk-kop-licht:linear-gradient(90deg,#2e5a73 0%,#29546c 50%,#264e65 100%);--onk-gloed:linear-gradient(180deg,rgba(14,52,72,0) 0%,rgba(14,52,72,.18) 100%),var(--onk-kop-licht)}
+:root{--onk-kop-licht:linear-gradient(to bottom right,#395970 0%,#2c485e 100%);--onk-gloed:var(--onk-kop-licht)}
 html.onk-dark{--onk-gloed:radial-gradient(ellipse 60% 115% at 50% 140%,rgba(31,66,86,.92) 0%,rgba(31,66,86,.6) 38%,rgba(31,66,86,0) 100%)}
 .onk-page-hdr,[class*="bible-hdr"],div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html.onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-image:var(--onk-gloed)!important}
 
@@ -3916,7 +3916,7 @@ html nav.onk-tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))!importan
 
 /*onk-kop-gloed-door*/
 /* Kop en statusbalk hebben hetzelfde effect: de donkerder wordende gloed loopt door de statusbalk heen, als een functie van de afstand tot de bovenkant van het scherm (px), dus kop en statusbalk geven op elke hoogte dezelfde kleur en er is geen overgang bij de rand (2026-12-15). */
-:root{--onk-gloed-top:linear-gradient(180deg,rgba(14,52,72,0) 0px,rgba(14,52,72,.18) calc(env(safe-area-inset-top,0px) + 56px))}
+:root{--onk-gloed-top:linear-gradient(180deg,rgba(14,52,72,0) 0px,rgba(14,52,72,0) 1px)}
 @media (pointer:coarse) and (not (display-mode:standalone)){:root{--onk-gloed-top:linear-gradient(rgba(14,52,72,0),rgba(14,52,72,0))}}
 html:not(.onk-dark) .onk-page-hdr,html:not(.onk-dark) [class*="bible-hdr"],html:not(.onk-dark) div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html:not(.onk-dark).onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important;background-position:0 0,0 0!important;background-size:100% 100%,100% 100%!important}
 @media (max-width:767px){html:not(.onk-dark):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"])) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important}}
