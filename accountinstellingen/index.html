@@ -1,17 +1,20 @@
 <!doctype html>
 <html lang="nl">
 <head>
-<script src="/onk-id.js?v=1"></script>
+<script src="/onk-id.js?v=white-mode-2"></script><script>(function(){try{if(localStorage.getItem('bible-white-background')==='on')document.documentElement.classList.add('onk-white-mode')}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Accountinstellingen | De Bijbel - De Samenkomst</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#29546C">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--bg:#f4f6f7;--card:#ffffff;--ink:#1d2b33;--muted:#6b7a83;--line:#e3e8eb;--accent:#29546C;--hdr:#29546c;--chip:#eef2f4;--sel:#dfe6ea;--on:#ffffff}
 :root[data-mode="dark"]{--bg:#111315;--card:#1c1f22;--ink:#eef2f4;--muted:#9aa5ad;--line:#2b3035;--accent:#8fb3c4;--hdr:#1c2a32;--chip:#262b30;--sel:#33393f;--on:#111315}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
 header{background:linear-gradient(180deg,rgba(14,52,72,0) 0px,rgba(14,52,72,.18) calc(env(safe-area-inset-top,0px) + 56px)),linear-gradient(90deg,#2e5a73 0%,#29546c 50%,#264e65 100%),var(--hdr);background-repeat:no-repeat;background-position:0 0,0 0;background-size:100% 100%,100% 100%;color:#fff;padding-top:env(safe-area-inset-top)}
+html.onk-white-mode body{background:#fff!important}html.onk-white-mode header{background:#fff!important;color:#29546c}html.onk-white-mode header .bar a{color:#29546c;border-color:#dbe2e6}html.onk-white-mode header .bar img{content:url("../img/brand/bijbel-online-blauw.webp")}
 .bar{display:flex;align-items:center;justify-content:space-between;height:64px;padding:0 16px}
 .bar img{height:28px;width:auto;display:block}
 .bar a{color:#fff;text-decoration:none;font-size:14px;font-weight:500;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px}
@@ -64,6 +67,14 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
     <div style="margin-top:10px"><button id="p-opslaan" type="button" style="padding:10px 18px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:500;cursor:pointer">Opslaan</button> <span id="p-melding" style="font-size:14px;color:var(--muted);margin-left:8px"></span></div>
   </div>
   <div class="card">
+    <h2 id="h-kop">Achtergrond</h2>
+    <p class="sub" id="kop-beschrijving" style="margin:0 0 10px">Witte achtergrond en header, met donkere tekst en logo.</p>
+    <div class="seg" role="group" aria-labelledby="h-kop">
+      <button type="button" data-background-mode="traditional" aria-pressed="true">Traditioneel</button>
+      <button type="button" data-background-mode="white" aria-pressed="false">Wit</button>
+    </div>
+  </div>
+  <div class="card">
     <h2 id="h-taal">Taal</h2>
     <div class="seg" role="group" aria-labelledby="h-taal">
       <button type="button" data-locale="nl" aria-pressed="false">Nederlands</button>
@@ -85,11 +96,11 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
 
 <script>
 (function(){
-  var NL={qr:'QR-code',qrT:'Scan deze code om De Bijbel op een ander apparaat te openen.',titel:'Accountinstellingen',sub:'Instellingen gelden meteen op de hele site en worden in je account bewaard als je bent ingelogd.',terug:'Terug naar de Bijbel',taal:'Taal',vers:'Standaardvertaling',lees:'Leesinstellingen',weer:'Weergave',licht:'Licht',donker:'Donker',
+  var NL={kop:'Achtergrond',kopD:'Witte achtergrond en header, met donkere tekst en logo.',wit:'Wit',trad:'Traditioneel',qr:'QR-code',qrT:'Scan deze code om De Bijbel op een ander apparaat te openen.',titel:'Accountinstellingen',sub:'Instellingen gelden meteen op de hele site en worden in je account bewaard als je bent ingelogd.',terug:'Terug naar de Bijbel',taal:'Taal',vers:'Standaardvertaling',lees:'Leesinstellingen',weer:'Weergave',licht:'Licht',donker:'Donker',
     volg:'Volg de taal',kjv:'KJV',sv:'Statenvertaling',hsv:'Herziene Statenvertaling',nbg51:'NBG-vertaling 1951',
     kant:'Kanttekeningen',kantD:'De kanttekeningen bij de Statenvertaling.',mark:'Markeringen tonen',markD:'Toont je bewaarde markeringen op de tekst.',
     rood:'Rode letters',roodD:'Woorden van Jezus in rood.',oneind:'Oneindig scrollen',oneindD:'Het volgende hoofdstuk opent vanzelf.',lijnen:'Leeslijn',lijnenD:'Een lijn die meeloopt tijdens het lezen.',opsl:'Opslaan',vul:'Vul een naam in.',bezig:'Bezig...',opg:'Opgeslagen.',nietal:'Niet overal opgeslagen. Probeer opnieuw.',mis:'Opslaan lukte niet.',merk:'De Bijbel'};
-  var EN={qr:'QR code',qrT:'Scan this code to open De Bijbel on another device.',titel:'Account settings',sub:'Settings apply to the whole site right away and are saved to your account when you are signed in.',terug:'Back to the Bible',taal:'Language',vers:'Default translation',lees:'Reading settings',weer:'Appearance',licht:'Light',donker:'Dark',
+  var EN={kop:'Background',kopD:'White background and header, with dark text and logo.',wit:'White',trad:'Traditional',qr:'QR code',qrT:'Scan this code to open De Bijbel on another device.',titel:'Account settings',sub:'Settings apply to the whole site right away and are saved to your account when you are signed in.',terug:'Back to the Bible',taal:'Language',vers:'Default translation',lees:'Reading settings',weer:'Appearance',licht:'Light',donker:'Dark',
     volg:'Follow the language',kjv:'KJV',sv:'Statenvertaling',hsv:'Revised Statenvertaling',nbg51:'NBG translation 1951',
     kant:'Margin notes',kantD:'The margin notes on the Statenvertaling.',mark:'Show highlights',markD:'Shows your saved highlights in the text.',
     rood:'Red letters',roodD:'The words of Jesus in red.',oneind:'Infinite scroll',oneindD:'The next chapter opens by itself.',lijnen:'Reading line',lijnenD:'A line that moves along while you read.',opsl:'Save',vul:'Enter a name.',bezig:'Working...',opg:'Saved.',nietal:'Not saved everywhere. Try again.',mis:'Saving failed.',merk:'The Bible'};
@@ -101,7 +112,7 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
   function t(){L=locale==='en'?EN:NL;document.documentElement.lang=locale;
     document.getElementById('titel').textContent=L.titel;document.getElementById('sub').textContent=L.sub;
     document.getElementById('terug').textContent=L.terug;try{var _r=localStorage.getItem('bible-auth-v1');if(_r&&JSON.parse(_r).user){var _t=document.getElementById('terug');_t.textContent=(locale==='en'?'Back to profile':'Terug naar profiel');_t.setAttribute('href','/profiel/')}}catch(e){}document.title=L.titel+' | '+L.merk+' - De Samenkomst';var _o=document.getElementById('p-opslaan');if(_o)_o.textContent=L.opsl;
-    document.getElementById('h-taal').textContent=L.taal;document.getElementById('h-vers').textContent=L.vers;document.getElementById('h-lees').textContent=L.lees;
+    document.getElementById('h-taal').textContent=L.taal;document.getElementById('h-vers').textContent=L.vers;document.getElementById('h-lees').textContent=L.lees;document.getElementById('h-kop').textContent=L.kop;document.getElementById('kop-beschrijving').textContent=L.kopD;var bm=document.querySelectorAll('[data-background-mode]');for(var bi=0;bi<bm.length;bi++)bm[bi].textContent=bm[bi].getAttribute('data-background-mode')==='white'?L.wit:L.trad;
     var lb=document.querySelectorAll('[data-locale]');for(var i=0;i<lb.length;i++)lb[i].setAttribute('aria-pressed',String(lb[i].getAttribute('data-locale')===locale));
     vers();lees();}
   function vers(){var cur=get('bible-default-version','');var el=document.getElementById('vers');el.innerHTML='';
@@ -117,6 +128,8 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
       var w=document.createElement('span');var n=document.createElement('span');n.textContent=s[2];var d=document.createElement('span');d.className='d';d.textContent=s[3];w.appendChild(n);w.appendChild(d);
       var sw=document.createElement('span');sw.className='sw';sw.setAttribute('aria-hidden','true');b.appendChild(w);b.appendChild(sw);
       b.onclick=function(){set(s[0],on?'off':'on');lees();};el.appendChild(b);});}
+  function headerKop(){var aan=get('bible-white-background','off')==='on';document.documentElement.classList.toggle('onk-white-mode',aan);var logo=document.querySelector('header .bar img');if(logo)logo.src=aan?'../img/brand/bijbel-online-blauw.webp':'../img/brand/bijbel-online-logo.webp';var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',aan?'#ffffff':'#29546C');var bm=document.querySelectorAll('[data-background-mode]');for(var bi=0;bi<bm.length;bi++)bm[bi].setAttribute('aria-pressed',String((bm[bi].getAttribute('data-background-mode')==='white')===aan))}
+  var bmButtons=document.querySelectorAll('[data-background-mode]');for(var bmi=0;bmi<bmButtons.length;bmi++)bmButtons[bmi].onclick=function(){set('bible-white-background',this.getAttribute('data-background-mode')==='white'?'on':'off');headerKop();};
   var lb=document.querySelectorAll('[data-locale]');
   for(var i=0;i<lb.length;i++)lb[i].onclick=function(){locale=this.getAttribute('data-locale');set('bible-locale',locale);t();};
   var SB='https://vodswfyhlwvhhkqewtap.supabase.co',PK='sb_publishable_TWZO4LBJZCVPuXG9pAknyA_7gxtFNfu';
@@ -144,7 +157,7 @@ h1{font-size:24px;font-weight:600;margin:0 0 4px}
   function ouder(){try{return window.parent&&window.parent!==window?window.parent:window}catch(e){return window}}
   function sbClient(){try{return ouder().__onkSb||null}catch(e){return null}}
   profiel();
-  t();
+  t();headerKop();
 })();
 </script>
 </body>

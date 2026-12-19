@@ -2958,6 +2958,16 @@ html.onk-dark:has(.onk-ri-scrim),html.onk-dark:has(.fixed.inset-0[class*="bg-bla
 html::before{background:var(--onk-sb)!important}
 html:has(.onk-more-bg)::before,html:has(.onk-ri-scrim)::before,html:has(.fixed.inset-0[class*="bg-black"])::before{z-index:2147483000}
 }
+/*onk-kop-blauw-effect*/
+/* Het blauwe licht-donkerverloop loopt door over de kop en de mobiele statusbalk. De tinten worden uit de bestaande kopkleur afgeleid; tekst en indeling blijven ongemoeid. */
+:root{--onk-kop-verloop:linear-gradient(110deg,color-mix(in srgb,var(--header,#29546C) 99%,white) 0%,var(--header,#29546C) 52%,color-mix(in srgb,var(--header,#29546C) 99%,black) 100%)}
+.onk-page-hdr,[class*="bible-hdr"],div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html.onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-image:var(--onk-kop-verloop)!important}
+@media (display-mode:standalone) and (pointer:coarse){html::before{background:var(--onk-kop-verloop)!important}}
+@media not all and (display-mode:standalone){html div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:var(--onk-kop-verloop)!important}}
+/* Hetzelfde kleurverloop is de gedeelde afwerking voor blauwe actieknoppen. */
+button.onk-verder,button.bg-terracotta,button.bg-header,button.bg-primary,a.bg-terracotta,a.bg-header,a.bg-primary,
+.onk-lp-tabs .onk-lp-tab.on,.onk-lp-chk.on,.onk-sl-sw button.on,.onk-sl-chip2.on,.onk-sl-vn.on,.onk-fl-chip.on,
+html.onk-home [class*="bg-terracotta"]:not(.z-40 *){background-color:var(--header,#29546C)!important;background-image:var(--onk-kop-verloop)!important}
 
 /*onk-leesplan-mooi*/
 /* Oorzaak van de lijst links: de zoekresultaten-regel h2+ul{max-width:680px} gold ook voor de plannenlijst. Nu loopt de lijst over de hele breedte van de pagina (twee of drie kolommen op de computer, een kolom op de telefoon), met een gecentreerde kop. */
@@ -4104,3 +4114,99 @@ button[data-onk-wereldbol]{border-radius:9999px!important;background:rgba(255,25
 /*onk-login-statusbalk*/
 /* Alleen terwijl het inlogvenster open is (telefoon, app): de losse statusbalk-laag verdwijnt, zodat de kop tot bovenaan doorloopt en het donkere dekvlak statusbalk en kop samen even donker maakt. De kop zelf blijft ongewijzigd. Het venster wordt zo ook niet meer bovenaan afgekapt. */
 @media (display-mode:standalone) and (pointer:coarse){html:has(.onk-lg-ov)::before{display:none!important}}
+
+/* onk-kop-effect-definitief: laatste regelset, na alle oudere header/statusbalk overrides.
+   Eén horizontale kleurlaag op beide vlakken voorkomt een dubbele of verschoven gloed. */
+:root{--onk-kop-verloop:linear-gradient(110deg,color-mix(in srgb,var(--header,#29546C) 68%,white) 0%,var(--header,#29546C) 52%,color-mix(in srgb,var(--header,#29546C) 78%,black) 100%)}
+.onk-page-hdr,[class*="bible-hdr"],div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html.onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-image:var(--onk-kop-verloop)!important;background-repeat:no-repeat!important;background-position:0 0!important;background-size:100% 100%!important}
+@media (display-mode:standalone) and (pointer:coarse){html:not(.onk-focus-tel):not(.onk-focus)::before{background:var(--onk-kop-verloop)!important;background-repeat:no-repeat!important;background-position:0 0!important;background-size:100% 100%!important}}
+@media not all and (display-mode:standalone){html:not(.onk-focus-tel):not(.onk-focus) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:var(--onk-kop-verloop)!important;background-repeat:no-repeat!important;background-position:0 0!important;background-size:100% 100%!important}}
+button.onk-verder,button.bg-terracotta,button.bg-header,button.bg-primary,a.bg-terracotta,a.bg-header,a.bg-primary,.onk-lp-tabs .onk-lp-tab.on,.onk-lp-chk.on,.onk-sl-sw button.on,.onk-sl-chip2.on,.onk-sl-vn.on,.onk-fl-chip.on,html.onk-home [class*="bg-terracotta"]:not(.z-40 *){background-color:var(--header,#29546C)!important;background-image:none!important}
+.onk-lp-tabs .onk-lp-tab.on{color:#fff!important}
+button.onk-verder,.onk-lp-tabs .onk-lp-tab.on{box-shadow:none!important}
+
+/* De knop Ga verder gebruikt dezelfde egale kleur als de header, zonder verloop of schaduw. */
+html.onk-home button.onk-verder{background-image:none!important;background-color:#29546C!important;box-shadow:none!important}
+
+
+/* Witte header, te kiezen via Accountinstellingen. */
+html.onk-white-mode .onk-page-hdr{background:#fff!important;background-image:none!important;color:#29546c!important;border-bottom:1px solid #e1e6e9!important;box-shadow:0 1px 3px rgba(29,43,51,.08)!important}
+html.onk-white-mode .onk-page-hdr button,html.onk-white-mode .onk-page-hdr a{color:#29546c!important}
+html.onk-white-mode .onk-page-hdr button:not([class*="bg-"]){background-color:transparent!important;border-color:#dce3e7!important}
+html.onk-white-mode .onk-page-hdr button[class*="bg-white"]{background:#eef3f6!important;color:#29546c!important;border-color:#dce3e7!important}
+html.onk-white-mode .onk-page-hdr button[class*="bg-terracotta"],html.onk-white-mode .onk-page-hdr button[class*="bg-header"]{background:#4a9fe2!important;color:#fff!important;border-color:#4a9fe2!important}
+@media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus)::before{background:#fff!important}}
+@media not all and (display-mode:standalone){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:#fff!important}}
+
+/* Definitieve override: de leesknop is effen, zonder verloop, schaduw of filter. */
+html.onk-home #root button.onk-verder{background:#29546C!important;background-image:none!important;box-shadow:none!important;filter:none!important}
+html.onk-home #root button.onk-verder::before,html.onk-home #root button.onk-verder::after{content:none!important;display:none!important}
+
+
+/* Wit-weergave: vervang de bestaande papierkleur (#F4F6F7) door zuiver wit (#FFFFFF). */
+html.onk-white-mode{--paper:#fff!important;color-scheme:light}
+html.onk-white-mode,html.onk-white-mode body{background-color:#fff!important}
+html.onk-white-mode .onk-acct-bar,html.onk-white-mode .onk-more,html.onk-white-mode .onk-pmenu .onk-pmenu-w,html.onk-white-mode .onk-lp-build .onk-bd-naam input,html.onk-white-mode .onk-bd-cijfers p{background:#fff!important}
+/* Donkerblauwe vlakken worden wit; tekst, iconen en randen blijven zichtbaar in donkerblauw. */
+html.onk-white-mode .onk-page-hdr,html.onk-white-mode [class*="bible-hdr"],html.onk-white-mode div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html.onk-white-mode.onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background:#fff!important;background-image:none!important;color:#29546c!important;border-color:#dbe2e6!important}
+html.onk-white-mode .onk-page-hdr button,html.onk-white-mode .onk-page-hdr a,html.onk-white-mode [class*="bible-hdr"] button,html.onk-white-mode [class*="bible-hdr"] a{color:#29546c!important}
+html.onk-white-mode .onk-page-hdr button[class*="bg-"],html.onk-white-mode [class*="bible-hdr"] button[class*="bg-"]{background:#fff!important;background-image:none!important;color:#29546c!important;border-color:#dbe2e6!important}
+html.onk-white-mode button.onk-verder,html.onk-white-mode button.bg-terracotta,html.onk-white-mode button.bg-header,html.onk-white-mode button.bg-primary,html.onk-white-mode a.bg-terracotta,html.onk-white-mode a.bg-header,html.onk-white-mode a.bg-primary,html.onk-white-mode .onk-lp-tabs .onk-lp-tab.on,html.onk-white-mode .onk-lp-chk.on,html.onk-white-mode .onk-sl-sw button.on,html.onk-white-mode .onk-sl-chip2.on,html.onk-white-mode .onk-sl-vn.on,html.onk-white-mode .onk-fl-chip.on{background:#fff!important;background-image:none!important;color:#29546c!important;border:1px solid #dbe2e6!important;box-shadow:none!important}
+@media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus)::before{background:#fff!important}}
+@media not all and (display-mode:standalone){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:#fff!important}}
+
+html.onk-white-mode .seg{background:#fff!important}
+html.onk-white-mode .seg button[aria-pressed="true"]{background:#fff!important;color:#29546c!important;box-shadow:inset 0 0 0 1px #b8cbd5}
+
+/* Traditionele headerstand: actieve leesplantab gebruikt hetzelfde effen donkerblauw. */
+html:not(.onk-white-mode) .onk-lp-tabs .onk-lp-tab.on{background-color:#29546C!important;background-image:none!important;color:#fff!important;box-shadow:none!important}
+
+/* In witte stand blijft de reeksknop en bliksem zichtbaar; ook de gelezen-status gebruikt donkerblauw. */
+html.onk-white-mode .onk-streak-btn{background:#fff!important;color:#29546c!important;border-color:#dbe2e6!important}
+html.onk-white-mode .onk-streak-btn:hover{background:#f4f6f7!important}
+html.onk-white-mode .onk-streak-btn svg,html.onk-white-mode .onk-streak-btn.is-on svg{fill:none!important;stroke:#29546c!important}
+html.onk-white-mode .onk-streak-btn.is-on svg{fill:#29546c!important}
+
+/* De bovenste Vandaag/Gemeenschap-navigatie op de community volgt ook de witte achtergrond. */
+html.onk-white-mode .onk-community-tabs{background:#fff!important}
+
+/* Communitytabs en de leesverderknop volgen de witte header met donkerblauwe tekst. */
+html body .onk-community-tabs{background-color:#fff!important;background-image:none!important}
+html body .onk-community-tabs>div{background-color:#fff!important;background-image:none!important}
+html.onk-home #root button.onk-verder{background:#fff!important;background-image:none!important;color:#29546C!important;border:1px solid #dbe2e6!important;box-shadow:none!important}
+
+/* In witte modus blijft de header wit; donkere actieknoppen geven duidelijke contrasten. */
+html.onk-white-mode .onk-page-hdr,
+html.onk-white-mode [class*="bible-hdr"],
+html.onk-white-mode div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"]{
+  background:#fff!important;background-color:#fff!important;background-image:none!important;
+  color:#29546C!important;border-color:#dbe2e6!important;box-shadow:none!important
+}
+html.onk-white-mode .onk-page-hdr,html.onk-white-mode .onk-page-hdr h1,
+html.onk-white-mode .onk-page-hdr [class*="text-white"],
+html.onk-white-mode [class*="bible-hdr"],html.onk-white-mode [class*="bible-hdr"] *{
+  color:#29546C!important
+}
+html.onk-white-mode .onk-page-hdr button,
+html.onk-white-mode [class*="bible-hdr"] button,
+html.onk-white-mode div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"] button{
+  background:#29546C!important;background-color:#29546C!important;background-image:none!important;
+  color:#fff!important;border:1px solid #29546C!important;box-shadow:none!important
+}
+html.onk-white-mode .onk-page-hdr svg,
+html.onk-white-mode [class*="bible-hdr"] svg,
+html.onk-white-mode div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"] svg{
+  color:#fff!important;stroke:#fff!important;fill:none!important
+}
+html.onk-white-mode .onk-page-hdr button:hover,
+html.onk-white-mode [class*="bible-hdr"] button:hover{
+  background:#1f4257!important
+}
+/* Maak ook headerbediening zonder eigen achtergrond steeds goed zichtbaar. */
+html #root .onk-page-hdr button{background:#29546C!important;background-color:#29546C!important;background-image:none!important;color:#fff!important;border-color:#29546C!important}
+html #root .onk-page-hdr button svg{color:#fff!important;stroke:#fff!important}
+html.onk-white-mode #root .fixed.inset-0>.relative.flex>div.relative.z-10:nth-of-type(2) button{background:#29546C!important;background-color:#29546C!important;background-image:none!important;color:#fff!important;border:1px solid #29546C!important}
+html.onk-white-mode #root .fixed.inset-0>.relative.flex>div.relative.z-10:nth-of-type(2) button *{color:#fff!important}
+html.onk-white-mode #root .fixed.inset-0>.relative.flex>div.relative.z-10:nth-of-type(2) button svg{color:#fff!important;stroke:#fff!important}
+
+/*onk-verder-vlak-header*/ /* Ga verder met lezen: effen donkerblauw als de header (#29546C), op elke pagina, zonder verloop of schaduw. Witte modus blijft wit. */ html:not(.onk-white-mode) body #root button.onk-verder{background:#29546C!important;background-color:#29546C!important;background-image:none!important;box-shadow:none!important;filter:none!important;color:#fff!important} html:not(.onk-white-mode) body #root button.onk-verder::before,html:not(.onk-white-mode) body #root button.onk-verder::after{content:none!important;display:none!important}
