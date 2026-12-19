@@ -5523,7 +5523,7 @@ window.OnkTsRuns=function(vs,base){var out=[],run=null;vs.forEach(function(v){if
 
 /* onk-white-mode: kies witte achtergronden en donkere tegenkleuren voor de hele app. */
 (function(){
-  var K='bible-white-background', ON='onk-white-mode'; (function(){try{if(!document.querySelector('link[href*="bible-wit.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href='/bible-wit.css?v=15';document.head.appendChild(l)}}catch(e){}})();
+  var K='bible-white-background', ON='onk-white-mode'; (function(){try{if(!document.querySelector('link[href*="bible-wit.css"]')){var l=document.createElement('link');l.rel='stylesheet';l.href='/bible-wit.css?v=16';document.head.appendChild(l)}}catch(e){}})();
   function actief(){try{return localStorage.getItem(K)==='on'}catch(e){return false}}
   function apply(){
     var on=actief(),root=document.documentElement;
